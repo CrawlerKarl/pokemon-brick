@@ -1,6 +1,25 @@
 # HANDOFF — resume here
 
-> ## STATUS (2026-11-13) — AFT-029 THE POLISH REBUILD, slice 3: every screen redesigned on one kit, phone layout measured and fixed, music rebuilt. Committed locally; NOT pushed or deployed.
+> ## STATUS (session closed 2026-12-04) — everything through AFT-031 is COMMITTED, PUSHED and LIVE on both sites (workshop `650e151`, AETHERFALL dist `71ee805`). Working tree clean.
+>
+> **PICK UP HERE — in the owner's priority order as last stated:**
+> 1. **Owner feedback on the full-song soundtrack** (deployed unheard by
+>    anyone but the owner's five previews). Levers: `MUSIC_SONGS`,
+>    `SONG_LEVELS`, `MUSIC_TRIM`, the `horn`/`harp`/`musicString` patches.
+>    Watch for phone battery/CPU: ~45 simultaneous sources, untested on a
+>    device. Re-render previews before changing musical character.
+> 2. **BREAKER and BLASTER at a phone** — deliberately deferred by the
+>    owner; never measured. `BASE_VP=412x775 BASE_QUERY=touch npm run
+>    baseline -- --label <x>` with `BASE_ONLY=A-sweep-B` / `-C`, plus
+>    `tools/shot.js --vp 412x775`. Expect the same class of findings
+>    STARFIGHTER had (cut rosters, overlap, short stages).
+> 3. **Owner phone checks still open:** thumb feel of the moved SURGE pad
+>    and in-bar pause; the phantom-notch fix inside their Android browser;
+>    Add-to-Home-Screen + offline on the AETHERFALL site.
+> 4. Known rough: the journal is cramped at 667×375; long names ellipsize
+>    in the trial picker at 320px; boss BREAK sections barely dip at heat 2.
+>
+> ## 2026-11-13 — AFT-029 THE POLISH REBUILD, slice 3: every screen redesigned on one kit, phone layout measured and fixed, music rebuilt.
 >
 > **Read the 2026-11-13 log entry first.** In one paragraph: the game had
 > never been measured at a phone. At 412×775 it fielded half its riders and
