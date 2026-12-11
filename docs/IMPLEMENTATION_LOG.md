@@ -5,6 +5,136 @@ decisions. Newest entries first. Roadmap: `FULL_GAME_ROADMAP.md`.
 
 ---
 
+## 2026-12-11 — LIVING SKELETONS, second pass: the behaviour layer, measured travel limits, the atlas budget — and BREAKER measured at a phone
+
+Owner, the same day the first skeleton pass shipped: *"do whatever is needed
+to make the sprites look alive. If they have wings, they should flap. They
+should look like real creatures not just pictures that move across the
+screen."* The skeletons were live on both sites (checked: `AetherLife`
+enabled, every flyer rigged and posed). So the brief was read as "the
+motion that shipped does not read", and the first job was to LOOK.
+
+**§1 What the phone actually showed.** A new view — a contact sheet that
+follows live actors through 10 gameplay frames at 412×775, cropped around
+the body so only its own motion shows (`tools/shot.js --film`) — said what
+the 512px rig filmstrips could not: at ~55px the first enemy of the game
+(pipkin, 104) and most of the roster were ten near-identical frames. Three
+causes, all real:
+- **Amplitudes authored for a preview, not for play.** Median leg swing 9°,
+  head nod 4°, a quadruped's body bob 0.7 rig units ≈ 0.4px (101 of the 204
+  creature rigs are quadrupeds). The first pass had also — correctly — taken
+  the old whole-sprite gait OFF rigged bodies, so many creatures moved LESS
+  than before the rigs.
+- **One loop whatever the creature was doing.** Hovering, diving, winding
+  up, being shot: the same cycle at the same rate.
+- **The atlas silently dropped actors.** 1024² with a 24% tile margin held
+  ~25 phone flyers; a Sovereign's three 320px passes filled it alone, so a
+  boss with guards mostly drew as still pictures. And the Sovereign prepass
+  guard (`bare && br.isBoss`) could never fire — `bareMon()` is false for
+  every boss — so each boss also paid a wasted card tile.
+
+**§2 What shipped (all presentation; the sim is untouched).**
+- **Class gains** (`js/aetherlife.js`): every part is classified by motion +
+  name (wing / leg / arm / head / tail / ear / soft appendage / glow / fin);
+  creatures — never vessels — take a per-class amplitude gain under an
+  anatomical cap, a floor on body bob and breathing; Sovereigns a gentler
+  set. Applied at mesh build, so wall cards and the cached loop get it too.
+- **Measured travel limits** (`tools/rig-limits.js` → `art/rigs/limits.json`
+  → each part's `lim`). The blanket gain smeared a few rigs (a curled tail
+  unrolled into a streak, packed legs crossed). A sprite is ONE layer of
+  paint: a limb cannot slide over its neighbour, so how far it may turn
+  depends on the art. The tool holds each part alone at a growing angle
+  through the real engine (tails also mid-ripple) and stops when visible
+  triangles fold or their principal stretches leave 0.33–1.8 (a smear
+  shears without changing area — an area test misses it). 204 rigs, 1397
+  parts; 104 parts have less room than their authored stroke on one side
+  and simply keep the authored stroke. The runtime stops softly at the
+  limit (linear to 70%, then eased — a hard clamp flat-tops a swing).
+  Honest limit of the metric: a thin curled tail can still shear slightly
+  at 200px preview size; tail/appendage gains were pulled back to 1.35 for
+  that reason and the trailing motion (below) carries the rest.
+- **The behaviour layer** (`AetherLife.actor()` / `drive()`, fed by
+  `lifeDrive()` in render.js): one small presentation state per free flyer
+  and per Sovereign. Loop RATE follows effort (climbing and accelerating
+  beat harder; a dive is a stoop — wings swept, barely beating). Tails,
+  ears, antennae and legs TRAIL behind the body's motion on an underdamped
+  spring, so they stream behind a dive and whip through a turn. A shooter
+  GATHERS across its telegraph (wings up and held, head back, ears pinned,
+  core glow swelling) and snaps through on release; a hit is a FLINCH and
+  the blow whips the trailing parts; the head WATCHES the player; idle
+  creatures fidget (an ear flick, a glance, a tail swish, a wing ruffle —
+  `Math.random`, never `gameRand`). Riders holding formation phase-lock to
+  their squad's clock, a wave down the rank — slewed, never snapped — so a
+  rank still reads as one formation (the AFT-028 rule), while a committed
+  mover runs on its own effort.
+- **CPU posing for those actors**, sparse per-part vertex lists, a 28-cell
+  lattice between the two cached ones, one pooled dynamic buffer each per
+  frame (a Sovereign's shadow, rim and body share ONE pose). Wall cards keep
+  the cached 48-step loop. Measured on desktop headless: +0.5–0.7 ms/frame
+  for a dozen flyers, atlas copied once per frame.
+- **The atlas is budgeted** (`AetherLife.fit`): the prepass gathers every
+  size first and, if the frame would not fit, renders every tile a little
+  smaller. Nothing falls back to a still picture because the flock is
+  large. Tile margin 24% → 18%; a Sovereign's shadow and rim ride half-size
+  tiles and are posed in the prepass with everything else. Verified at
+  DPR 3: finale rounds animate the Sovereign 600/600 frames, zero overflow.
+
+**§3 What the art cannot give.** A bird painted with its wings folded
+against its body (the realm-6 owls) can only flutter: there is no painted
+wing to spread and nothing behind it to reveal. A true flap for those needs
+art drawn wings-out (or a second frame) from the production pipeline — the
+engine is ready for it. Wings painted clear of the body flap fully.
+
+**§4 BREAKER and BLASTER at a phone — measured for the first time.**
+`npm run baseline` sweeps only STARFIGHTER's ordinary stages (the handoff's
+`A-sweep-B/-C` cells never existed), so this was a scratch probe: all 18
+ordinary stages × 2 seeds × both modes, the same review bot, 412×775 against
+1280×900. It is a REVIEW bot — the absolute seconds are not balance
+evidence; the phone-vs-desktop ratios and the brick counts are.
+- **BREAKER, before:** a phone got 6 columns of 43×37 cards inside 54px
+  side margins reserved "for the march" (a BREAKER wall never marches); a
+  quarter of the width sat empty; every card was a `tinyCard`; realms 1–5
+  carried ~40% fewer bricks than desktop (15 vs 25.5, 16 vs 30, 14 vs 23)
+  and the bot cleared the same stages 2–4× faster.
+- **BREAKER, after** (`classicPhone`, state.js — ordinary stages only): 7
+  columns across the width (6 under 380px), 46×39 cards, one row deeper.
+  Brick counts now track desktop (24 vs 25.5 · 27.5 vs 30 · 35 vs 40 ·
+  40 vs 40). Stages are still quicker on a phone than on a desktop — a
+  narrower field returns the ball sooner; that is geometry, not a cut
+  roster, and it is the owner's call whether late stages want more.
+  320×568 stays 6 columns and is short by construction (rows are capped by
+  the viewport).
+- **BLASTER, measured, NOT changed:** same flyer counts as desktop at every
+  stage; the wall is 40–50% smaller (L13 8.5 vs 17.5 cards, L22 6 vs 12);
+  total spawns ~10% lower late; the bot's clears ~25% shorter. Its flyers
+  are laid out against the wall rectangle, so widening it is a geometry
+  change that needs the flyer↔wall suite — left for a round of its own.
+- Found on the way: BREAKER's first-wave coach pill printed across the
+  realm card's title on a fast first launch (it never checked for a live
+  announcement). Fixed. Still open: BREAKER shows the realm's flight-rule
+  card ("LEY CROSSWINDS — THE LEY LINES BEND EVERY FLIGHT PATH") in a mode
+  where nothing flies.
+
+**§5 Gate.** Suite 148/148 (two new tests: the behaviour layer end to end
+on a real rig with `gameRand` wrapped — zero draws; limits present for
+every creature part and holding under an absurd request; the atlas budget).
+Full gate GREEN in 75s, 66 scenes, boss storm 1.51ms, 4.42 screens/frame.
+`npm run baseline` was not re-run: the life engine is render-only and the
+BREAKER change is unreachable at the matrix's 1280×900.
+
+**§6 Never logged at the time — the three commits earlier the same day.**
+`62ff8c1` LIVING ART (baked drop shadow, one key-light layer made of the
+sprite's own brightened pixels, alloy sheen, wind-up/lunge on the whole
+sprite, breathing Sovereigns); `c765286` LIVING SKELETONS, first pass (258
+hand-checked rigs in `art/rigs/`, `tools/build-rigs.js` + `rig-preview.js`,
+`js/aetherlife.js` skinning the art onto a WebGL mesh, one atlas per
+frame); `da9f77d` the Pages Actions workflow (the branch build published
+1.13 GB and timed out; the workflow uploads ~60 MB — the repo minus masters,
+mockups, rig sources, docs and tools — and fails above 900 MB). CLAUDE.md
+carried all three; this log and the handoff did not.
+
+---
+
 ## 2026-11-13 — AFT-029 (slice 3): the game was never measured at a phone — ranks, the overlap truth, the audio rebuild, the screen redesigns
 
 Owner: "limit reset. fix all that remains." Four builders ran in parallel

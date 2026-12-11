@@ -75,6 +75,8 @@ async function openPage() {
   return { evaluate, close };
 }
 
+const limPath = path.join(rigDir, 'limits.json');
+const limits = fs.existsSync(limPath) ? JSON.parse(fs.readFileSync(limPath, 'utf8')) : {};
 (async () => {
   const page = await openPage();
   await page.evaluate('var SKIN = { id: "aetherfall" }; var SETTINGS = {};\n' + fs.readFileSync(path.join(root, 'js', 'aetherlife.js'), 'utf8') + '\n;window.AetherLife = AetherLife; 1');
@@ -86,6 +88,9 @@ async function openPage() {
     const rp = path.join(rigDir, id + '.json');
     if (!gridOnly && fs.existsSync(rp)) {
       try { rig = JSON.parse(fs.readFileSync(rp, 'utf8')); } catch (e) { console.error(`${id}: bad json: ${e.message}`); continue; }
+      // show what SHIPS: the measured travel limits ride each part (tools/rig-limits.js)
+      const lim = limits[id];
+      if (lim && lim.length === rig.parts.length) rig.parts.forEach((p, i) => { if (lim[i]) p.lim = lim[i]; });
     }
     const fn = async ({ png, rig, id, frames, name }) => {
       const img = await new Promise((ok, bad) => { const i = new Image(); i.onload = () => ok(i); i.onerror = bad; i.src = png; });

@@ -39,6 +39,11 @@ function check(id, r) {
   return errs;
 }
 
+// art/rigs/limits.json — per-part travel limits MEASURED on the art by
+// tools/rig-limits.js (how far each part can turn before the mesh tears).
+// Optional: a rig with no entry falls back to the runtime's class limits.
+const limPath = path.join(dir, 'limits.json');
+const limits = fs.existsSync(limPath) ? JSON.parse(fs.readFileSync(limPath, 'utf8')) : {};
 const rigs = {};
 let bad = 0;
 if (fs.existsSync(dir)) {
@@ -52,9 +57,13 @@ if (fs.existsSync(dir)) {
     const keep = { plan: r.plan };
     if (r.period != null) keep.period = r.period;
     if (r.body) keep.body = r.body;
-    keep.parts = r.parts.map(p => {
+    const lim = limits[id];
+    if (lim && lim.length !== r.parts.length) { console.error(`✗ ${f}: limits.json has ${lim.length} entries for ${r.parts.length} parts — re-run tools/rig-limits.js ${id}`); bad++; continue; }
+    keep.parts = r.parts.map((p, i) => {
       const o = {};
       for (const k of ['n', 'm', 'poly', 'piv', 'amp', 'k', 'ph', 'feather', 'fold', 'lift', 'curl', 'dir']) if (p[k] != null) o[k] = p[k];
+      // measured travel limits (tools/rig-limits.js): degrees [toward −, toward +]
+      if (lim && lim[i]) o.lim = lim[i];
       return o;
     });
     rigs[id] = keep;

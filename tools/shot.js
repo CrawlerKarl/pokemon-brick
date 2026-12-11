@@ -21,6 +21,13 @@
 //   --page <file>   a different html page (default index.html)
 //   --multi "a.png@4,b.png@9"  several captures along one --play timeline
 //                   (file@simSecond; overrides --out/--play)
+//   --film <file>   after the capture, write a CONTACT SHEET of live actors
+//                   to <file>: up to 4 creatures (one row each), followed
+//                   through 10 frames 4 sim-frames apart, cropped around the
+//                   body so only its OWN motion shows. This is how to judge
+//                   whether a creature reads as alive at play size — a 512px
+//                   rig filmstrip flatters motion a phone never shows.
+//                   --film-want dive|fire waits for a diver / a wind-up first.
 //
 // The autopilot is a REVIEW aid, not a balance bot: it exists to put real
 // combat on screen. Prints the page's console errors, exits 1 on failure.
@@ -112,6 +119,44 @@ async function launchChrome() {
   return { cdp: new CDP(ws), cleanup };
 }
 
+// The creature contact sheet (--film). Runs in the page; returns a data URL.
+const FILM = `window.__shotFilm = function (want) {
+  const ROWS = 4, COLS = 10, STEP = 4, CELL = 170;
+  window.requestAnimationFrame = () => 0; // we drive the sim from here on
+  const hold = () => { paused = false; G.freeze = 0; G.lasers.length = 0; if (G.missiles) G.missiles.length = 0; G.invuln = 9; G.enemyShots.length = 0;
+    if (G.reveal && typeof revealSkip === 'function') revealSkip(); };
+  const bare = b => !b.dead && !b.dormant && bareMon(b);
+  const settled = b => bare(b) && b.flight && b.flight.state >= 2 && !b.flight.entering && !b.entry && !b.crosser && b.by > 60;
+  for (let i = 0; i < 900; i++) {
+    if (want === 'dive' ? G.bricks.some(b => bare(b) && b.dive) : want === 'fire' ? G.telegraphs.some(t => t.br && t.t > t.max * 0.8)
+      : G.bricks.filter(settled).length >= 4 || G.bricks.some(b => !b.dead && !b.dormant && !bareMon(b))) break;
+    hold(); update(1 / 60);
+  }
+  const pick = [], seen = new Set();
+  if (want === 'dive') for (const b of G.bricks) if (bare(b) && b.dive) pick.push(b);
+  if (want === 'fire') for (const t of G.telegraphs) if (t.br && !pick.includes(t.br)) pick.push(t.br);
+  pick.forEach(b => seen.add(b.poke.id));
+  const live = G.bricks.filter(b => !b.dead && !b.dormant).sort((a, b) => (settled(b) ? 1 : 0) - (settled(a) ? 1 : 0));
+  for (const b of live) { if (pick.length >= ROWS) break; if (seen.has(b.poke.id)) continue; seen.add(b.poke.id); pick.push(b); }
+  for (const b of live) { if (pick.length >= ROWS) break; if (!pick.includes(b)) pick.push(b); }
+  pick.length = Math.min(pick.length, ROWS);
+  const sheet = document.createElement('canvas'); sheet.width = COLS * CELL; sheet.height = Math.max(1, pick.length) * CELL;
+  const q = sheet.getContext('2d'); q.fillStyle = '#10131f'; q.fillRect(0, 0, sheet.width, sheet.height);
+  const k = canvas.width / W;
+  for (let c = 0; c < COLS; c++) {
+    for (let i = 0; i < STEP; i++) { hold(); for (const b of pick) b.hp = Math.max(b.hp, 50); update(1 / 60); }
+    const f = G.freeze; G.freeze = 999; render(); G.freeze = f;
+    pick.forEach((br, r) => {
+      if (br.dead) return;
+      const half = Math.max(br.w, br.h) * 0.95;
+      q.drawImage(canvas, (br.bx - half) * k, (br.by - half) * k, half * 2 * k, half * 2 * k, c * CELL, r * CELL, CELL, CELL);
+    });
+  }
+  q.fillStyle = '#ffd54f'; q.font = '11px monospace';
+  pick.forEach((br, r) => q.fillText('id ' + br.poke.id + ' · ' + Math.round(br.vspd || 0) + 'px/s' + (br.dive ? ' · DIVE' : '') + (bareMon(br) ? '' : ' · card'), 4, r * CELL + 12));
+  return sheet.toDataURL('image/png');
+};`;
+
 // The review autopilot: weave under the action, fire, serve, skip modal
 // beats. Steps the sim in-page so N seconds cost milliseconds.
 const AUTOPILOT = `window.__shotPlay = function (secs) {
@@ -189,7 +234,7 @@ const AUTOPILOT = `window.__shotPlay = function (secs) {
     }
     // let on-demand art (sprites, weapon PNGs) actually load
     await new Promise(r => setTimeout(r, 900));
-    await evaluate(`resize(); ${arg('zones', false) ? '' : `if (typeof ZONE_DEBUG !== 'undefined') ZONE_DEBUG = false;`} ${AUTOPILOT} 'ok'`);
+    await evaluate(`resize(); ${arg('zones', false) ? '' : `if (typeof ZONE_DEBUG !== 'undefined') ZONE_DEBUG = false;`} ${AUTOPILOT} ${FILM} 'ok'`);
     let clock = 0;
     for (const p of plan) {
       const dt = Math.max(0, p.at - clock); clock = p.at;
@@ -202,6 +247,14 @@ const AUTOPILOT = `window.__shotPlay = function (secs) {
       fs.mkdirSync(path.dirname(path.resolve(p.file)), { recursive: true });
       fs.writeFileSync(p.file, Buffer.from(shot.data, 'base64'));
       console.log(p.file + '  ' + info);
+    }
+    const film = arg('film', '');
+    if (film && film !== true) {
+      const want = arg('film-want', '');
+      const url = await evaluate(`__shotFilm(${JSON.stringify(want === true ? '' : want)})`);
+      fs.mkdirSync(path.dirname(path.resolve(film)), { recursive: true });
+      fs.writeFileSync(film, Buffer.from(String(url).split(',')[1], 'base64'));
+      console.log(film + '  (contact sheet)');
     }
     if (errors.length) { console.log('PAGE ERRORS:\n  ' + errors.slice(0, 8).join('\n  ')); code = 1; }
   } catch (e) { console.error('shot failed: ' + e.message); code = 1; }

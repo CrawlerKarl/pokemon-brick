@@ -24,6 +24,45 @@ characterful, never jittery, never tearing the art.**
 5. Check against the quality bar below. Fix and re-render until it passes.
    Expect 2–4 iterations. Never hand in a rig you have not looked at.
 
+## What the runtime adds on top of your rig (read this before choosing amplitudes)
+
+The amplitudes below are what you AUTHOR. At runtime (`js/aetherlife.js`)
+creatures — never vessels — also get:
+
+- a **class gain** per part (wings ×1.35, legs ×2.0, ears ×1.8, heads ×1.6,
+  tails ×1.35 … each under an anatomical cap; Sovereigns a gentler set) and
+  a floor on body bob and breathing, because a stroke that reads on a 512px
+  filmstrip is invisible at the ~55px a phone shows;
+- a **measured travel limit** per part and direction. After ANY rig edit:
+
+  ```
+  node tools/rig-limits.js NNN      # or no ids: every creature
+  node tools/build-rigs.js
+  ```
+
+  `rig-limits` holds each part alone at a growing angle on the real art and
+  records how far it can turn before the mesh folds or smears
+  (`art/rigs/limits.json`); `build-rigs` ships it as the part's `lim` and
+  REFUSES a limits entry whose part count no longer matches the rig. The
+  runtime stops softly at the limit, so a part with room moves a lot and a
+  part packed against its neighbour keeps your authored stroke;
+- the **behaviour layer**: trailing (tails, ears, antennae, legs stream
+  behind the body's motion), wind-up and release poses, a flinch on a hit,
+  a head that watches the player, idle fidgets. These read the part's
+  CLASS, which comes from its motion and its NAME — so name parts plainly:
+  `wing…`, `leg…`/`foot…`/`claw…`/`paw…`/`hoof…`, `arm…`/`fist…`, `tail…`,
+  `ear…`/`whisk…`, `fin…`/`flip…`; a `nod` is a head, a `pulse` is a glow,
+  any other `wave` is a soft appendage.
+
+So: keep polygons generous and pivots exact — the more room a part has, the
+more life the runtime can give it. And judge the result at PLAY size, not
+only on the filmstrip:
+
+```
+node tools/shot.js --vp 412x775 --q "skin=aetherfall&level=L&mode=junkie&seed=A" \
+  --out /tmp/s.png --play 0.5 --film /tmp/film.png     # add --film-want dive|fire
+```
+
 ## Schema
 
 ```json

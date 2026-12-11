@@ -163,7 +163,7 @@ preview pane sometimes lays out at 0×0 — call `resize()` and bail if `!W`.
   bright/dark backdrops with honest hitR overlays — check it after any
   projectile art change (readability is a design invariant).
 - **Automated invariants:** `npm test` (preferred) or open `/test.html`
-  fronted (slow — legacy path). 146 checks; `window.TEST_RESULTS` at
+  fronted (slow — legacy path). 148 checks; `window.TEST_RESULTS` at
   completion. Keep it green. New defect fixtures start as `xtest`
   (expected-fail) and are PROMOTED to `test` with the fix — an `xtest` left
   at completion is a red flag, never a resting state. Two overlap invariants:
@@ -968,6 +968,49 @@ phone — flag anything only verifiable there.
   bit-identical. `node tools/rig-preview.js --out DIR ID…` renders the
   authoring grid / rig overlay / filmstrip — look at the filmstrip after any
   rig edit. Negative `amp` is invalid: mirror a side with `ph` +0.5.
+- **A creature's limbs follow what IT is doing — and motion is judged at
+  PLAY size (living skeletons, second pass, 2026-12-11).** The owner looked
+  at the first skeleton pass and still saw "pictures that move across the
+  screen"; a gameplay contact sheet agreed (the 512px filmstrip flatters
+  motion a 55px phone sprite never shows). The rules that came out of it:
+  (1) **`node tools/shot.js … --film out.png`** (optionally `--film-want
+  dive|fire`) is how creature motion is judged — it follows live actors
+  through ten gameplay frames at phone size; ten near-identical frames is a
+  failure whatever the rig preview says. (2) **Class gains + measured
+  limits.** Parts are classified by motion and NAME (`classify`,
+  aetherlife.js); creatures — never vessels — take a per-class amplitude
+  gain under a cap, and every part stops softly at a travel limit MEASURED
+  on its art (`node tools/rig-limits.js` → `art/rigs/limits.json` →
+  `build-rigs` → each part's `lim`). A sprite is one layer of paint: a limb
+  cannot slide over its neighbour, so "how far" is a property of the art,
+  not a constant. **After any rig edit run `rig-limits` then `build-rigs`**
+  (build-rigs refuses a stale entry; the suite asserts every creature part
+  carries a limit). (3) **The behaviour layer** (`AetherLife.actor/drive`,
+  fed by `lifeDrive` in render.js): loop rate follows effort, a dive is a
+  stoop, tails/ears/legs trail on an underdamped spring, a shooter gathers
+  and snaps through, a hit flinches, the head watches the player, idle
+  bodies fidget. It is PRESENTATION: it reads the sim and writes nothing
+  back, never calls `gameRand` (suite-asserted), and fidgets ride
+  `Math.random`. Riders holding formation phase-lock to their squad clock
+  (slewed, never snapped) — a new behaviour must not put a rank out of step
+  or add a whole-body lean (AFT-028). (4) **Nothing is dropped to a still
+  picture for lack of atlas room.** `lifePrepass` gathers every size first
+  and `AetherLife.fit` shrinks all tiles until the frame fits; Sovereigns
+  are posed IN the prepass (one pose, three tiles — the shadow and rim at
+  half size). Route a boss by how `drawBricks` draws it — `bareMon()` is
+  false for every boss. (5) Free flyers and Sovereigns are CPU-posed each
+  frame through sparse per-part vertex lists; wall cards keep the cached
+  48-step loop — don't move the cards onto the per-frame path. (6) A wing
+  painted folded against the body can only flutter; a true flap for those
+  is an ART request (wings drawn out), not an engine knob.
+- **BREAKER uses the phone's width (2026-12-11).** On a tall phone an
+  ordinary BREAKER wall is `classicPhone` geometry (state.js): 7 columns
+  (6 under 380px) with slim margins and one extra row, so it carries the
+  desktop's brick count in non-tiny cards. The shared geometry's wide
+  margins exist for marching formations and flyer loops — finales, BLASTER
+  and STARFIGHTER keep them. BLASTER's phone wall is still ~45% smaller
+  than desktop (measured, deliberately not changed: its flyers are laid out
+  against the wall rectangle).
 - **The boss log is a passive observer (AFT-013).** `storeKey('bosslog')`
   is written only through the five `bossLog*` hooks, only on real journeys
   and BOSS RUSH, and never touches `gameRand`, score, meters or brick

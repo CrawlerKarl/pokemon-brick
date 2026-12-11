@@ -1,6 +1,40 @@
 # HANDOFF — resume here
 
-> ## STATUS (session closed 2026-12-04) — everything through AFT-031 is COMMITTED, PUSHED and LIVE on both sites (workshop `650e151`, AETHERFALL dist `71ee805`). Working tree clean.
+> ## STATUS (2026-12-11, evening) — the living-skeleton SECOND PASS and BREAKER's phone wall are in the WORKING TREE: gate GREEN (suite 148/148, 66 scenes), **not yet committed, pushed or deployed** — that waits for the owner's word. Live on both sites today: the lit characters + the first skeleton pass (workshop `da9f77d`, AETHERFALL dist `6c23ba3`).
+>
+> **What this session did** (log entry 2026-12-11 has the measurements):
+> - **Creatures read as alive at play size.** The owner asked again for
+>   sprites that look like real creatures; a gameplay contact sheet
+>   (`tools/shot.js --film`) showed the first pass barely moved at 55px.
+>   Now: per-class amplitude gains, a travel limit MEASURED on each part's
+>   art (`tools/rig-limits.js`), and a behaviour layer — limbs follow speed,
+>   dives, wind-ups, hits and the player; formation riders stay on one beat.
+>   The animation atlas is budgeted, so big flocks and Sovereigns with
+>   guards no longer fall back to still pictures.
+> - **BREAKER at a phone, measured for the first time:** walls now use the
+>   width (7 columns, larger cards, one more row) and match desktop brick
+>   counts. BLASTER was measured and deliberately left alone.
+>
+> **OWNER, ON YOUR PHONE (after the deploy):** do the creatures now look
+> alive — wings, tails, heads, the gather before a shot, the flinch; is any
+> of it too busy; do BREAKER's wider walls and larger cards feel right, and
+> are late BREAKER stages long enough (they are still quicker on a phone
+> than on a desktop).
+>
+> **OPEN, in order:**
+> 1. **Commit, push, rebuild + ship the dist** when the owner says so.
+> 2. **Folded-wing art.** Birds painted wings-in (the realm-6 owls and
+>    others) can only flutter — a true flap needs art drawn wings-out. An
+>    art-pipeline request for the owner, not an engine task.
+> 3. **BLASTER's phone wall** is ~45% smaller than desktop (same flyers,
+>    clears ~25% quicker). Widening it moves the wall rectangle the flyers
+>    are laid out against — do it as its own round with the flyer↔wall
+>    suite.
+> 4. **BREAKER shows the realm's FLIGHT rule card** ("LEY CROSSWINDS — THE
+>    LEY LINES BEND EVERY FLIGHT PATH") although nothing flies there.
+> 5. Everything in the 2026-12-04 list below is still open.
+>
+> ## Previous status (session closed 2026-12-04) — everything through AFT-031 was committed, pushed and live on both sites (workshop `650e151`, AETHERFALL dist `71ee805`).
 >
 > **PICK UP HERE — in the owner's priority order as last stated:**
 > 1. **Owner feedback on the full-song soundtrack** (deployed unheard by
@@ -735,10 +769,12 @@ Notes so you don't redo finished work:
    (if new finals), suite green, no console errors, both skins boot
    (`/?skin=aetherfall` + default), inspect 1280×720 + 390×844 + short
    landscape, docs updated, `git diff --check`.
-6. Ship: commit (end-user message + `Co-Authored-By: Claude …`), push, then
-   `gh api -X POST repos/CrawlerKarl/pokemon-brick/pages/builds` and poll
-   `.../pages/builds/latest` until `.commit == HEAD && .status == "built"`.
-   Verify a changed file serves live.
+6. Ship: commit (end-user message + `Co-Authored-By: Claude …`) and push —
+   that is all for the workshop: since 2026-12-11 the
+   `.github/workflows/pages.yml` Actions workflow deploys it (do NOT POST
+   `pages/builds` any more). Watch it with `gh run list -R
+   CrawlerKarl/pokemon-brick -w "Deploy game to Pages"`, then verify a
+   changed file serves live.
 7. **For the standalone:** `npm run build-dist` → confirm **RESIDUE: none** →
    commit/push inside `dist-aetherfall/` → trigger + poll that repo's Pages
    build the same way. `dist-aetherfall/` is GENERATED — never hand-edit it.

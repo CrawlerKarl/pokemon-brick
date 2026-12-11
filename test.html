@@ -7670,6 +7670,119 @@ window.requestAnimationFrame = function () { return 0; };
     return 'three taps = three shots · edge tap fires now (+~25% over the assist) · auto path untouched · buffer respects overheat + reset';
   });
 
+  // ---- LIVING SKELETONS, second pass (2026-12-11): class gains, measured
+  // travel limits, the behaviour layer and the atlas budget. All of it is
+  // pure presentation maths — testable without WebGL or production art.
+  test('living skeletons: the behaviour layer drives limbs from what the actor is doing', async () => {
+    assert(typeof AetherLife !== 'undefined' && typeof AETHERFALL_RIGS !== 'undefined', 'the skeleton engine and rigs are loaded');
+    // a creature rig with wings, a tail and a head
+    const id = Object.keys(AETHERFALL_RIGS).map(Number).find(k => { const m = AetherLife.rigMeta(k); return k >= 100 && m && !m.boss && m.has[1] && m.has[5] && m.has[4]; });
+    assert(id, 'a winged, tailed, headed creature rig exists');
+    const cv = document.createElement('canvas'); cv.width = cv.height = 64;
+    const q = cv.getContext('2d'); q.fillStyle = '#fff'; q.fillRect(0, 0, 64, 64);
+    cv.complete = true; cv.naturalWidth = 64; cv._artVer = 1;
+    const mesh = AetherLife.meshFor(id, cv, 28);
+    assert(mesh && mesh.parts.length >= 3, 'the mesh builds');
+    const wing = mesh.parts.find(p => p.cls === 1), tail = mesh.parts.find(p => p.cls === 5);
+    assert(wing && tail, 'parts are classified (wing + tail)');
+    assert(mesh.parts.every(p => p.limN > 0 && p.limP > 0 || p.m === 'pulse' || p.m === 'bob'), 'every turning part carries a travel limit');
+    // drive helper: step the behaviour state at 60 Hz
+    let calls = 0; const realRand = gameRand; gameRand = () => { calls++; return realRand(); };
+    const g0 = JSON.stringify([G.score, G.lives, G.time]);
+    const step = (st, secs, f) => { for (let i = 0, n = Math.round(secs * 60); i < n; i++) { st._now = (st._now || 0) + 1 / 60; AetherLife.drive(st, Object.assign({ id, now: st._now, x: 100, y: 100, size: 56, face: 1 }, f(st._now))); } return st; };
+    // how far the wing is RAISED (its turn about the shoulder, signed so that
+    // + is the upstroke for either side), averaged over the loop
+    const raised = (st) => {
+      let far = -1; for (let j = 0; j < wing.vi.length; j++) if (wing.vw[j] > 0.999 && (far < 0 || wing.vs[j] > wing.vs[far])) far = j;
+      const i = wing.vi[far], r0 = Math.atan2(mesh.rest[i * 2 + 1] - wing.piv[1], mesh.rest[i * 2] - wing.piv[0]);
+      let sum = 0;
+      for (let k = 0; k < 16; k++) {
+        const o = AetherLife.pose(mesh, k / 16, st);
+        let a = Math.atan2(o[i * 2 + 1] - wing.piv[1], o[i * 2] - wing.piv[0]) - r0; while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.PI) a += 2 * Math.PI;
+        sum += -wing.side * a;
+      }
+      return sum / 16;
+    };
+    let idle, wind, dive, turn;
+    try {
+      idle = step(AetherLife.actor(), 1, () => ({}));
+      wind = step(AetherLife.actor(), 0.6, () => ({ windup: 1 }));
+      dive = step(AetherLife.actor(), 0.8, t => ({ y: 100 + t * 320, dive: true }));
+      turn = step(AetherLife.actor(), 0.5, t => ({ x: 100 + t * 420 }));
+    } finally { gameRand = realRand; }
+    assert(calls === 0, 'the behaviour layer never draws from the seeded stream (' + calls + ' gameRand calls)');
+    assert(JSON.stringify([G.score, G.lives, G.time]) === g0, 'and never touches the sim');
+    assert(wind.b[1] > 0.5 && wind.g[1] < 0.6, 'a wind-up raises and holds the wings (bias ' + wind.b[1].toFixed(2) + ', gain ' + wind.g[1].toFixed(2) + ')');
+    assert(raised(wind) > raised(idle) + 0.15, 'the posed wing really is held higher through a wind-up (' + raised(wind).toFixed(2) + ' vs ' + raised(idle).toFixed(2) + ' rad)');
+    assert(dive.g[1] < 0.6 && dive.b[1] > 0.3, 'a dive is a stoop: wings swept, barely beating');
+    assert(dive.dy < -0.4, 'falling, everything that trails streams UP behind the body (drag y ' + dive.dy.toFixed(2) + ')');
+    assert(turn.dx < -0.3, 'flying right, trailing parts stream LEFT (drag x ' + turn.dx.toFixed(2) + ')');
+    // a hit: a flinch that decays, and the blow whips the drag spring
+    const hit = step(AetherLife.actor(), 0.3, () => ({}));
+    AetherLife.drive(hit, { id, now: hit._now + 1 / 60, x: 100, y: 100, size: 56, face: 1, flash: 1, kx: 0, ky: -4 });
+    assert(hit.flinch === 1 || hit.flinch > 0.85, 'a fresh hit flinches');
+    hit._now += 1 / 60;
+    step(hit, 1.2, () => ({ flash: 0 }));
+    assert(hit.flinch < 0.01, 'and the flinch is gone a second later');
+    // formation riders phase-lock to the squad clock (slewed, never snapped)
+    const meta = AetherLife.rigMeta(id);
+    const rider = AetherLife.actor(); rider.ph = 0.5; rider.last = 0; rider._now = 0;
+    let maxJump = 0, prev = rider.ph;
+    for (let i = 0; i < 240; i++) {
+      rider._now += 1 / 60;
+      AetherLife.drive(rider, { id, now: rider._now, x: 100, y: 100, size: 56, face: 1, sync: rider._now / meta.period });
+      maxJump = Math.max(maxJump, Math.abs(rider.ph - prev - 1 / 60 / meta.period)); prev = rider.ph;
+    }
+    let err = (rider._now / meta.period - rider.ph) % 1; if (err > 0.5) err -= 1; if (err < -0.5) err += 1;
+    assert(Math.abs(err) < 0.03, 'a rider converges on its squad clock (phase error ' + err.toFixed(3) + ')');
+    assert(maxJump < 0.012, 'by slewing, not snapping (largest per-frame phase correction ' + maxJump.toFixed(4) + ')');
+    // TRAVEL LIMITS hold whatever the behaviour asks for
+    const wild = AetherLife.actor(); wild.b.fill(5); wild.g.fill(4); wild.dx = 1.3; wild.dy = -1.3;
+    Object.assign(mesh.body, { breathe: 0, bob: 0, sway: 0 }); // measure the parts alone (a bob would read as a turn on a short limb)
+    for (let k = 0; k < 16; k++) {
+      const o = AetherLife.pose(mesh, k / 16, wild);
+      for (let i = 0; i < o.length; i++) assert(isFinite(o[i]) && o[i] > -1 && o[i] < 2, 'an absurd request still poses a sane mesh');
+      for (const p of mesh.parts) {
+        if (p.m === 'pulse' || p.m === 'bob') continue;
+        // the part's most fully-owned far vertex: its turn about the pivot stays inside the limit
+        let best = -1; for (let j = 0; j < p.vi.length; j++) if (p.vw[j] > 0.999 && (best < 0 || p.vs[j] > p.vs[best])) best = j;
+        if (best < 0) continue;
+        const i = p.vi[best], rx = mesh.rest[i * 2] - p.piv[0], ry = mesh.rest[i * 2 + 1] - p.piv[1];
+        const px = o[i * 2] - p.piv[0], py = o[i * 2 + 1] - p.piv[1];
+        let a = Math.atan2(py, px) - Math.atan2(ry, rx); while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.PI) a += 2 * Math.PI;
+        const lim = Math.max(p.limN, p.limP) * Math.max(1, p.m === 'wave' ? Math.pow(1.25, 1.15) : 1);
+        // (a wing's FOLD foreshortens it along its axis, which swings an off-axis vertex's
+        // bearing by up to ~0.3 rad on top of the turn itself — a different, authored deformation)
+        assert(Math.abs(a) <= lim + (p.m === 'flap' ? 0.32 : 0.05), 'part ' + p.m + ' turned ' + a.toFixed(2) + ' rad past its ' + lim.toFixed(2) + ' limit');
+      }
+    }
+  });
+
+  test('living skeletons: every creature rig ships measured limits, and a crowded frame shrinks tiles instead of freezing actors', async () => {
+    // 1) limits: tools/rig-limits.js ran for every creature, part for part
+    let rigsN = 0, partsN = 0;
+    for (const k of Object.keys(AETHERFALL_RIGS)) {
+      const id = +k, rig = AETHERFALL_RIGS[k];
+      if (id < 100) { assert(rig.parts.every(p => !p.lim), 'vessel ' + id + ' is a craft — never limited or gained'); continue; }
+      rigsN++;
+      for (const p of rig.parts) {
+        if (p.m === 'pulse' || p.m === 'bob') continue;
+        assert(Array.isArray(p.lim) && p.lim.length === 2 && p.lim[0] >= 0 && p.lim[1] >= 0, 'rig ' + id + ' part ' + p.n + ' has no measured limit — run tools/rig-limits.js then tools/build-rigs.js');
+        partsN++;
+      }
+    }
+    assert(rigsN >= 200 && partsN >= 1200, 'limits cover the roster (' + rigsN + ' rigs, ' + partsN + ' parts)');
+    // 2) the budget: 28 phone flyers + a Sovereign's three tiles + the pilot
+    const sizes = Array.from({ length: 28 }, () => 132).concat([320, 160, 160, 140]);
+    const tile = R => { R = Math.max(24, Math.min(320, Math.round(R))); return R + Math.ceil(R * AetherLife.PAD) * 2; };
+    const fits = k => { let x = 0, y = 0, row = 0; for (const s of sizes) { const T = tile(s * k); if (x + T > 1024) { x = 0; y += row; row = 0; } if (y + T > 1024) return false; x += T; row = Math.max(row, T); } return true; };
+    assert(!fits(1), 'this frame would overflow the atlas at full size (the old behaviour: the overflow drew as still pictures)');
+    const k = AetherLife.fit(sizes);
+    assert(k < 1 && k > 0.5 && fits(k), 'the budget shrinks every tile just enough to fit (scale ' + k.toFixed(2) + ')');
+    assert(AetherLife.fit([120, 120, 120]) === 1, 'and leaves an ordinary frame at full size');
+    AetherLife.fit([]);
+  });
+
   // ---- runner -------------------------------------------------------------
   async function main() {
     await tick();
