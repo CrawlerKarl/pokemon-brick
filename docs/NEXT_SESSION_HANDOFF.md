@@ -1,5 +1,43 @@
 # HANDOFF — resume here
 
+> ## OWNER DECISION (2026-12-11, late): AETHERFALL ONLY. "We can retire the Pokémon version of it. Let's keep working on only aetherfall." A third, original creature-collecting edition was considered and dropped the same night. **Nothing has been removed yet** — the workshop still defaults to the Pokémon edition, the suite still runs on it, and CLAUDE.md's "keep the pokemon skin playable / bit-identical" rules are still written as before. Retiring it is its own piece of work (the suite's default skin, the edition toggle, pokeworld.js, `assets/sprites`, the dist builder's stripping, the public workshop site); confirm scope with the owner before deleting assets.
+>
+> ## STATUS (2026-12-11, night) — INTERFACE DEPTH + MOTION is built and gated but NOT committed, NOT pushed (waiting for the owner's word). Everything below this block is the earlier status and is still true.
+>
+> **What the owner asked:** take inspiration from his photo project —
+> every button animated, every screen change a transition, little that is
+> flat. He chose "something between A and C" from four playable mockups
+> (https://claude.ai/artifact/NHjWSnuv1CacjzgJR3nQt3 — D is the blend) and
+> disliked the heavy shadow under C's buttons. He also asked for the
+> STARFIGHTER mode to be called AETHERFALL.
+>
+> **What is in the working tree** (log entry "INTERFACE DEPTH + MOTION"):
+> the kit's primitives are lit slabs and travelling keys, so every surface
+> that draws from the kit changed at once (title, setup, drafts, results,
+> HUD chips); the settings sheet was rebuilt on the kit (sliding tab lens,
+> travelling switch knobs); screen-to-screen transitions (recede / drop
+> away / doors onto a launch / fade); gliding selection rings; the
+> STARFIGHTER → AETHERFALL lexicon rule. Suite 149/149.
+>
+> **Second pass, same night (owner: "make sure none of the screens are
+> flat — finish the work"):** the codex grid and tabs, the Sovereign list
+> and pages, the creature detail card, the save page, the cheat panel, the
+> ending's buttons, the art-loading card and the FIRE/SURGE pads were
+> converted (`uiSlab`); the pause sheet, trial picker, cheat panel, boss
+> page and creature card now pop forward when they open (`uiSheet` — and
+> `dim()` draws in the base transform so it still covers the screen).
+>
+> **NOT done yet — the honest list:**
+> - Deliberately left as they are: the boss REVEAL scene and the ENDING
+>   are cinematics, not panels; the journal map (`drawFullUpgradeTree`) is
+>   a camera view; `drawModeCard` and the tail of `drawMenu` are dead code
+>   behind an early return.
+> - Nothing was seen on a real phone; transition cost on a phone is
+>   unmeasured (one full-screen snapshot copy per screen change, then one
+>   or two full-screen draws per frame for ≤0.6s).
+> - The pokemon edition received the same kit changes (shared UI); its sim
+>   is untouched and the suite is green, but nobody looked at its screens.
+>
 > ## STATUS (2026-12-11, evening) — the living-skeleton SECOND PASS and BREAKER's phone wall are COMMITTED, PUSHED and LIVE on both sites at the owner's word (workshop `58aca86`, AETHERFALL dist `f03e53c`; gate GREEN, suite 148/148, 66 scenes). Verified on the live AETHERFALL site: every flyer is posed each frame, no atlas overflow. Working tree clean.
 >
 > **What this session did** (log entry 2026-12-11 has the measurements):

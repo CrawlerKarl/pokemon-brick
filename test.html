@@ -7783,6 +7783,61 @@ window.requestAnimationFrame = function () { return 0; };
     AetherLife.fit([]);
   });
 
+  test('UI depth + motion: controls answer a press, selections travel, and none of it touches the sim', async () => {
+    // 1) the surface key: what the player is looking at, as one string
+    const st0 = G.state, mp0 = menuPage, ss0 = setupStep, pb0 = pilotBrowseAll;
+    G.state = 'menu'; menuPage = 'modes';
+    assert(uiSurfaceKey() === 'menu:modes', 'the title is one surface');
+    menuPage = 'setup'; setupStep = 'pilot'; pilotBrowseAll = false;
+    assert(uiSurfaceKey() === 'menu:setup:pilot', 'vessel select is another');
+    G.state = 'play'; const kPlay = uiSurfaceKey(); G.state = 'serve'; const kServe = uiSurfaceKey(); G.state = 'resolve';
+    assert(kPlay === 'live' && kServe === 'live' && uiSurfaceKey() === 'live', 'live combat is ONE surface however its state moves — nothing transitions mid-fight');
+    assert(uiSurfaceRank('menu:setup:pilot') > uiSurfaceRank('menu:modes') && uiSurfaceRank('results') < uiSurfaceRank('upgrade'), 'surfaces are ordered, so a step in and a step back read differently');
+    // 2) under the suite every transition and entrance is dormant (settled frames)
+    assert(!uiMotionLive(), 'motion is dormant under the suite');
+    G.state = 'menu'; menuPage = 'modes'; render(); menuPage = 'setup'; render();
+    assert(UIM.tr === null, 'a surface change under the suite starts no transition');
+    assert(uiSince('test-sheet') >= 10 && uiPop(uiSince('test-sheet')).s === 1, 'an overlay draws fully settled');
+    const A = { x: 10, y: 10, w: 80, h: 40 }, B = { x: 200, y: 10, w: 80, h: 40 };
+    uiLens('test-lens', A); const jump = uiLens('test-lens', B);
+    assert(jump.x === 200, 'a selection lens snaps when motion is dormant');
+    // 3) the press: a registered control travels while held and settles after release
+    const hold0 = UIM.hold;
+    UIM.hold = 100; UIM.now = 100; UIM.hits.length = 0;
+    const R = { x: 40, y: 300, w: 160, h: 48 };
+    assert(uiTouch(R, 12) === 0, 'a control at rest has no travel');
+    const now0 = performance.now;
+    try {
+      performance.now = () => 100000;
+      uiPressAt(60, 320);
+      assert(UIM.press && UIM.press.w === 160 && UIM.press.down, 'the press finds the control that was drawn last frame');
+      UIM.now = 100.2;
+      assert(uiTouch(R, 12) === 1, 'held: fully down');
+      assert(uiTouch({ x: 300, y: 300, w: 60, h: 48 }, 12) === 0, 'a neighbour does not move');
+      performance.now = () => 100300;
+      uiRelease();
+      UIM.now = 100.32; const pA = uiTouch(R, 12);
+      UIM.now = 100.9; const pB = uiTouch(R, 12);
+      assert(pA > 0 && pA < 1 && pB === 0, 'released: it springs back and comes to rest (' + pA.toFixed(2) + ' → ' + pB + ')');
+      uiPressAt(2, 2);
+      assert(UIM.press.w === 0, 'a tap on nothing presses nothing');
+      uiRelease();
+    } finally { performance.now = now0; UIM.hold = hold0; UIM.press = null; }
+    // 4) depth costs no per-frame gradient: one shared gradient per material
+    assert(uiShade(0) === uiShade(0) && uiShade(1) === uiShade(1) && uiShade(0) !== uiShade(1), 'the form shade is created once and stretched at fill time');
+    // 5) presentation only: nothing here draws from the sim's random stream
+    const gr = gameRand; let calls = 0;
+    try {
+      gameRand = () => { calls++; return gr(); };
+      G.state = 'menu'; menuPage = 'modes'; render();
+      uiPressAt(W / 2, H / 2); uiRelease(); render();
+      uiEase('test-ease', 1); uiSelRing('test-ring', A, 8, '#ffffff'); uiFlushRings();
+    } finally { gameRand = gr; }
+    assert(calls === 0, 'the kit, the press hooks and a menu frame make ' + calls + ' gameRand calls');
+    G.state = st0; menuPage = mp0; setupStep = ss0; pilotBrowseAll = pb0; UIM.key = '';
+    return 'one surface key · dormant under the suite · press travels and settles · shared shade · 0 gameRand';
+  });
+
   // ---- runner -------------------------------------------------------------
   async function main() {
     await tick();

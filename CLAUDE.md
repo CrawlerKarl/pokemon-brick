@@ -163,7 +163,7 @@ preview pane sometimes lays out at 0×0 — call `resize()` and bail if `!W`.
   bright/dark backdrops with honest hitR overlays — check it after any
   projectile art change (readability is a design invariant).
 - **Automated invariants:** `npm test` (preferred) or open `/test.html`
-  fronted (slow — legacy path). 148 checks; `window.TEST_RESULTS` at
+  fronted (slow — legacy path). 149 checks; `window.TEST_RESULTS` at
   completion. Keep it green. New defect fixtures start as `xtest`
   (expected-fail) and are PROMOTED to `test` with the fix — an `xtest` left
   at completion is a red flag, never a resting state. Two overlap invariants:
@@ -904,6 +904,46 @@ phone — flag anything only verifiable there.
   ink/sub/mute text, gold = reward, red = danger only, no neon outer glows
   (one hero glow per screen at most), four phone type sizes. A new surface
   that invents its own boxes is a regression.
+- **Nothing is flat, every control answers, every screen change travels
+  (interface depth + motion, 2026-12-11).** Owner brief, from his photo
+  project: "every single button has some animation, every time the screen
+  changes there's some transition, and not much is flat." He chose a blend
+  of two mockups (smoked glass + physical keys; the four playable
+  directions are at https://claude.ai/artifact/NHjWSnuv1CacjzgJR3nQt3) and
+  explicitly REJECTED heavy drop shadows under buttons — a key sits on a
+  2px lip, never a slab. This amends AFT-029: the kit is still the one
+  panel language, but its primitives are LIT. `uiPanel` = lip + fill +
+  top-lit form shade + bright top edge; `uiButton` = a key that travels
+  down and lights on press, pops back, lifts under the mouse, and idles
+  (a glint across a primary, a spark along a secondary's top edge);
+  `uiSheen`/`uiInset` are the glass of a large card and a recessed
+  window; `uiStage` carries two drifting colour fields. The form shade is
+  ONE shared unit gradient stretched at fill time (`uiShade`/`uiFillV` — a
+  gradient resolves through the transform current at `fill()`, the path
+  does not), so depth allocates nothing per frame. Motion: `uiTouch`
+  registers a control's rect each frame, input.js reports the press
+  (`uiPressAt`/`uiRelease` — they only record), and because actions fire
+  ON PRESS the outgoing screen is snapshotted and leaves in a transition
+  (`uiSurfaceKey` → `uiFrameBegin`/`uiDrawTransition`: a menu step recedes
+  or drops away, a launch parts like doors with the game already live
+  behind them, a draft fades). Live combat is ONE surface — nothing
+  transitions mid-fight. `uiLens`/`uiSelRing`/`uiEase` make selections,
+  tabs and switch knobs travel; `uiSince`/`uiPop`/`uiSheet` bring an
+  overlay forward (`dim()` draws in the base transform so the scrim
+  still covers the screen under a popping sheet); `uiSlab` gives a
+  hand-coloured box the kit's lip, shade and lit edge. ALL of it is wall-clock presentation: it writes nothing back
+  and never calls `gameRand` (suite-asserted). Transitions, entrances and
+  lens travel are DORMANT under `?dev` (unless `?motion`), the suite,
+  reduce-flash and the screenshot freeze, so gate scenes and measured
+  frames are settled frames; `UIM.hold` pins the UI clock to photograph a
+  transition mid-flight. A new surface draws from the kit, registers its
+  tap targets (`uiHit` + `uiPressGlow` for a card that is one target), and
+  has an entrance — a hand-drawn flat box is a regression.
+- **In AETHERFALL the flight mode is called AETHERFALL (owner,
+  2026-12-11).** A lexicon rule renames STARFIGHTER there; the engine key
+  stays `junkie`, the pokemon edition and all docs/tests keep STARFIGHTER
+  as the mode's working name. Any new player-facing string that names the
+  mode must pass through `lex()` or a lexicon-walked table.
 - **STARFIGHTER flies over a deep stage (AFT-029).** In junkie the scene
   wash is near-opaque with the realm accent in its lower third, landmarks
   take off (`flightLift()`), and the star field streams OVER the wash. All

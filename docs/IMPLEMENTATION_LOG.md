@@ -5,6 +5,75 @@ decisions. Newest entries first. Roadmap: `FULL_GAME_ROADMAP.md`.
 
 ---
 
+## 2026-12-11 — INTERFACE DEPTH + MOTION: lit panels, travelling keys, screen transitions (owner: "not much that's flat")
+
+**Brief.** The owner pointed at his photo project (`~/Downloads/Photo
+Project`): every button has an animation, every screen change a
+transition, little is flat. Studied there: smoked-glass panes with an edge
+highlight, sheen and lift; a selection lens sliding between tabs (0.42s);
+sheets rising 10px in 0.24s; a 0.985 press scale on every control.
+
+**Process.** Four playable phone mockups on one canvas
+(https://claude.ai/artifact/NHjWSnuv1CacjzgJR3nQt3): A smoked glass,
+B hologram, C forged metal, then D after his answer — "something between A
+and C; the thing I dislike most is the heavy shadow underneath the buttons
+in C". D = A's glass and depth-stack transition + C's key travel, latched
+selections and brass nameplate, on a 2px lip.
+
+**Built (render.js kit + input.js hooks; presentation only).**
+1. *Material.* `uiPanel`/`uiButton`/`uiChip`/`uiTile` draw a lip, the fill,
+   a top-lit form shade and a bright top edge. The shade is one cached
+   unit gradient per material, stretched onto each panel by transforming
+   at `fill()` — zero gradient allocations per frame (the storm ledger is
+   unchanged: grad 0.4 · blur 1 · 4.41 screens/frame). Panel tokens moved
+   from near-black to a smoked navy. `uiStage` gained two drifting colour
+   fields (baked discs; dropped at effects rung 2). `uiSheen`, `uiInset`.
+2. *Keys.* `uiTouch` registers each control's rect; `uiPressAt`/`uiRelease`
+   (input.js) record the press; the key travels down its lip, lights, and
+   springs back (damped cosine, brief overshoot). Idle: a glint across a
+   primary slab, a spark along a secondary's top edge, phase from position.
+3. *Transitions.* Actions fire on press, so the old screen is gone by the
+   next frame: `uiFrameBegin` snapshots the canvas when `uiSurfaceKey`
+   changes and `uiDrawTransition` plays it out — step in (recede + fade),
+   step back (drop away), launch (the menu parts like doors; the game is
+   live behind them from frame one, input is never blocked), draft → stage
+   (fade). The pressed control is lit on the outgoing snapshot and a ring
+   opens from the tap. Live combat is one surface.
+4. *Travel.* `uiLens`/`uiSelRing` (vessel tiles, archetype, oath,
+   difficulty, trial picker, journal filters, draft cards), `uiEase`
+   (switch knobs, slider fill), `uiSince`/`uiPop` (overlay entrance).
+5. *Settings sheet* rebuilt on the kit: recessed tab channel with a sliding
+   lens, recessed sliders with a lit knob (the per-slider `shadowBlur` is
+   gone), switch pills whose knob travels.
+6. *STARFIGHTER → AETHERFALL* in the AETHERFALL edition: one lexicon rule;
+   two dynamic strings wrapped in `lex()`.
+
+7. *Second pass — the screens outside the kit* (owner: "make sure none of
+   the screens are flat"). `uiSlab` gives a hand-coloured box the kit's
+   lip, form shade and lit edge: codex cells and tabs (now a recessed
+   channel with a sliding lens), Sovereign tiles, the boss page and
+   creature card (plus sheen), save-page buttons, cheat chips, the
+   ending's buttons, the art-loading card. `uiSheet` pops a whole overlay
+   forward (pause, trial picker, cheats, boss page, creature card);
+   `dim()` now draws in the base transform so a popping sheet's scrim
+   still covers the screen. FIRE and SURGE pads are domed keys on a lip —
+   the lip closes and the dome lights while the thumb is down.
+
+**Dormancy.** Transitions, entrances and lens travel are off under `?dev`
+(unless `?motion`), the suite, reduce-flash and the screenshot freeze —
+the gate's 66 scenes and every measured frame are settled frames.
+`UIM.hold` pins the UI clock (how the mid-transition review frames were
+taken).
+
+**Checked.** Suite 149/149 (new test: surface key, dormancy, press travel
+and settle, shared shade, 0 `gameRand`). Full gate green after the kit
+change. Looked at, 412×775, full effects: title, vessel select, challenge,
+settings, a draft, results, the combat HUD, and two transitions frozen
+mid-flight. **Not checked:** a real phone; the pokemon edition's screens;
+the hand-drawn surfaces listed in the handoff, which did not change.
+
+---
+
 ## 2026-12-11 — LIVING SKELETONS, second pass: the behaviour layer, measured travel limits, the atlas budget — and BREAKER measured at a phone
 
 Owner, the same day the first skeleton pass shipped: *"do whatever is needed
