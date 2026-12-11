@@ -1,0 +1,13 @@
+{
+  "plan": "vessel", "period": 2.4, "notes": "gravecaller: long bone hull, four lantern pods, twin engines",
+  "body": { "breathe": 0.008, "piv": [50, 85], "bob": 0.5, "k": 1 },
+  "parts": [
+    { "n": "podUL", "m": "flap", "poly": [[29,42],[41,42],[41,61],[29,61]], "piv": [41, 52], "amp": 6, "k": 1, "fold": 0.1, "feather": 4 },
+    { "n": "podUR", "m": "flap", "poly": [[59,42],[71,42],[71,61],[59,61]], "piv": [59, 52], "amp": 6, "k": 1, "fold": 0.1, "feather": 4 },
+    { "n": "podLL", "m": "flap", "poly": [[27,60],[40,60],[40,77],[27,77]], "piv": [40, 68], "amp": 6, "k": 1, "ph": 0.15, "fold": 0.1, "feather": 4 },
+    { "n": "podLR", "m": "flap", "poly": [[60,60],[73,60],[73,77],[60,77]], "piv": [60, 68], "amp": 6, "k": 1, "ph": 0.15, "fold": 0.1, "feather": 4 },
+    { "n": "soul", "m": "pulse", "poly": [[44,42],[56,42],[56,66],[44,66]], "piv": [50, 54], "amp": 0.08, "k": 2 },
+    { "n": "engL", "m": "pulse", "poly": [[40,84],[49,84],[49,96],[40,96]], "piv": [44, 86], "amp": 0.14, "k": 5 },
+    { "n": "engR", "m": "pulse", "poly": [[51,84],[60,84],[60,96],[51,96]], "piv": [56, 86], "amp": 0.14, "k": 5, "ph": 0.3 }
+  ]
+}

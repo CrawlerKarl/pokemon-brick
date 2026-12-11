@@ -1,0 +1,15 @@
+{
+  "plan": "quadruped",
+  "period": 2.2,
+  "notes": "bergsovereign: heavy ice-shell tortoise facing left; slow plod, crest nods, gems glow",
+  "body": { "breathe": 0.012, "piv": [50, 90], "bob": 0.4, "k": 1, "ph": 0.1 },
+  "parts": [
+    { "n": "head", "m": "nod", "poly": [[8,22],[40,22],[42,46],[40,62],[22,66],[10,56],[8,40]], "piv": [38, 58], "amp": 4, "k": 1, "ph": 0.25, "feather": 5 },
+    { "n": "legFL", "m": "swing", "poly": [[8,66],[28,66],[30,78],[24,88],[8,88]], "piv": [24, 66], "amp": 8, "k": 1, "ph": 0, "lift": 1.5, "feather": 5 },
+    { "n": "legFR", "m": "swing", "poly": [[38,72],[58,72],[62,88],[58,96],[40,96],[36,84]], "piv": [48, 72], "amp": 7, "k": 1, "ph": 0.5, "lift": 1.5, "feather": 5 },
+    { "n": "legBL", "m": "swing", "poly": [[68,70],[92,70],[92,88],[70,88]], "piv": [78, 68], "amp": 7, "k": 1, "ph": 0.5, "lift": 1.5, "feather": 5 },
+    { "n": "tail", "m": "wave", "poly": [[86,52],[97,52],[97,68],[86,68]], "piv": [86, 62], "amp": 14, "k": 1, "curl": 0.8, "feather": 4 },
+    { "n": "gemL", "m": "pulse", "poly": [[56,54],[64,54],[64,66],[56,66]], "piv": [60, 60], "amp": 0.1, "k": 2, "feather": 3 },
+    { "n": "gemR", "m": "pulse", "poly": [[76,54],[84,54],[84,66],[76,66]], "piv": [80, 60], "amp": 0.1, "k": 2, "ph": 0.3, "feather": 3 }
+  ]
+}

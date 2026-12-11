@@ -1,0 +1,13 @@
+{
+  "plan": "winged",
+  "period": 1.8,
+  "notes": "wreckwraith: antlered sea-dragon with bat wings, hovering; wings flap, antlers nod, tail sways",
+  "body": { "breathe": 0.015, "piv": [44, 70], "bob": 2, "k": 2, "ph": 0.25, "sway": 1.5 },
+  "parts": [
+    { "n": "wingL", "m": "flap", "poly": [[22,24],[34,26],[36,56],[22,56],[20,40]], "piv": [36, 46], "amp": 30, "k": 2, "ph": 0, "fold": 0.25 },
+    { "n": "wingR", "m": "flap", "poly": [[60,28],[74,18],[90,30],[84,52],[72,64],[60,60]], "piv": [58, 46], "amp": 30, "k": 2, "ph": 0, "fold": 0.25 },
+    { "n": "head", "m": "nod", "poly": [[28,6],[70,6],[68,22],[56,36],[46,42],[36,42],[32,28]], "piv": [42, 40], "amp": 3, "k": 1, "ph": 0.2, "feather": 5 },
+    { "n": "tail", "m": "wave", "poly": [[26,66],[68,66],[70,94],[52,98],[26,94]], "piv": [44, 68], "amp": 14, "k": 1, "curl": 1, "ph": 0.3 },
+    { "n": "clawL", "m": "swing", "poly": [[20,54],[38,54],[38,72],[20,72]], "piv": [36, 56], "amp": 7, "k": 2, "ph": 0, "feather": 4 }
+  ]
+}

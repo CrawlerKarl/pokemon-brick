@@ -1,0 +1,16 @@
+{
+  "plan": "insect",
+  "period": 1.5,
+  "notes": "chemwraith: mid mechanical beetle facing left, antennae + 6 legs",
+  "body": { "breathe": 0.02, "piv": [50, 78], "bob": 0.7, "k": 2, "ph": 0.1 },
+  "parts": [
+    { "n": "antL", "m": "wave", "poly": [[16,26],[26,26],[28,46],[18,46]], "piv": [23, 44], "amp": 14, "k": 1, "curl": 1, "ph": 0, "feather": 4 },
+    { "n": "antR", "m": "wave", "poly": [[28,26],[38,26],[38,46],[28,46]], "piv": [32, 44], "amp": 14, "k": 1, "curl": 1, "ph": 0.3, "feather": 4 },
+    { "n": "leg1", "m": "swing", "poly": [[10,60],[24,60],[24,78],[10,78]], "piv": [22, 62], "amp": 11, "k": 2, "ph": 0, "lift": 2, "feather": 5 },
+    { "n": "leg2", "m": "swing", "poly": [[26,62],[38,62],[38,80],[26,80]], "piv": [34, 64], "amp": 11, "k": 2, "ph": 0.5, "lift": 2, "feather": 5 },
+    { "n": "leg3", "m": "swing", "poly": [[38,64],[52,64],[52,86],[38,86]], "piv": [47, 65], "amp": 11, "k": 2, "ph": 0, "lift": 2, "feather": 5 },
+    { "n": "leg4", "m": "swing", "poly": [[54,64],[66,64],[66,88],[54,88]], "piv": [60, 65], "amp": 11, "k": 2, "ph": 0.5, "lift": 2, "feather": 5 },
+    { "n": "leg5", "m": "swing", "poly": [[66,62],[82,62],[82,86],[66,86]], "piv": [72, 64], "amp": 11, "k": 2, "ph": 0, "lift": 2, "feather": 5 },
+    { "n": "leg6", "m": "swing", "poly": [[80,58],[92,58],[92,80],[80,80]], "piv": [84, 60], "amp": 11, "k": 2, "ph": 0.5, "lift": 2, "feather": 5 }
+  ]
+}

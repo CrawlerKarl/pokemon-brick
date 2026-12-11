@@ -1,0 +1,10 @@
+{
+  "plan": "vessel", "period": 2.4, "notes": "necromancer: bone-ribbed hull, two side lantern pods",
+  "body": { "breathe": 0.008, "piv": [50, 78], "bob": 0.5, "k": 1 },
+  "parts": [
+    { "n": "podL", "m": "flap", "poly": [[28,49],[40,49],[40,71],[28,71]], "piv": [40, 60], "amp": 6, "k": 1, "fold": 0.1, "feather": 4 },
+    { "n": "podR", "m": "flap", "poly": [[60,49],[72,49],[72,71],[60,71]], "piv": [60, 60], "amp": 6, "k": 1, "fold": 0.1, "feather": 4 },
+    { "n": "soul", "m": "pulse", "poly": [[44,38],[56,38],[56,62],[44,62]], "piv": [50, 50], "amp": 0.08, "k": 2 },
+    { "n": "eng", "m": "pulse", "poly": [[44,76],[56,76],[56,88],[44,88]], "piv": [50, 80], "amp": 0.14, "k": 5 }
+  ]
+}

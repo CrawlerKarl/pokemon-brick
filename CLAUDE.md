@@ -941,6 +941,27 @@ phone — flag anything only verifiable there.
   Sovereigns breathe. Drop shadows drop at `effectsLevel() >= 2`; the sweep
   stops under reduce-flash. Never add a lean that isn't a committed move
   (the AFT-028 "drunk" rule).
+- **AETHERFALL creatures move on SKELETONS (living skeletons, 2026-12-11).**
+  Owner brief: "each sprite should move like a living creature, not a still
+  picture sliding across the screen — a bird flaps its wings". Every one of
+  the 258 production sprites has a rig, `art/rigs/<id>.json` (parts = polygon
+  + pivot + motion: flap / swing / wave / nod / bob / pulse; schema and
+  authoring recipe in `art/rigs/RIGGING_GUIDE.md`), compiled by
+  `node tools/build-rigs.js` into `js/aetherfall-rigs.generated.js`.
+  `js/aetherlife.js` skins the art onto a 40×40 mesh (20×20 under 110 device
+  px) with feathered weights and renders it in WebGL into ONE atlas per
+  frame: the loop is quantised to 48 steps and each step's posed vertices
+  are cached as a GPU buffer, so a 50-card wall costs 50 draw calls.
+  `drawBricks` PREPASSES every rigged card/flyer before the first blit (one
+  atlas snapshot per frame — never render+blit per actor in a loop). The lit
+  texture (art + key light), the sheen and the hit flash ride the mesh, and so
+  do a Sovereign's shadow and rim (tint uniform). A rigged flyer SKIPS the
+  whole-sprite `motionProfile` gait and a rigged boss skips its whole-sprite
+  breath — never stack both (AFT-028). Gated by `livingArtOn()` + production
+  art (`_artVer`); no WebGL → the still art draws as before; pokemon stays
+  bit-identical. `node tools/rig-preview.js --out DIR ID…` renders the
+  authoring grid / rig overlay / filmstrip — look at the filmstrip after any
+  rig edit. Negative `amp` is invalid: mirror a side with `ph` +0.5.
 - **The boss log is a passive observer (AFT-013).** `storeKey('bosslog')`
   is written only through the five `bossLog*` hooks, only on real journeys
   and BOSS RUSH, and never touches `gameRand`, score, meters or brick

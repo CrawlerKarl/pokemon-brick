@@ -1,0 +1,15 @@
+{
+  "plan": "quadruped",
+  "period": 2.0,
+  "notes": "storm vow: heavy horned ram-lion facing left, armoured; slow stately step, glowing back gems pulse",
+  "body": { "breathe": 0.012, "piv": [50, 90], "bob": 0.5, "k": 2, "ph": 0.1 },
+  "parts": [
+    { "n": "head", "m": "nod", "poly": [[8,6],[62,6],[62,50],[40,56],[16,48],[6,30]], "piv": [32, 52], "amp": 3, "k": 1, "ph": 0.2, "feather": 5 },
+    { "n": "gems", "m": "pulse", "poly": [[44,48],[78,48],[78,64],[44,64]], "piv": [60, 56], "amp": 0.07, "k": 4 },
+    { "n": "tail", "m": "wave", "poly": [[74,40],[96,40],[100,56],[98,72],[84,76],[74,62]], "piv": [76, 50], "amp": 16, "k": 2, "curl": 1.0 },
+    { "n": "legFL", "m": "swing", "poly": [[10,64],[30,64],[32,94],[8,94]], "piv": [22, 62], "amp": 6, "k": 2, "ph": 0, "lift": 1.5, "feather": 5 },
+    { "n": "legFR", "m": "swing", "poly": [[32,66],[50,66],[50,94],[28,94]], "piv": [40, 64], "amp": 6, "k": 2, "ph": 0.5, "lift": 1.5, "feather": 5 },
+    { "n": "legBL", "m": "swing", "poly": [[50,66],[68,66],[68,90],[50,90]], "piv": [60, 64], "amp": 6, "k": 2, "ph": 0.5, "lift": 1.5, "feather": 5 },
+    { "n": "legBR", "m": "swing", "poly": [[68,64],[88,64],[88,92],[68,92]], "piv": [78, 62], "amp": 6, "k": 2, "ph": 0, "lift": 1.5, "feather": 5 }
+  ]
+}

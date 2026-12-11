@@ -1,0 +1,11 @@
+{
+  "plan": "blob", "period": 2.2, "notes": "thistling: spiny seed-pod ball with bud on top and root-feet; rolls/hops with a breathing squash",
+  "body": { "breathe": 0.035, "piv": [50, 72], "bob": 2, "k": 1, "sway": 2 },
+  "parts": [
+    { "n": "bud", "m": "wave", "poly": [[40,16],[50,12],[60,18],[60,36],[52,42],[42,38]], "piv": [50, 38], "amp": 10, "k": 1, "ph": 0.25, "feather": 5 },
+    { "n": "footL", "m": "swing", "poly": [[26,64],[38,64],[44,70],[40,80],[30,82],[24,76]], "piv": [38, 66], "amp": 8, "k": 2, "lift": 1.5, "feather": 4 },
+    { "n": "footR", "m": "swing", "poly": [[56,66],[62,64],[74,66],[76,74],[68,80],[58,84],[52,76]], "piv": [58, 66], "amp": 8, "k": 2, "ph": 0.5, "lift": 1.5, "feather": 4 },
+    { "n": "spikeL", "m": "swing", "poly": [[24,40],[32,42],[34,50],[28,56],[22,56],[22,48]], "piv": [32, 50], "amp": 8, "k": 1, "ph": 0.3, "feather": 4 },
+    { "n": "spikeR", "m": "swing", "poly": [[68,52],[76,50],[84,54],[84,62],[76,62],[68,60]], "piv": [68, 56], "amp": 8, "k": 1, "ph": 0.8, "feather": 4 }
+  ]
+}

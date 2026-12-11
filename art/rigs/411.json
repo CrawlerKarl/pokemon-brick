@@ -1,0 +1,13 @@
+{
+  "plan": "quadruped",
+  "period": 1.6,
+  "notes": "boreback: armored mole-bear with drill snout facing left; heavy trot in place",
+  "body": { "breathe": 0.018, "piv": [50, 82], "bob": 0.6, "k": 2, "ph": 0.1 },
+  "parts": [
+    { "n": "head", "m": "nod", "poly": [[12,24],[38,22],[46,40],[44,60],[22,62],[12,40]], "piv": [38,56], "amp": 4, "k": 1, "ph": 0.2 },
+    { "n": "tail", "m": "wave", "poly": [[80,50],[96,52],[96,64],[82,66]], "piv": [78,58], "amp": 16, "k": 2, "curl": 0.8 },
+    { "n": "legFL", "m": "swing", "poly": [[10,56],[34,56],[34,72],[22,80],[8,80]], "piv": [30,57], "amp": 8, "k": 2, "ph": 0, "lift": 1.5 },
+    { "n": "legFR", "m": "swing", "poly": [[34,60],[60,60],[60,86],[34,86]], "piv": [50,60], "amp": 8, "k": 2, "ph": 0.5, "lift": 1.5 },
+    { "n": "legBR", "m": "swing", "poly": [[62,54],[84,54],[84,78],[62,78]], "piv": [72,56], "amp": 8, "k": 2, "ph": 0, "lift": 1.5 }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "plan": "vessel", "period": 2.6, "notes": "citadel-prime: castle ship, two flank towers, 3 engines",
+  "body": { "breathe": 0.008, "piv": [50, 82], "bob": 0.4, "k": 1 },
+  "parts": [
+    { "n": "towerL", "m": "flap", "poly": [[21,36],[41,36],[41,80],[21,80]], "piv": [40, 58], "amp": 4, "k": 1, "fold": 0.1, "feather": 5 },
+    { "n": "towerR", "m": "flap", "poly": [[59,36],[79,36],[79,80],[59,80]], "piv": [60, 58], "amp": 4, "k": 1, "fold": 0.1, "feather": 5 },
+    { "n": "engL", "m": "pulse", "poly": [[31,80],[42,80],[42,92],[31,92]], "piv": [36, 82], "amp": 0.12, "k": 5 },
+    { "n": "engR", "m": "pulse", "poly": [[58,80],[69,80],[69,92],[58,92]], "piv": [63, 82], "amp": 0.12, "k": 5, "ph": 0.3 },
+    { "n": "engC", "m": "pulse", "poly": [[44,88],[56,88],[56,99],[44,99]], "piv": [50, 89], "amp": 0.14, "k": 6, "ph": 0.6 },
+    { "n": "core", "m": "pulse", "poly": [[45,24],[55,24],[55,40],[45,40]], "piv": [50, 31], "amp": 0.07, "k": 2 }
+  ]
+}

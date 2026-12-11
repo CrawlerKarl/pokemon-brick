@@ -1,0 +1,13 @@
+{
+  "plan": "quadruped",
+  "period": 1.4,
+  "notes": "drillkin: bear cub with drill horn facing left; trot in place",
+  "body": { "breathe": 0.02, "piv": [50, 78], "bob": 0.8, "k": 2, "ph": 0.1 },
+  "parts": [
+    { "n": "head", "m": "nod", "poly": [[18,22],[40,20],[48,40],[48,62],[22,64],[18,40]], "piv": [38,58], "amp": 4, "k": 1, "ph": 0.2 },
+    { "n": "tail", "m": "wave", "poly": [[78,50],[92,52],[92,64],[80,64]], "piv": [78,57], "amp": 18, "k": 2, "curl": 0.8 },
+    { "n": "legFL", "m": "swing", "poly": [[20,62],[38,62],[38,78],[22,78],[20,70]], "piv": [32,62], "amp": 9, "k": 2, "ph": 0, "lift": 1.5 },
+    { "n": "legFR", "m": "swing", "poly": [[38,64],[58,64],[58,84],[40,84]], "piv": [50,64], "amp": 9, "k": 2, "ph": 0.5, "lift": 1.5 },
+    { "n": "legBR", "m": "swing", "poly": [[60,60],[80,60],[80,80],[62,80]], "piv": [70,60], "amp": 9, "k": 2, "ph": 0, "lift": 1.5 }
+  ]
+}

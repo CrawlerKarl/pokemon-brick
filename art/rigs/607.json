@@ -1,0 +1,15 @@
+{
+  "plan": "insect",
+  "period": 1.4,
+  "notes": "seepling: small mechanical beetle facing left, antennae + 5 legs",
+  "body": { "breathe": 0.02, "piv": [50, 78], "bob": 0.8, "k": 2, "ph": 0.1 },
+  "parts": [
+    { "n": "antL", "m": "wave", "poly": [[20,28],[32,28],[34,46],[24,46]], "piv": [28, 44], "amp": 16, "k": 1, "curl": 1, "ph": 0, "feather": 4 },
+    { "n": "antR", "m": "wave", "poly": [[34,31],[46,31],[46,48],[36,48]], "piv": [40, 46], "amp": 16, "k": 1, "curl": 1, "ph": 0.3, "feather": 4 },
+    { "n": "leg1", "m": "swing", "poly": [[14,62],[28,62],[28,80],[14,80]], "piv": [25, 63], "amp": 11, "k": 2, "ph": 0, "lift": 1.5, "feather": 5 },
+    { "n": "leg2", "m": "swing", "poly": [[30,64],[44,64],[44,80],[30,80]], "piv": [40, 65], "amp": 11, "k": 2, "ph": 0.5, "lift": 1.5, "feather": 5 },
+    { "n": "leg3", "m": "swing", "poly": [[44,66],[58,66],[58,86],[44,86]], "piv": [54, 67], "amp": 11, "k": 2, "ph": 0, "lift": 1.5, "feather": 5 },
+    { "n": "leg4", "m": "swing", "poly": [[60,64],[72,64],[72,84],[60,84]], "piv": [66, 65], "amp": 11, "k": 2, "ph": 0.5, "lift": 1.5, "feather": 5 },
+    { "n": "leg5", "m": "swing", "poly": [[74,60],[88,60],[88,82],[74,82]], "piv": [80, 62], "amp": 11, "k": 2, "ph": 0, "lift": 1.5, "feather": 5 }
+  ]
+}

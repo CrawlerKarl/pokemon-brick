@@ -1,0 +1,12 @@
+{
+  "plan": "quadruped",
+  "period": 1.8,
+  "notes": "rampartgolem: stone armadillo facing left, heavier; slow plod",
+  "body": { "breathe": 0.018, "piv": [50, 76], "bob": 0.5, "k": 2, "ph": 0.1 },
+  "parts": [
+    { "n": "head", "m": "nod", "poly": [[8,42],[30,42],[36,55],[34,68],[26,76],[8,76],[8,55]], "piv": [32, 58], "amp": 3.5, "k": 1, "ph": 0.2 },
+    { "n": "tail", "m": "wave", "poly": [[79,40],[101,38],[101,76],[79,70]], "piv": [80, 58], "amp": 18, "k": 2, "curl": 1.1 },
+    { "n": "legF", "m": "swing", "poly": [[28,64],[56,64],[56,80],[28,80]], "piv": [40, 63], "amp": 8, "k": 2, "ph": 0, "lift": 1.2 },
+    { "n": "legB", "m": "swing", "poly": [[58,62],[82,62],[82,78],[58,78]], "piv": [70, 62], "amp": 8, "k": 2, "ph": 0.5, "lift": 1.2 }
+  ]
+}

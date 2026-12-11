@@ -1,0 +1,16 @@
+{
+  "plan": "winged",
+  "period": 1.8,
+  "notes": "lucerna-the-glass-saint: crystal winged lion-stag, front 3/4; big glass wings, antler crown, four legs planted, crystal-tipped tail",
+  "body": { "breathe": 0.015, "piv": [45, 92], "bob": 2, "k": 2, "ph": 0.25 },
+  "parts": [
+    { "n": "wingL", "m": "flap", "poly": [[8,6],[30,8],[42,38],[42,58],[22,62],[10,40]], "piv": [42, 50], "amp": 30, "k": 2, "ph": 0, "fold": 0.25 },
+    { "n": "wingR", "m": "flap", "poly": [[58,52],[70,28],[90,4],[96,22],[94,46],[80,62],[60,64]], "piv": [57, 54], "amp": 30, "k": 2, "ph": 0, "fold": 0.25 },
+    { "n": "antlers", "m": "wave", "poly": [[24,8],[62,8],[62,28],[24,28]], "piv": [43, 28], "amp": 6, "k": 1, "ph": 0.3, "feather": 5 },
+    { "n": "head", "m": "nod", "poly": [[33,28],[53,28],[55,44],[43,52],[32,44]], "piv": [43, 50], "amp": 3, "k": 1, "ph": 0.2, "feather": 5 },
+    { "n": "tail", "m": "wave", "poly": [[68,54],[98,54],[98,92],[68,92]], "piv": [67, 76], "amp": 16, "k": 2, "ph": 0.1, "curl": 1.2 },
+    { "n": "legA", "m": "swing", "poly": [[12,68],[34,68],[34,94],[12,94]], "piv": [28, 68], "amp": 4, "k": 2, "ph": 0 },
+    { "n": "legB", "m": "swing", "poly": [[35,68],[55,68],[55,98],[35,98]], "piv": [45, 68], "amp": 4, "k": 2, "ph": 0.5 },
+    { "n": "legC", "m": "swing", "poly": [[55,68],[70,68],[70,94],[55,94]], "piv": [62, 68], "amp": 4, "k": 2, "ph": 0 }
+  ]
+}

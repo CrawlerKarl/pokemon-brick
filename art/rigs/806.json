@@ -1,0 +1,13 @@
+{
+  "plan": "quadruped",
+  "period": 2.2,
+  "notes": "siege-monolith: huge armoured armadillo facing left; very heavy slow step",
+  "body": { "breathe": 0.015, "piv": [50, 84], "bob": 0.4, "k": 2, "ph": 0.1 },
+  "parts": [
+    { "n": "head", "m": "nod", "poly": [[12,34],[34,34],[38,48],[32,62],[16,62],[12,48]], "piv": [34, 52], "amp": 3, "k": 1, "ph": 0.2 },
+    { "n": "tail", "m": "wave", "poly": [[80,36],[100,36],[100,78],[80,72]], "piv": [82, 58], "amp": 16, "k": 2, "curl": 1.2 },
+    { "n": "legFar", "m": "swing", "poly": [[4,62],[28,62],[28,84],[4,84]], "piv": [20, 61], "amp": 6, "k": 2, "ph": 0.5, "lift": 1 },
+    { "n": "legF", "m": "swing", "poly": [[28,60],[50,60],[50,88],[28,88]], "piv": [38, 60], "amp": 6, "k": 2, "ph": 0, "lift": 1 },
+    { "n": "legB", "m": "swing", "poly": [[56,66],[82,66],[82,84],[56,84]], "piv": [68, 66], "amp": 6, "k": 2, "ph": 0.5, "lift": 1 }
+  ]
+}

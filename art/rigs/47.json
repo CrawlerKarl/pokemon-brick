@@ -1,0 +1,12 @@
+{
+  "plan": "vessel", "period": 2.6, "notes": "bulwarkwright: castle ship, two flank towers, 3 engines",
+  "body": { "breathe": 0.008, "piv": [50, 80], "bob": 0.4, "k": 1 },
+  "parts": [
+    { "n": "towerL", "m": "flap", "poly": [[21,34],[41,34],[41,78],[21,78]], "piv": [40, 58], "amp": 4, "k": 1, "fold": 0.1, "feather": 5 },
+    { "n": "towerR", "m": "flap", "poly": [[59,34],[79,34],[79,78],[59,78]], "piv": [60, 58], "amp": 4, "k": 1, "fold": 0.1, "feather": 5 },
+    { "n": "engL", "m": "pulse", "poly": [[31,80],[41,80],[41,94],[31,94]], "piv": [36, 82], "amp": 0.12, "k": 5 },
+    { "n": "engR", "m": "pulse", "poly": [[59,80],[69,80],[69,94],[59,94]], "piv": [64, 82], "amp": 0.12, "k": 5, "ph": 0.3 },
+    { "n": "engC", "m": "pulse", "poly": [[45,87],[55,87],[55,97],[45,97]], "piv": [50, 88], "amp": 0.14, "k": 6, "ph": 0.6 },
+    { "n": "core", "m": "pulse", "poly": [[45,22],[55,22],[55,46],[45,46]], "piv": [50, 34], "amp": 0.06, "k": 2 }
+  ]
+}

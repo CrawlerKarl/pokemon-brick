@@ -1,0 +1,16 @@
+{
+  "plan": "quadruped",
+  "period": 1.8,
+  "notes": "inferno-champion: grand armoured fire hound facing right (3/4); slower, heavier trot",
+  "body": { "breathe": 0.015, "piv": [52, 88], "bob": 0.6, "k": 2, "ph": 0.1 },
+  "parts": [
+    { "n": "head", "m": "nod", "poly": [[52,22],[88,22],[88,44],[78,52],[56,52],[50,38]], "piv": [66, 48], "amp": 3.5, "k": 1, "ph": 0.2 },
+    { "n": "earL", "m": "swing", "poly": [[54,3],[68,3],[68,26],[55,26]], "piv": [62, 24], "amp": 8, "k": 1, "ph": 0.6, "feather": 5 },
+    { "n": "earR", "m": "swing", "poly": [[70,3],[84,3],[84,26],[72,26]], "piv": [77, 24], "amp": 8, "k": 1, "ph": 0.1, "feather": 5 },
+    { "n": "tail", "m": "wave", "poly": [[10,5],[40,5],[40,62],[10,62]], "piv": [34, 52], "amp": 14, "k": 2, "curl": 1.2 },
+    { "n": "legBL", "m": "swing", "poly": [[17,64],[36,64],[36,86],[17,86]], "piv": [27, 62], "amp": 8, "k": 2, "ph": 0, "lift": 1.5 },
+    { "n": "legBR", "m": "swing", "poly": [[37,64],[54,64],[54,84],[37,84]], "piv": [46, 62], "amp": 8, "k": 2, "ph": 0.5, "lift": 1.5 },
+    { "n": "legFL", "m": "swing", "poly": [[50,62],[70,62],[70,90],[50,90]], "piv": [60, 62], "amp": 8, "k": 2, "ph": 0.5, "lift": 1.5 },
+    { "n": "legFR", "m": "swing", "poly": [[70,62],[90,62],[90,88],[70,88]], "piv": [78, 62], "amp": 8, "k": 2, "ph": 0, "lift": 1.5 }
+  ]
+}

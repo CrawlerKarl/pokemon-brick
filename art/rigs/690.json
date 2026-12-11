@@ -1,0 +1,10 @@
+{
+  "plan": "serpent",
+  "period": 2.2,
+  "notes": "the-foundation-serpent: coiled armoured wyrm, crested head upper left, coil sweeps right and under; whole coil waves from the neck",
+  "body": { "breathe": 0.012, "piv": [50, 90], "bob": 0.6, "k": 1, "ph": 0 },
+  "parts": [
+    { "n": "coil", "m": "wave", "poly": [[8,42],[97,42],[97,97],[8,97]], "piv": [32, 48], "amp": 8, "k": 1, "ph": 0, "curl": 1.5 },
+    { "n": "head", "m": "nod", "poly": [[14,4],[68,4],[68,38],[50,50],[32,50],[16,40]], "piv": [32, 46], "amp": 4, "k": 1, "ph": 0.2 }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "plan": "tentacled",
+  "period": 2.4,
+  "notes": "riftseer: larger octopus-snail, two tall antennae, four tentacle groups, shell upper right",
+  "body": { "breathe": 0.025, "piv": [48, 94], "bob": 1.2, "k": 1, "ph": 0, "sway": 1.5 },
+  "parts": [
+    { "n": "antL", "m": "wave", "poly": [[28,8],[42,8],[42,44],[30,44]], "piv": [36, 40], "amp": 14, "k": 1, "ph": 0.1, "feather": 5 },
+    { "n": "antR", "m": "wave", "poly": [[43,12],[52,12],[53,36],[45,36]], "piv": [50, 34], "amp": 12, "k": 1, "ph": 0.4, "feather": 3 },
+    { "n": "tent1", "m": "wave", "poly": [[10,52],[30,52],[30,88],[10,88]], "piv": [28, 56], "amp": 18, "k": 1, "ph": 0, "curl": 1.5 },
+    { "n": "tent2", "m": "wave", "poly": [[26,62],[48,62],[48,96],[26,96]], "piv": [38, 62], "amp": 18, "k": 1, "ph": 0.2, "curl": 1.5 },
+    { "n": "tent3", "m": "wave", "poly": [[44,62],[62,62],[62,96],[44,96]], "piv": [52, 62], "amp": 18, "k": 1, "ph": 0.4, "curl": 1.5 },
+    { "n": "tent4", "m": "wave", "poly": [[58,56],[82,56],[82,90],[58,90]], "piv": [66, 58], "amp": 18, "k": 1, "ph": 0.6, "curl": 1.5 }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "plan": "insect", "period": 1.4,
+  "notes": "slagling: beetle-like shelled critter facing left, four visible legs, horns",
+  "body": { "breathe": 0.02, "piv": [52, 82], "bob": 0.8, "k": 2 },
+  "parts": [
+    { "n": "hornL", "m": "swing", "poly": [[18,28],[24,24],[30,30],[30,46],[24,52],[18,44]], "piv": [25, 50], "amp": 8, "k": 1, "ph": 0.1, "feather": 4 },
+    { "n": "legL", "m": "swing", "poly": [[8,64],[14,56],[24,56],[26,66],[20,78],[10,76]], "piv": [23, 57], "amp": 12, "k": 2, "ph": 0.5, "lift": 1.5, "feather": 5 },
+    { "n": "legM", "m": "swing", "poly": [[46,62],[58,60],[62,70],[58,86],[48,90],[44,80]], "piv": [55, 61], "amp": 12, "k": 2, "ph": 0, "lift": 1.5, "feather": 5 },
+    { "n": "legM2", "m": "swing", "poly": [[62,64],[72,62],[80,72],[78,82],[70,84],[62,76]], "piv": [68, 63], "amp": 12, "k": 2, "ph": 0.5, "lift": 1.5, "feather": 5 },
+    { "n": "legR", "m": "swing", "poly": [[76,56],[86,56],[92,66],[92,76],[84,78],[78,68]], "piv": [80, 57], "amp": 12, "k": 2, "ph": 0, "lift": 1.5, "feather": 5 }
+  ]
+}

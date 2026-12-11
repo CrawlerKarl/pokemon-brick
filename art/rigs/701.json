@@ -1,0 +1,12 @@
+{
+  "plan": "tentacled",
+  "period": 2.4,
+  "notes": "leyling: octopus-snail, shell on back right, three tentacle groups, one antenna stalk",
+  "body": { "breathe": 0.025, "piv": [50, 92], "bob": 1.2, "k": 1, "ph": 0, "sway": 1.5 },
+  "parts": [
+    { "n": "antenna", "m": "wave", "poly": [[20,28],[34,28],[36,52],[24,52]], "piv": [34, 50], "amp": 14, "k": 1, "ph": 0.2, "feather": 5 },
+    { "n": "tentL", "m": "wave", "poly": [[20,64],[45,64],[45,92],[20,92]], "piv": [35, 66], "amp": 18, "k": 1, "ph": 0, "curl": 1.5 },
+    { "n": "tentM", "m": "wave", "poly": [[42,68],[64,68],[64,96],[42,96]], "piv": [52, 68], "amp": 18, "k": 1, "ph": 0.3, "curl": 1.5 },
+    { "n": "tentR", "m": "wave", "poly": [[62,64],[86,64],[86,90],[62,90]], "piv": [70, 66], "amp": 18, "k": 1, "ph": 0.6, "curl": 1.5 }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "plan": "winged",
+  "period": 1.8,
+  "notes": "zephyrion: front-facing antlered gryphon-lion, big feathered wings, curled tail; boss-grand slow flap",
+  "body": { "breathe": 0.015, "piv": [48, 90], "bob": 1.2, "k": 2, "ph": 0.25 },
+  "parts": [
+    { "n": "wingL", "m": "flap", "poly": [[2,34],[10,14],[22,10],[36,28],[40,48],[34,62],[14,66],[2,52]], "piv": [36, 44], "amp": 28, "k": 2, "ph": 0, "fold": 0.2 },
+    { "n": "wingR", "m": "flap", "poly": [[54,32],[62,10],[76,12],[92,34],[98,62],[84,66],[62,58]], "piv": [60, 44], "amp": 28, "k": 2, "ph": 0, "fold": 0.2 },
+    { "n": "head", "m": "nod", "poly": [[26,24],[52,24],[52,50],[26,50]], "piv": [38, 48], "amp": 3, "k": 1, "ph": 0.2, "feather": 5 },
+    { "n": "antlerL", "m": "wave", "poly": [[18,4],[40,4],[40,30],[18,30]], "piv": [34, 28], "amp": 7, "k": 1, "ph": 0.1, "curl": 0.8, "feather": 5 },
+    { "n": "antlerR", "m": "wave", "poly": [[42,4],[62,4],[62,30],[42,30]], "piv": [44, 28], "amp": 7, "k": 1, "ph": 0.4, "curl": 0.8, "feather": 5 },
+    { "n": "tail", "m": "wave", "poly": [[68,60],[80,58],[96,64],[98,84],[86,92],[70,88],[68,76]], "piv": [70, 76], "amp": 16, "k": 2, "curl": 1.2 },
+    { "n": "legFL", "m": "swing", "poly": [[24,64],[40,64],[44,92],[20,92]], "piv": [34, 64], "amp": 4, "k": 2, "ph": 0, "lift": 1, "feather": 5 },
+    { "n": "legFR", "m": "swing", "poly": [[46,66],[64,66],[62,92],[42,92]], "piv": [54, 66], "amp": 4, "k": 2, "ph": 0.5, "lift": 1, "feather": 5 }
+  ]
+}

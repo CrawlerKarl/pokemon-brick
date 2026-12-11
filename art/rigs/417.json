@@ -1,0 +1,15 @@
+{
+  "plan": "blob",
+  "period": 2.2,
+  "notes": "sootbelch: steampunk toad, 3/4 view; two big smokestacks plus small vents; breathes, stacks sway",
+  "body": { "breathe": 0.03, "piv": [48, 86], "bob": 0.8, "k": 1, "ph": 0 },
+  "parts": [
+    { "n": "stackL", "m": "wave", "poly": [[22,10],[42,10],[42,30],[38,42],[26,42],[24,28]], "piv": [32, 40], "amp": 8, "k": 2, "curl": 0.6, "feather": 4 },
+    { "n": "stackR", "m": "wave", "poly": [[60,12],[84,12],[86,28],[82,40],[68,46],[60,38]], "piv": [72, 42], "amp": 8, "k": 2, "ph": 0.3, "curl": 0.6, "feather": 4 },
+    { "n": "vents", "m": "wave", "poly": [[42,14],[64,14],[64,28],[42,28]], "piv": [53, 28], "amp": 6, "k": 2, "ph": 0.6, "feather": 3 },
+    { "n": "gear", "m": "pulse", "poly": [[30,58],[48,58],[50,76],[36,80],[28,70]], "piv": [38, 69], "amp": 0.06, "k": 2 },
+    { "n": "footL", "m": "swing", "poly": [[12,68],[32,68],[32,82],[12,82]], "piv": [26, 68], "amp": 6, "k": 2, "ph": 0, "lift": 1, "feather": 4 },
+    { "n": "footM", "m": "swing", "poly": [[48,72],[74,72],[74,90],[48,90]], "piv": [62, 72], "amp": 6, "k": 2, "ph": 0.5, "lift": 1, "feather": 4 },
+    { "n": "footR", "m": "swing", "poly": [[72,66],[90,66],[90,82],[72,82]], "piv": [80, 66], "amp": 6, "k": 2, "ph": 0.25, "lift": 1, "feather": 4 }
+  ]
+}

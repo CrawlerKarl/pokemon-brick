@@ -1,0 +1,16 @@
+{
+  "plan": "insect",
+  "period": 1.7,
+  "notes": "miasma don: big armoured mechanical beetle facing left, heavy: slower, 6 drill legs",
+  "body": { "breathe": 0.015, "piv": [50, 80], "bob": 0.5, "k": 2, "ph": 0.1 },
+  "parts": [
+    { "n": "antL", "m": "wave", "poly": [[12,16],[26,16],[28,44],[16,44]], "piv": [22, 44], "amp": 14, "k": 1, "curl": 1.2, "ph": 0, "feather": 4 },
+    { "n": "antR", "m": "wave", "poly": [[26,16],[40,16],[38,42],[26,44]], "piv": [31, 43], "amp": 14, "k": 1, "curl": 1.2, "ph": 0.3, "feather": 4 },
+    { "n": "leg1", "m": "swing", "poly": [[3,60],[20,60],[20,80],[3,80]], "piv": [19, 61], "amp": 9, "k": 2, "ph": 0, "lift": 2, "feather": 5 },
+    { "n": "leg2", "m": "swing", "poly": [[22,62],[38,62],[38,80],[22,80]], "piv": [32, 63], "amp": 9, "k": 2, "ph": 0.5, "lift": 2, "feather": 5 },
+    { "n": "leg3", "m": "swing", "poly": [[36,62],[52,62],[52,88],[36,88]], "piv": [46, 62], "amp": 9, "k": 2, "ph": 0, "lift": 2, "feather": 5 },
+    { "n": "leg4", "m": "swing", "poly": [[52,62],[66,62],[66,90],[52,90]], "piv": [58, 62], "amp": 9, "k": 2, "ph": 0.5, "lift": 2, "feather": 5 },
+    { "n": "leg5", "m": "swing", "poly": [[66,60],[82,60],[82,88],[66,88]], "piv": [72, 62], "amp": 9, "k": 2, "ph": 0, "lift": 2, "feather": 5 },
+    { "n": "leg6", "m": "swing", "poly": [[78,56],[94,56],[94,80],[78,80]], "piv": [84, 58], "amp": 9, "k": 2, "ph": 0.5, "lift": 2, "feather": 5 }
+  ]
+}

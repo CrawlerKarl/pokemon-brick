@@ -1,0 +1,16 @@
+{
+  "plan": "quadruped",
+  "period": 1.4,
+  "notes": "pyrehound: dark hound facing right (3/4), flame-tipped curled tail on left; trot in place",
+  "body": { "breathe": 0.015, "piv": [52, 90], "bob": 0.8, "k": 2, "ph": 0.1 },
+  "parts": [
+    { "n": "head", "m": "nod", "poly": [[52,22],[88,22],[88,48],[78,56],[56,56],[50,40]], "piv": [66, 52], "amp": 4, "k": 1, "ph": 0.2 },
+    { "n": "earL", "m": "swing", "poly": [[52,6],[64,6],[66,28],[54,28]], "piv": [59, 26], "amp": 9, "k": 1, "ph": 0.6, "feather": 5 },
+    { "n": "earR", "m": "swing", "poly": [[70,4],[84,4],[84,28],[72,28]], "piv": [77, 26], "amp": 9, "k": 1, "ph": 0.1, "feather": 5 },
+    { "n": "tail", "m": "wave", "poly": [[8,12],[34,12],[34,62],[8,62]], "piv": [32, 50], "amp": 16, "k": 2, "curl": 1.1 },
+    { "n": "legBL", "m": "swing", "poly": [[14,66],[34,66],[34,92],[14,92]], "piv": [26, 64], "amp": 9, "k": 2, "ph": 0, "lift": 1.5 },
+    { "n": "legBR", "m": "swing", "poly": [[36,66],[54,66],[54,90],[36,90]], "piv": [45, 64], "amp": 9, "k": 2, "ph": 0.5, "lift": 1.5 },
+    { "n": "legFL", "m": "swing", "poly": [[46,62],[64,62],[64,98],[46,98]], "piv": [55, 62], "amp": 9, "k": 2, "ph": 0.5, "lift": 1.5 },
+    { "n": "legFR", "m": "swing", "poly": [[66,60],[90,60],[90,94],[66,94]], "piv": [76, 62], "amp": 9, "k": 2, "ph": 0, "lift": 1.5 }
+  ]
+}
