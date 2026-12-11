@@ -1,6 +1,6 @@
 # HANDOFF — resume here
 
-> ## STATUS (2026-12-11, evening) — the living-skeleton SECOND PASS and BREAKER's phone wall are in the WORKING TREE: gate GREEN (suite 148/148, 66 scenes), **not yet committed, pushed or deployed** — that waits for the owner's word. Live on both sites today: the lit characters + the first skeleton pass (workshop `da9f77d`, AETHERFALL dist `6c23ba3`).
+> ## STATUS (2026-12-11, evening) — the living-skeleton SECOND PASS and BREAKER's phone wall are COMMITTED, PUSHED and LIVE on both sites at the owner's word (workshop `58aca86`, AETHERFALL dist `f03e53c`; gate GREEN, suite 148/148, 66 scenes). Verified on the live AETHERFALL site: every flyer is posed each frame, no atlas overflow. Working tree clean.
 >
 > **What this session did** (log entry 2026-12-11 has the measurements):
 > - **Creatures read as alive at play size.** The owner asked again for
@@ -15,14 +15,16 @@
 >   width (7 columns, larger cards, one more row) and match desktop brick
 >   counts. BLASTER was measured and deliberately left alone.
 >
-> **OWNER, ON YOUR PHONE (after the deploy):** do the creatures now look
+> **OWNER, ON YOUR PHONE:** do the creatures now look
 > alive — wings, tails, heads, the gather before a shot, the flinch; is any
 > of it too busy; do BREAKER's wider walls and larger cards feel right, and
 > are late BREAKER stages long enough (they are still quicker on a phone
 > than on a desktop).
 >
 > **OPEN, in order:**
-> 1. **Commit, push, rebuild + ship the dist** when the owner says so.
+> 1. **Owner feedback on the creature motion and BREAKER's phone wall**
+>    (above). Phone frame cost of the per-frame posing is unmeasured on a
+>    device — `DEV.perf()` after a busy STARFIGHTER stage is the check.
 > 2. **Folded-wing art.** Birds painted wings-in (the realm-6 owls and
 >    others) can only flutter — a true flap needs art drawn wings-out. An
 >    art-pipeline request for the owner, not an engine task.
