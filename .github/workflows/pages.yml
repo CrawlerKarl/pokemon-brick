@@ -1,0 +1,47 @@
+# Deploys the PLAYABLE site to GitHub Pages (2026-12-11).
+# The legacy branch build published the whole repo — 1.13 GB, ~1 GB of it the
+# untouched art masters in art/aetherfall-production/sprites/source — past
+# the 1 GB Pages limit, and every deploy timed out at "syncing files".
+# This uploads the repo minus what the game never loads (masters, mockups,
+# rig sources, docs, tools), ~60 MB. The art in the repo is not touched.
+name: Deploy game to Pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Assemble the playable site
+        run: |
+          mkdir -p "$RUNNER_TEMP/site"
+          rsync -a ./ "$RUNNER_TEMP/site/" \
+            --exclude .git --exclude .github --exclude docs --exclude tools \
+            --exclude art/aetherfall-production/sprites/source \
+            --exclude art/aetherfall-production/weapons/source \
+            --exclude art/aetherfall-production/manifests \
+            --exclude art/aetherfall-production/style-lock \
+            --exclude art/mockups --exclude art/rigs
+          touch "$RUNNER_TEMP/site/.nojekyll"
+          du -sh "$RUNNER_TEMP/site"
+          test -f "$RUNNER_TEMP/site/index.html"
+          # never again a site past the Pages limit: fail loudly at 900 MB
+          test "$(du -sm "$RUNNER_TEMP/site" | cut -f1)" -lt 900
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ runner.temp }}/site
+      - id: deployment
+        uses: actions/deploy-pages@v4

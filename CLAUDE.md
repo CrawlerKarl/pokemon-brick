@@ -195,10 +195,16 @@ preview pane sometimes lays out at 0×0 — call `resize()` and bail if `!W`.
   (:8741, or set `PORT=` — the preview harness assigns one via autoPort).
 
 ## Deploying (user plays via GitHub Pages)
-Commit to `main`, `git push`, then trigger + verify the build:
-`gh api -X POST repos/CrawlerKarl/pokemon-brick/pages/builds`, poll
-`.../pages/builds/latest` until `.commit` == HEAD and `.status`=="built".
-Live at https://crawlerkarl.github.io/pokemon-brick/. The user tests on a real
+Commit to `main` and `git push` — that's all: since 2026-12-11 Pages builds
+from the **`.github/workflows/pages.yml` Actions workflow**, which uploads the
+repo MINUS what the game never loads (sprite/weapon art masters, mockups,
+rig sources, docs, tools — ~60 MB) and fails above 900 MB. The old branch
+build published the whole 1.13 GB repo, past the 1 GB Pages limit, and every
+deploy timed out at "syncing files". Verify with `gh run list -R
+CrawlerKarl/pokemon-brick -w "Deploy game to Pages"` (or `gh run watch`).
+Do NOT POST `pages/builds` any more. A NEW top-level file/folder the game
+loads ships automatically; a new heavy NON-runtime folder needs an
+`--exclude` in the workflow. Live at https://crawlerkarl.github.io/pokemon-brick/. The user tests on a real
 phone — flag anything only verifiable there.
 
 ## Design invariants (don't regress without being asked)
