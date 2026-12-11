@@ -926,6 +926,21 @@ phone — flag anything only verifiable there.
   squash — render-only fields. Never paint a shape over the sprite's centre
   (the old grey disc read as the enemy lurching to its middle) and never
   let hit feedback write `bx/by`.
+- **AETHERFALL characters are LIT, not stamped (living art, 2026-12-10).**
+  Owner feedback "looks too flat" → `drawLivingSprite` (render.js, gated by
+  `livingArtOn()` = aetherfall only; pokemon stays bit-identical) gives
+  flyers, Sovereigns, the pilot rig and the vessel-select hero a baked drop
+  shadow, ONE light layer (lower-edge form shade + a key-light rim made of
+  the sprite's OWN brightened pixels — a white rim bleached thin parts
+  grey), and a periodic alloy sheen. The light stays top-left in SCREEN
+  space (a baked variant per facing). Bakes are per sprite canvas in a
+  WeakMap (96px actors / 256px portraits) and rebake when aetherart bumps
+  `cv._artVer` on a production-art upgrade. Shooters gather across their
+  telegraph (`lifeWindup`, read from `G.telegraphs`) and lunge on release
+  (`br.firedAt`, a presentation-only stamp set where a telegraph resolves);
+  Sovereigns breathe. Drop shadows drop at `effectsLevel() >= 2`; the sweep
+  stops under reduce-flash. Never add a lean that isn't a committed move
+  (the AFT-028 "drunk" rule).
 - **The boss log is a passive observer (AFT-013).** `storeKey('bosslog')`
   is written only through the five `bossLog*` hooks, only on real journeys
   and BOSS RUSH, and never touches `gameRand`, score, meters or brick
