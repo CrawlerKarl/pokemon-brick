@@ -1245,6 +1245,612 @@ function lifeRecoil(br) {
   return dt >= 0 && dt < 0.3 ? 1 - dt / 0.3 : 0;
 }
 
+// ============================================================
+//  CREATURE RIGS (AETHERFALL only) — the creatures MOVE like bodies, not
+//  stickers: a bird's wings beat, a beast's legs stride and its tail swings,
+//  a head nods, tentacles curl, embers flicker; shooters rear back on the
+//  wind-up, lunge on the shot and flinch when hit. Each body plan below names
+//  which parts a line has (authored by looking at every sprite); the rig
+//  finds those parts on the painting itself.
+// ============================================================
+const RIG_KINDS = {
+  quad:      { legs: 'quad', tail: true, rate: 1 },
+  quadLong:  { legs: 'quad', tail: true, legAmp: 0.075, legTop: 0.55, rate: 1 },
+  quadHeavy: { legs: 'quad', tail: true, legAmp: 0.035, tailAmp: 0.12, nod: 0.02, breath: 0.016, rate: 0.6 },
+  lizard:    { legs: 'quad', tail: true, tailAmp: 0.3, legAmp: 0.055, legTop: 0.6, wave: 'horizontal', waveAmp: 0.02, rate: 1.1 },
+  biped:     { legs: 'biped', tail: true, head: 'front', legAmp: 0.05, legTop: 0.68, rate: 1 },
+  hopper:    { legs: 'biped', tail: true, legAmp: 0.04, legTop: 0.7, hop: true, breath: 0.03, rate: 1 },
+  bird:      { wings: true, wingMode: 'lateral', wingIn: 0.14, beats: 2, wingAmp: 0.34, head: 'front', nod: 0.05, tail: false, rate: 1.2 },
+  moth:      { wings: true, wingMode: 'lateral', beats: 3, wingAmp: 0.36, wingFs: 0.32, head: 'front', tail: false, rate: 1 },
+  bat:       { wings: true, wingMode: 'lateral', wingIn: 0.16, headLow: 0.42, beats: 2, wingAmp: 0.4, wingFs: 0.12, head: 'front', tail: false, rate: 0.9 },
+  manta:     { wings: true, wingMode: 'lateral', beats: 1, wingAmp: 0.22, wingFs: 0.06, hinge: 0.14, head: 'front', tail: true, tailAmp: 0.3, rate: 0.8 },
+  blob:      { wings: true, wingMode: 'lateral', beats: 3, wingAmp: 0.2, wingFs: 0.1, hinge: 0.2, shoulder: 0.3, head: 'front', hop: true, breath: 0.035, tail: false, rate: 1 },
+  octopus:   { tent: true, tentAmp: 0.055, head: 'front', breath: 0.03, tail: false, rate: 0.8 },
+  seahorse:  { wave: 'vertical', waveAmp: 0.04, tail: true, tailAmp: 0.25, rate: 0.8 },
+  insect:    { legs: 'insect', legAmp: 0.07, legTop: 0.55, tail: false, rate: 1.4 },
+  insectHeavy: { legs: 'insect', legAmp: 0.05, legTop: 0.55, tail: false, nod: 0.02, rate: 1 },
+  toad:      { legs: 'quad', legAmp: 0.03, hop: true, breath: 0.045, head: 'front', tail: false, rate: 0.7 },
+  dragon:    { legs: 'quad', tail: true, tailAmp: 0.28, rate: 1 },
+  dragonW:   { legs: 'quad', tail: true, tailAmp: 0.22, wings: true, wingMode: 'lateral', wingIn: 0.2, wingLow: 0.56, head: 'front', headLow: 0.42, beats: 1, wingAmp: 0.22, wingFs: 0.1, hinge: 0.02, shoulder: 0.42, rate: 0.7 },
+  oracle:    { wings: true, wingMode: 'lateral', wingLow: 1.02, beats: 1, wingAmp: 0.12, wingFs: 0.05, hinge: 0.16, head: 'front', tent: true, tentAmp: 0.03, tail: false, rate: 0.6 },
+};
+// line start id → kind; a 3-form line shares its plan (overrides by full id)
+const RIG_LINES = {
+  101: 'quad', 104: 'blob', 107: 'bird', 110: 'quadLong', 113: 'moth', 116: 'quad',
+  201: 'biped', 204: 'quad', 207: 'biped', 210: 'bat', 213: 'quad', 216: 'quad',
+  301: 'quad', 304: 'quadHeavy', 307: 'lizard', 310: 'seahorse', 313: 'dragon', 316: 'quad',
+  401: 'quadHeavy', 404: 'insectHeavy', 407: 'quad', 410: 'quadHeavy', 413: 'quad', 416: 'toad',
+  501: 'quadLong', 504: 'bird', 507: 'quad', 510: 'moth', 513: 'lizard', 516: 'quad',
+  601: 'manta', 604: 'bat', 607: 'insect', 610: 'quadLong', 613: 'bird', 616: 'quad',
+  701: 'octopus', 704: 'quad', 707: 'lizard', 710: 'manta', 713: 'quad', 716: 'dragon',
+  801: 'quadHeavy', 804: 'quadHeavy', 807: 'quad', 810: 'insectHeavy', 813: 'quad', 816: 'dragon',
+  901: 'dragon', 904: 'moth', 907: 'insectHeavy', 910: 'hopper', 913: 'bird', 916: 'lizard',
+};
+const RIG_IDS = {
+  101: 'toad', 315: 'dragonW', 818: 'dragonW',
+  180: 'oracle', 181: 'dragonW', 190: 'dragonW', 191: 'dragonW', 192: 'dragonW', 280: 'dragonW', 281: 'dragonW',
+  290: 'quadHeavy', 291: 'quadHeavy', 292: 'quadHeavy', 380: 'dragon', 381: 'dragonW',
+  390: 'quadHeavy', 391: 'quadHeavy', 392: 'quadHeavy', 480: 'quad', 481: 'dragonW',
+  490: 'quad', 491: 'quad', 492: 'quad', 580: 'quad', 581: 'dragonW', 590: 'quad', 591: 'quad', 592: 'quad',
+  680: 'dragonW', 681: 'dragonW', 690: 'lizard', 780: 'dragonW', 781: 'dragonW',
+  790: 'quadHeavy', 791: 'quadHeavy', 792: 'quadHeavy', 880: 'dragonW', 881: 'dragonW',
+  890: 'quadHeavy', 891: 'quadHeavy', 892: 'quadLong', 980: 'quad', 981: 'dragonW',
+  990: 'quadHeavy', 991: 'quadHeavy', 992: 'quadHeavy',
+};
+const RIG_FLAME = new Set([407, 408, 409, 807, 808, 809, 192, 581]);
+function rigPlanFor(id) {
+  const r = id % 100;
+  let kind = RIG_IDS[id];
+  if (!kind && r >= 1 && r <= 18) kind = RIG_LINES[id - ((r - 1) % 3)];
+  if (!kind) return null;
+  const p = Object.assign({}, RIG_KINDS[kind], { kind });
+  if (RIG_FLAME.has(id)) p.flame = true;
+  return p;
+}
+// ---- CREATURE RIGS: core (pure; no DOM) -----------------------------------
+// A body plan names which PARTS a creature has; rigBuild measures where those
+// parts sit on this particular painting (from its alpha mask) and cuts the
+// painting into soft-edged LAYERS (trunk, head, wings, tail, leg pairs,
+// embers). rigWarp moves each layer with its own transform and stacks them
+// back to front, like a cut-out puppet. Every transform is one-to-one
+// (rotations whose angle depends only on the distance from the joint, shears
+// along one axis, a rigid head turn), and each layer's mask is read at its
+// SOURCE position, so a swinging part never smears or doubles.
+function rigSmooth(e0, e1, v) {
+  const t = (v - e0) / (e1 - e0);
+  return t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t);
+}
+// two-pass chamfer distance: every pixel's distance to the nearest SOURCE
+function rigChamfer(src, n) {
+  const d = new Float32Array(n * n), INF = 1e9, D = 1.4142;
+  for (let i = 0; i < n * n; i++) d[i] = src[i] ? 0 : INF;
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    const i = y * n + x; let v = d[i];
+    if (x > 0 && d[i - 1] + 1 < v) v = d[i - 1] + 1;
+    if (y > 0) {
+      if (d[i - n] + 1 < v) v = d[i - n] + 1;
+      if (x > 0 && d[i - n - 1] + D < v) v = d[i - n - 1] + D;
+      if (x < n - 1 && d[i - n + 1] + D < v) v = d[i - n + 1] + D;
+    }
+    d[i] = v;
+  }
+  for (let y = n - 1; y >= 0; y--) for (let x = n - 1; x >= 0; x--) {
+    const i = y * n + x; let v = d[i];
+    if (x < n - 1 && d[i + 1] + 1 < v) v = d[i + 1] + 1;
+    if (y < n - 1) {
+      if (d[i + n] + 1 < v) v = d[i + n] + 1;
+      if (x < n - 1 && d[i + n + 1] + D < v) v = d[i + n + 1] + D;
+      if (x > 0 && d[i + n - 1] + D < v) v = d[i + n - 1] + D;
+    }
+    d[i] = v;
+  }
+  return d;
+}
+// Layer kinds, stacked in this order (back → front)
+const RIG_L_TAIL = 0, RIG_L_WINGL = 1, RIG_L_WINGR = 2, RIG_L_LEGB = 3, RIG_L_LEGC = 4,
+  RIG_L_BODY = 5, RIG_L_LEGF = 6, RIG_L_HEAD = 7, RIG_L_FLAME = 8, RIG_L_COUNT = 9;
+// Measure a painting and cut its layers. rgba: Uint8ClampedArray n*n*4.
+function rigBuild(rgba, n, plan) {
+  const it = rigBuildSteps(rgba, n, plan);
+  let r;
+  while (!(r = it.next()).done);
+  return r.value;
+}
+// the same, as steps: the game runs a few per frame so a new creature never
+// costs a hitch (each yield is a safe place to stop until the next frame)
+function* rigBuildSteps(rgba, n, plan) {
+  const N = n * n, mask = new Uint8Array(N), bg = new Uint8Array(N);
+  let x0 = n, y0 = n, x1 = -1, y1 = -1, sx = 0, sy = 0, cnt = 0;
+  for (let i = 0; i < N; i++) {
+    // > 110: a baked boss/radiant presence glow (alpha ≤ 77) is not body
+    if (rgba[i * 4 + 3] > 110) {
+      mask[i] = 1; cnt++;
+      const x = i % n, y = (i / n) | 0;
+      if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+      sx += x; sy += y;
+    } else bg[i] = 1;
+  }
+  if (cnt < 40) return null;
+  const P = plan, W = x1 - x0 + 1, H = y1 - y0 + 1, cx = sx / cnt, cy = sy / cnt;
+  // thickness → trunk vs appendages: the trunk is what survives an opening
+  // at ~45% of the thickest point; limbs, tails, wings, ears and tentacles
+  // are what it strips away. A rises 0 → 1 along each appendage.
+  yield;
+  const din = rigChamfer(bg, n);
+  yield;
+  let maxD = 0;
+  for (let i = 0; i < N; i++) if (mask[i] && din[i] > maxD) maxD = din[i];
+  const thr = Math.max(2, maxD * 0.45);
+  const core = new Uint8Array(N);
+  for (let i = 0; i < N; i++) core[i] = mask[i] && din[i] >= thr ? 1 : 0;
+  const dCore = rigChamfer(core, n);
+  yield;
+  const body = new Uint8Array(N);
+  for (let i = 0; i < N; i++) body[i] = mask[i] && dCore[i] <= thr + 1 ? 1 : 0;
+  const dBody = rigChamfer(body, n);
+  yield;
+  const ramp = thr * 0.6 + 2;
+  const A = new Float32Array(N);
+  for (let i = 0; i < N; i++) A[i] = rigSmooth(0, ramp, dBody[i]);
+  // the tail ROOT: where the trunk gives way on the tail side
+  let rx = 0, ry = 0, rw = 0;
+  for (let i = 0; i < N; i++) {
+    const x = i % n, y = (i / n) | 0;
+    if (!mask[i] || x < cx + W * 0.08 || y > y0 + H * 0.8) continue;
+    if (A[i] > 0.04 && A[i] < 0.4) { rx += x; ry += y; rw++; }
+  }
+  const tailRoot = rw > 6 ? [rx / rw, ry / rw] : [cx + W * 0.2, cy];
+  const front = P.head === 'front';
+  const legTop = y0 + H * (P.legTop ?? 0.64);
+  // geometry shared with rigWarp
+  const G = {
+    n, plan: P, x0, y0, x1, y1, W, H, cx, cy, maxD, tailRoot, legTop, front,
+    neck: front ? [cx, y0 + H * 0.5] : [cx - W * 0.08, y0 + H * 0.52],
+    sh: y0 + H * (P.shoulder ?? 0.38), hingeOff: W * (P.hinge ?? 0.1),
+    earBase: y0 + H * 0.34,
+  };
+  // ---- soft layer masks, read at SOURCE pixels. Raw claims first, then
+  // shared out by priority so the layers always add up to the painting.
+  const M = [];
+  for (let k = 0; k < RIG_L_COUNT; k++) M.push(null);
+  const want = k => (M[k] = new Float32Array(N));
+  const wingBack = P.wingMode === 'back', wingLat = P.wingMode === 'lateral';
+  if (P.wings) { want(RIG_L_WINGL); want(RIG_L_WINGR); }
+  if (P.tail) want(RIG_L_TAIL);
+  if (P.legs) { want(RIG_L_LEGF); want(RIG_L_LEGB); if (P.legs === 'insect') want(RIG_L_LEGC); }
+  want(RIG_L_HEAD);
+  if (P.flame) want(RIG_L_FLAME);
+  want(RIG_L_BODY);
+  const bodyUnder = new Float32Array(N);
+  for (let i = 0; i < N; i++) {
+    if ((i & 4095) === 4095) yield;
+    if (!rgba[i * 4 + 3]) continue;
+    const x = i % n, y = (i / n) | 0, a = A[i];
+    // head: upper-left for side-on beasts, upper-centre for upright ones
+    let hd = front
+      ? rigSmooth(y0 + H * (P.headLow ?? 0.5), y0 + H * ((P.headLow ?? 0.5) - 0.1), y) * rigSmooth(W * 0.24, W * 0.16, Math.abs(x - cx))
+      : rigSmooth(cx + W * 0.02, cx - W * 0.1, x) * rigSmooth(y0 + H * 0.64, y0 + H * 0.52, y);
+    let wl = 0, wr = 0;
+    if (P.wings) {
+      const lat = Math.abs(x - cx);
+      let ww;
+      if (wingBack) {
+        // back wings rise from the shoulders: upper body only, never the head
+        ww = a * rigSmooth(y0 + H * 0.6, y0 + H * 0.4, y) * (1 - hd);
+        if (x < cx) wl = ww; else wr = ww;
+      } else {
+        const l0 = W * (P.wingIn ?? 0.1);
+        ww = (wingLat ? rigSmooth(l0, l0 + W * 0.1, lat) : a * rigSmooth(l0, l0 + W * 0.1, lat))
+          * rigSmooth(y0 + H * (P.wingLow ?? 0.78), y0 + H * ((P.wingLow ?? 0.78) - 0.12), y);
+        const sp = rigSmooth(cx - W * 0.04, cx + W * 0.04, x);
+        wl = ww * (1 - sp); wr = ww * sp;
+      }
+    }
+    let tl = 0;
+    if (P.tail) {
+      // the tail stays near its root (a far-off scrap — a wing tip, a crest —
+      // would swing loose), and on a winged body never reaches the wing line
+      tl = a * rigSmooth(cx + W * 0.06, cx + W * 0.24, x) * (1 - rigSmooth(legTop - H * 0.04, legTop + H * 0.1, y))
+;
+      if (P.wings) tl *= rigSmooth(y0 + H * 0.3, y0 + H * 0.45, y) * rigSmooth(W * 0.58, W * 0.42, Math.hypot(x - tailRoot[0], y - tailRoot[1]));
+    }
+    let lf = 0, lb = 0, lc = 0;
+    if (P.legs) {
+      const lw = rigSmooth(legTop - H * 0.04, legTop + H * 0.1, y) * (0.3 + 0.7 * a);
+      if (P.legs === 'insect') {
+        const u = (x - x0) / W;
+        lf = lw * (1 - rigSmooth(0.28, 0.4, u));
+        lc = lw * rigSmooth(0.28, 0.4, u) * (1 - rigSmooth(0.6, 0.72, u));
+        lb = lw * rigSmooth(0.6, 0.72, u);
+      } else {
+        const sp = rigSmooth(cx - W * 0.05, cx + W * 0.05, x);
+        lf = lw * (1 - sp); lb = lw * sp;
+      }
+    }
+    let fl = 0;
+    if (P.flame) {
+      const r = rgba[i * 4], g = rgba[i * 4 + 1], b = rgba[i * 4 + 2];
+      if (a > 0.25 && r > 190 && g > 70 && b < 140 && r - b > 90) fl = Math.min(1, (r - b - 90) / 70) * a;
+    }
+    // priority: wings > head > embers > tail > legs; the rest is trunk
+    let rem = 1;
+    const take = (k, v) => { if (!M[k] || v <= 0) return; const t = Math.min(rem, v); M[k][i] = t; rem -= t; };
+    take(RIG_L_WINGL, wl); take(RIG_L_WINGR, wr); take(RIG_L_HEAD, hd);
+    take(RIG_L_FLAME, fl); take(RIG_L_TAIL, tl);
+    take(RIG_L_LEGF, lf); take(RIG_L_LEGB, lb); take(RIG_L_LEGC, lc);
+    M[RIG_L_BODY][i] = rem;
+    // the trunk reaches a little further under the head and front legs than
+    // the soft seam alone, so a nod or a stride never opens a crack
+    const fr = (M[RIG_L_HEAD] ? M[RIG_L_HEAD][i] : 0) + (M[RIG_L_LEGF] ? M[RIG_L_LEGF][i] : 0) + (M[RIG_L_FLAME] ? M[RIG_L_FLAME][i] : 0);
+    if (fr > 0) bodyUnder[i] = Math.max(rigSmooth(0.97, 0.6, fr), 1 - rigSmooth(0.15, 0.55, a)) * (1 - (M[RIG_L_WINGL] ? M[RIG_L_WINGL][i] : 0) - (M[RIG_L_WINGR] ? M[RIG_L_WINGR][i] : 0));
+  }
+  // UNDER-FILL: a layer that sits behind another keeps (near) full opacity
+  // across their shared seam, so when the front part moves there is never a
+  // see-through crack — only the soft seam itself blends. At rest the stack
+  // reproduces the painting exactly.
+  for (let k = 0; k < RIG_L_COUNT; k++) {
+    const m = M[k];
+    if (!m) continue;
+    const K = k < RIG_L_BODY ? 4 : k === RIG_L_BODY ? 4 : 1.34;
+    for (let i = 0; i < N; i++) if (m[i] > 0) m[i] = Math.min(1, m[i] * K);
+  }
+  { const b = M[RIG_L_BODY]; for (let i = 0; i < N; i++) if (bodyUnder[i] > b[i]) b[i] = bodyUnder[i]; }
+  yield;
+  // each layer's source bounding box → skip pixels that can't reach it
+  const box = M.map(m => {
+    if (!m) return null;
+    let a0 = n, b0 = n, a1 = -1, b1 = -1;
+    for (let i = 0; i < N; i++) if (m[i] > 0.004) {
+      const x = i % n, y = (i / n) | 0;
+      if (x < a0) a0 = x; if (x > a1) a1 = x; if (y < b0) b0 = y; if (y > b1) b1 = y;
+    }
+    return a1 < 0 ? null : [a0, b0, a1, b1];
+  });
+  for (let k = 0; k < RIG_L_COUNT; k++) if (!box[k]) M[k] = null;
+  G.M = M; G.box = box; G.A = A;
+  return G;
+}
+// pose: { ph: cycle 0..1, g: wind-up 0..1, s: strike 0..1, h: hit 0..1 }
+function rigPoseParams(rig, pose) {
+  const P = rig.plan, TAU = Math.PI * 2;
+  const ph = pose.ph || 0, g = pose.g || 0, s = pose.s || 0, h = pose.h || 0;
+  const calm = 1 - Math.max(g, s, h);
+  const a = ph * TAU, o = {};
+  if (P.wings) {
+    const beats = P.beats || 2, amp = P.wingAmp || 0.32, wa = a * beats;
+    // a quick, strong down-stroke and a slower recovery
+    const th = amp * (Math.sin(wa) + 0.28 * Math.sin(2 * wa - 0.6)) / 1.1;
+    o.wingTh = th * calm + 1.4 * amp * g - 0.4 * s - 0.28 * h;
+    o.wingFs = 1 - (P.wingFs ?? 0.16) * Math.abs(Math.sin(wa)) * calm - 0.2 * h + 0.06 * s;
+  }
+  if (P.legs) {
+    o.legPh = a * (P.steps || 1);
+    o.legAmp = (P.legAmp ?? 0.06) * calm;
+    o.legTuck = 0.05 * g + 0.04 * h;
+  }
+  if (P.tail) {
+    o.tailA = (P.tailAmp ?? 0.22) * calm; o.tailPh = a; o.tailLag = P.tailLag ?? 1.6;
+    o.tailBias = -0.3 * g + 0.25 * s - 0.25 * h;
+  }
+  o.earA = (P.earAmp ?? 0.08) * Math.sin(a + 1.1) * calm + 0.1 * g - 0.14 * h;
+  o.headA = (P.nod ?? 0.035) * Math.sin(a + 0.9) * calm - 0.07 * g + 0.08 * s - 0.09 * h;
+  o.headDx = rig.front ? 0 : -0.05 * s + 0.035 * h;
+  o.headDy = (P.nod ?? 0.035) * 0.6 * Math.sin(a * 2) * calm + (rig.front ? -0.03 * s : 0) + 0.02 * h;
+  o.breath = (P.breath ?? 0.012) * Math.sin(a) * calm - (P.hop ? 0.06 : 0.025) * g + 0.03 * s - 0.03 * h;
+  if (P.tent) { o.tentPh = a; o.tentAmp = (P.tentAmp ?? 0.05) * (1 - 0.6 * h) + 0.025 * s; }
+  if (P.wave) { o.wavePh = a; o.waveAmp = (P.waveAmp ?? 0.035) * calm + 0.015 * s; }
+  if (P.flame) o.flamePh = a * 3;
+  return o;
+}
+// rotation tables for "twists": the angle depends only on the distance r
+// from the joint (sampled every 0.5px), so each circle about the joint just
+// turns — always one-to-one
+function rigTwistLUT(len, angAt) {
+  const c = new Float32Array(len), s = new Float32Array(len);
+  for (let k = 0; k < len; k++) { const t = angAt(k * 0.5); c[k] = Math.cos(t); s[k] = Math.sin(t); }
+  return { c, s };
+}
+// Bend src into dst (Uint8ClampedArray n*n*4) for one pose.
+function rigWarp(src, dst, rig, pose, rowA, rowB) {
+  const n = rig.n, P = rig.plan, o = rigPoseParams(rig, pose), M = rig.M, box = rig.box;
+  if (rowA == null) { rowA = 0; rowB = n; }
+  const { x0, y0, x1, W, H, cx, legTop, y1 } = rig;
+  const L = Math.ceil(n * 3);
+  const breath = 1 + o.breath;
+  // wings: each side twists about its shoulder hinge; outer feathers turn
+  // most, and the span foreshortens at the top and bottom of the stroke
+  let wingLUT = null, wingFs = 1;
+  if (o.wingTh != null) {
+    const th = o.wingTh, R = W * 0.42;
+    wingLUT = rigTwistLUT(L, r => th * rigSmooth(W * 0.03, R, r));
+    wingFs = o.wingFs;
+  }
+  // tail: twists about its root, the tip lagging behind like a whip
+  let tailLUT = null;
+  const trx = rig.tailRoot[0], try_ = rig.tailRoot[1];
+  if (o.tailA != null) {
+    const R = W * 0.5;
+    tailLUT = rigTwistLUT(L, r => {
+      const f = rigSmooth(0, R, r);
+      return (o.tailBias + o.tailA * Math.sin(o.tailPh - o.tailLag * f)) * f;
+    });
+  }
+  const nx = rig.neck[0], ny = rig.neck[1], cH = Math.cos(o.headA), sH = Math.sin(o.headA);
+  const hdx = o.headDx * W, hdy = o.headDy * H;
+  const legK = (o.legAmp || 0) * W, legPh = o.legPh || 0;
+  const legSw = [Math.sin(legPh), Math.sin(legPh + Math.PI), Math.sin(legPh + Math.PI * 0.66)];
+  const legLift = [Math.max(0, Math.cos(legPh)), Math.max(0, Math.cos(legPh + Math.PI)), Math.max(0, Math.cos(legPh + Math.PI * 0.66))];
+  const legScale = P.legs === 'insect' ? 0.55 : 1, legTuck = (o.legTuck || 0) * H;
+  const hl = rig.hingeOff, sh = rig.sh;
+  const waveH = o.waveAmp && P.wave === 'horizontal', waveV = o.waveAmp && P.wave === 'vertical';
+  // each layer's OUTPUT box: its source box grown by the most this pose can
+  // move any of its pixels — pixels outside it skip the layer's transform
+  const far = (bb, px, py) => Math.max(Math.hypot(bb[0] - px, bb[1] - py), Math.hypot(bb[2] - px, bb[1] - py),
+    Math.hypot(bb[0] - px, bb[3] - py), Math.hypot(bb[2] - px, bb[3] - py));
+  const obox = box.map((bb, k) => {
+    if (!bb) return null;
+    let m = 2;
+    if (k === RIG_L_BODY) m += Math.abs(o.breath) * H + (o.tentAmp || 0) * W + (o.waveAmp || 0) * Math.max(W, H);
+    else if (k === RIG_L_HEAD) m += far(bb, rig.neck[0], rig.neck[1]) * Math.abs(o.headA) + Math.abs(o.headDx) * W + Math.abs(o.headDy) * H + Math.abs(o.breath) * H + Math.abs(o.earA) * H * 0.34;
+    else if (k === RIG_L_WINGL || k === RIG_L_WINGR) m += far(bb, k === RIG_L_WINGL ? cx - rig.hingeOff : cx + rig.hingeOff, rig.sh) * (Math.min(2, Math.abs(o.wingTh || 0)) + Math.max(0, (o.wingFs || 1) - 1));
+    else if (k === RIG_L_TAIL) m += far(bb, rig.tailRoot[0], rig.tailRoot[1]) * Math.min(2, Math.abs(o.tailBias || 0) + Math.abs(o.tailA || 0)) + Math.abs(o.breath) * H;
+    else if (k === RIG_L_FLAME) m += 2;
+    else m += (o.legAmp || 0) * W * 1.6 + (o.legTuck || 0) * H;
+    return [bb[0] - m, bb[1] - m, bb[2] + m, bb[3] + m];
+  });
+  for (let y = rowA; y < rowB; y++) {
+    // y-only shears, once per row (one-to-one by construction)
+    const legW = rigSmooth(legTop, y1 + 1, y);
+    const tentDx = o.tentAmp ? Math.sin(o.tentPh - (y - y0) / H * 7) * o.tentAmp * W * rigSmooth(y0 + H * 0.45, y1, y) : 0;
+    const waveDx = waveV ? Math.sin(o.wavePh - (y - y0) / H * 6.2) * o.waveAmp * W * rigSmooth(y0 + H * 0.2, y1, y) : 0;
+    const earDx = y < rig.earBase ? o.earA * (rig.earBase - y) * rigSmooth(rig.earBase, rig.earBase - H * 0.2, y) : 0;
+    const bodyQy = y1 + (y - y1) / breath;
+    for (let x = 0; x < n; x++) {
+      let ar = 0, ag = 0, ab = 0, aa = 0;
+      for (let k = 0; k < RIG_L_COUNT; k++) {
+        const m = M[k];
+        if (!m) continue;
+        const ob = obox[k];
+        if (x < ob[0] || x > ob[2] || y < ob[1] || y > ob[3]) continue;
+        let qx = x, qy = y;
+        if (k === RIG_L_BODY) {
+          qy = bodyQy; qx += tentDx + waveDx;
+          if (waveH) qy += Math.sin(o.wavePh - (x - x0) / W * 6.2) * o.waveAmp * H * rigSmooth(x0 + W * 0.35, x1, x);
+        } else if (k === RIG_L_HEAD) {
+          // rigid nod about the neck riding the trunk's breath, plus the
+          // ears/crest lean (a y-only shear above the brow)
+          const bx = x - hdx, by = y1 + (y - hdy - y1) / breath;
+          const dx = bx - nx, dy = by - ny;
+          qx = nx + dx * cH + dy * sH + earDx; qy = ny - dx * sH + dy * cH;
+        } else if (k === RIG_L_WINGL || k === RIG_L_WINGR) {
+          const left = k === RIG_L_WINGL, hx = left ? cx - hl : cx + hl;
+          const dx = x - hx, dy = y - sh;
+          const ri = Math.min(L - 1, (Math.sqrt(dx * dx + dy * dy) * 2) | 0);
+          // inverse: un-turn (left tip rises with +th, right with -th),
+          // then un-foreshorten
+          const c = wingLUT.c[ri], s = left ? -wingLUT.s[ri] : wingLUT.s[ri];
+          qx = hx + (dx * c - dy * s) / wingFs; qy = sh + dx * s + dy * c;
+        } else if (k === RIG_L_TAIL) {
+          const dx = x - trx, dy = y - try_;
+          const ri = Math.min(L - 1, (Math.sqrt(dx * dx + dy * dy) * 2) | 0);
+          const c = tailLUT.c[ri], s = tailLUT.s[ri];
+          qx = trx + dx * c + dy * s; qy = try_ - dx * s + dy * c;
+          qy = y1 + (qy - y1) / breath;
+        } else if (k === RIG_L_FLAME) {
+          qx = x + Math.sin(o.flamePh - y * 0.35) * 1.3;
+          qy = y + 0.8 + 0.8 * Math.sin(o.flamePh * 1.3);
+        } else { // leg pairs: a y-only stride shear + a lift on the swing
+          const g = k === RIG_L_LEGF ? 0 : k === RIG_L_LEGB ? 1 : 2;
+          qx = x + legSw[g] * legK * legW * legScale;
+          qy = y + (legLift[g] * legK * 0.5 + legTuck) * legW;
+        }
+        const bb = box[k];
+        if (qx < bb[0] - 1 || qx > bb[2] + 1 || qy < bb[1] - 1 || qy > bb[3] + 1) continue;
+        if (qx < 0 || qy < 0 || qx > n - 1.001 || qy > n - 1.001) continue;
+        const ix = qx | 0, iy = qy | 0, fx = qx - ix, fy = qy - iy;
+        const i0 = iy * n + ix, j = i0 * 4;
+        const jx = ix < n - 1 ? 1 : 0, jy = iy < n - 1 ? n : 0;
+        const j10 = j + jx * 4, j01 = j + jy * 4, j11 = j + (jx + jy) * 4;
+        // premultiplied, mask-weighted bilinear
+        const w00 = (1 - fx) * (1 - fy) * m[i0] * src[j + 3];
+        const w10 = fx * (1 - fy) * m[i0 + jx] * src[j10 + 3];
+        const w01 = (1 - fx) * fy * m[i0 + jy] * src[j01 + 3];
+        const w11 = fx * fy * m[i0 + jx + jy] * src[j11 + 3];
+        const la = w00 + w10 + w01 + w11; // 0..255
+        if (la < 0.25) continue;
+        // "over": this layer sits in front of everything stacked so far
+        const keep = 1 - la / 255;
+        ar = src[j] * w00 + src[j10] * w10 + src[j01] * w01 + src[j11] * w11 + ar * keep;
+        ag = src[j + 1] * w00 + src[j10 + 1] * w10 + src[j01 + 1] * w01 + src[j11 + 1] * w11 + ag * keep;
+        ab = src[j + 2] * w00 + src[j10 + 2] * w10 + src[j01 + 2] * w01 + src[j11 + 2] * w11 + ab * keep;
+        aa = la + aa * keep;
+      }
+      const di = (y * n + x) * 4;
+      if (aa < 0.5) { dst[di] = dst[di + 1] = dst[di + 2] = dst[di + 3] = 0; continue; }
+      dst[di] = ar / aa; dst[di + 1] = ag / aa; dst[di + 2] = ab / aa; dst[di + 3] = aa;
+    }
+  }
+}
+// ---- CREATURE RIGS: in the game ------------------------------------------
+// Frames are baked OFFSCREEN from the lit sprite (sprite + its light layer,
+// per facing side), a few rows at a time inside a small per-frame budget, so
+// nothing ever stalls a frame. Until a creature's whole walk/flap cycle is
+// ready it draws exactly as before (the static living-art path). Drawing a
+// baked frame is ONE drawImage where the static path needed two (sprite +
+// light), so a living creature costs less to paint than a still one.
+// Render never writes sim state: the frame is picked from what update()
+// already keeps (animPh, flash, firedAt, the telegraph wind-up).
+const RIG_CYCLE = 16;
+const RIG_BUDGET_MS = [3, 2, 1.2, 0]; // per frame, by effects rung (minimal bakes nothing new)
+const RIG_POSES = (() => {
+  const p = [];
+  for (let k = 0; k < RIG_CYCLE; k++) p.push({ ph: k / RIG_CYCLE });
+  p.push({ h: 1 }, { g: 0.5 }, { g: 1 }, { s: 1 });
+  return p;
+})();
+const RIG_F_HIT = RIG_CYCLE, RIG_F_WIND = RIG_CYCLE + 1, RIG_F_STRIKE = RIG_CYCLE + 3;
+const RIG_BYTES_CAP = 28e6; // baked frames kept at once (oldest creature goes first)
+const rigCache = new WeakMap(); // sprite canvas → entry
+const rigLive = new Set();      // entries holding frames, least recently drawn first
+let rigBytes = 0, rigQueue = [], rigBroken = false;
+function rigNow() { return typeof performance !== 'undefined' ? performance.now() : Date.now(); }
+function rigEntry(img, id, boss) {
+  if (rigBroken || !img || !img.complete || !img.naturalWidth || !img.width) return null;
+  const ver = img._artVer || 0;
+  let e = rigCache.get(img);
+  if (e && e.ver !== ver) { rigDrop(e); e = null; }
+  if (!e) {
+    const plan = rigPlanFor(id);
+    e = { img, ver, id, boss, plan, fail: !plan, N: img.width, it: null, rig: null, src: [null, null],
+      frames: [[], []], ready: [false, false], queued: [false, false], shadow: [], flash: null,
+      core: null, sheen: [], rims: {}, bytes: 0 };
+    rigCache.set(img, e);
+  }
+  if (e.fail) return null;
+  rigLive.delete(e); rigLive.add(e); // most recently drawn last
+  return e;
+}
+function rigDrop(e) {
+  rigBytes -= e.bytes; e.bytes = 0;
+  e.frames = [[], []]; e.ready = [false, false]; e.queued = [false, false];
+  e.src = [null, null]; e.shadow = []; e.flash = null; e.sheen = []; e.rims = {};
+  rigQueue = rigQueue.filter(j => j.e !== e);
+  rigLive.delete(e);
+}
+function rigPixels(cv) {
+  const N = cv.width, c = lifeCanvas(N), q = c.getContext('2d');
+  q.drawImage(cv, 0, 0);
+  return q.getImageData(0, 0, N, N);
+}
+// the sprite with its light layer for one facing side, as pixels to bend
+function rigLitSource(e, side) {
+  if (e.src[side]) return e.src[side];
+  const N = e.N, c = lifeCanvas(N), q = c.getContext('2d');
+  q.drawImage(e.img, 0, 0, N, N);
+  const L = lifeLayers(e.img, e.boss ? 200 : 100);
+  if (L) q.drawImage(lifeLight(L, side), 0, 0, N, N);
+  return (e.src[side] = q.getImageData(0, 0, N, N).data);
+}
+// ask for a side's frames; the cycle comes first, then hit, wind-up, strike
+function rigWant(e, side) {
+  if (e.ready[side] || e.queued[side]) return;
+  e.queued[side] = true;
+  const jobs = RIG_POSES.map((p, k) => ({ e, side, k, y: 0, out: null }));
+  // a Sovereign jumps the line (right behind whatever is half-baked)
+  if (e.boss) rigQueue.splice(Math.min(1, rigQueue.length), 0, ...jobs);
+  else rigQueue.push(...jobs);
+}
+// run queued work until the budget is spent (called once per frame)
+function rigPump(ms) {
+  if (rigBroken || !rigQueue.length || ms <= 0) return;
+  const end = rigNow() + ms;
+  try {
+    while (rigQueue.length && rigNow() < end) {
+      const j = rigQueue[0], e = j.e;
+      if (!e.rig) { // measure the painting first (in steps)
+        if (!e.it) e.it = rigBuildSteps(rigPixels(e.img).data, e.N, e.plan);
+        let r;
+        do { r = e.it.next(); } while (!r.done && rigNow() < end);
+        if (!r.done) return;
+        e.it = null; e.rig = r.value;
+        if (!e.rig) { e.fail = true; rigDrop(e); continue; }
+      }
+      const N = e.N;
+      if (!j.out) j.out = new ImageData(N, N);
+      const src = rigLitSource(e, j.side);
+      const rows = Math.max(4, Math.round(2600 / N));
+      while (j.y < N && rigNow() < end) {
+        const y2 = Math.min(N, j.y + rows);
+        rigWarp(src, j.out.data, e.rig, RIG_POSES[j.k], j.y, y2);
+        j.y = y2;
+      }
+      if (j.y < N) return;
+      rigQueue.shift();
+      const c = lifeCanvas(N);
+      c.getContext('2d').putImageData(j.out, 0, 0);
+      e.frames[j.side][j.k] = c;
+      e.bytes += N * N * 4; rigBytes += N * N * 4;
+      // the ground shadow follows the pose: a tiny silhouette, softened for
+      // free by being drawn large (alpha is the same for both sides)
+      if (!e.shadow[j.k]) { e.shadow[j.k] = lifeSil(c, '#01030a', null, 32); e.bytes += 4096; rigBytes += 4096; }
+      if (j.k === RIG_F_HIT && !e.flash) e.flash = lifeSil(c, '#ffffff', null, 96);
+      if (j.k === RIG_CYCLE - 1) e.ready[j.side] = true;
+      rigTrim(e);
+    }
+  } catch (err) { // e.g. a tainted canvas (file:// art): living art stays still
+    rigBroken = true; rigQueue = [];
+  }
+}
+function rigTrim(keep) {
+  for (const e of rigLive) {
+    if (rigBytes <= RIG_BYTES_CAP) break;
+    if (e !== keep) rigDrop(e);
+  }
+}
+// cycle position (0..1) for a flyer from its gait phase; the plan's rate
+// sets how quick a stride or wing-beat reads
+function rigCycleOf(e, ph) {
+  const u = ph * (e.plan.rate || 1) * 0.3;
+  return u - Math.floor(u);
+}
+// pick the frame for this draw, or null (not baked yet → static path)
+function rigFrame(e, side, cyc, hit, wind, strike) {
+  if (!e.ready[side]) { if (effectsLevel() < 3) rigWant(e, side); return null; }
+  const f = e.frames[side];
+  let k = Math.floor(cyc * RIG_CYCLE) % RIG_CYCLE;
+  if (hit) k = RIG_F_HIT;
+  else if (strike > 0.2) k = RIG_F_STRIKE;
+  else if (wind > 0.12) k = RIG_F_WIND + (wind > 0.55 ? 1 : 0);
+  return { cv: f[k] || f[Math.floor(cyc * RIG_CYCLE) % RIG_CYCLE], k: f[k] ? k : Math.floor(cyc * RIG_CYCLE) % RIG_CYCLE };
+}
+// the polish sweep only crosses the creature's still core (wings and tails
+// move, so a sweep masked to the resting shape would float off them)
+function rigSheen(e, L, k) {
+  if (e.sheen[k]) return e.sheen[k];
+  if (!e.core) {
+    const N = e.N, c = lifeCanvas(N), q = c.getContext('2d'), im = q.createImageData(N, N);
+    const B = e.rig.M[RIG_L_BODY], A = e.rig.A;
+    for (let i = 0; i < N * N; i++) if (B && B[i] > 0) im.data[i * 4 + 3] = 255 * B[i] * (1 - A[i]);
+    q.putImageData(im, 0, 0);
+    e.core = c;
+  }
+  const N = e.N, c = lifeCanvas(N), q = c.getContext('2d');
+  q.drawImage(lifeSheen(L, k), 0, 0, N, N);
+  q.globalCompositeOperation = 'destination-in';
+  q.drawImage(e.core, 0, 0);
+  return (e.sheen[k] = c);
+}
+// a pose's silhouette in one colour (boss rim light / inner flash)
+function rigSil(e, k, color) {
+  const key = color + k;
+  if (!e.rims[key]) { e.rims[key] = lifeSil(e.frames[0][k], color, null, 96); e.bytes += 36864; rigBytes += 36864; }
+  return e.rims[key];
+}
+// Draw a baked frame the way drawLivingSprite draws the still sprite (same
+// origin, same shadow/sheen rules). Returns false when nothing was drawn.
+function drawRigFrame(e, fr, s, face, opts = {}) {
+  const a0 = ctx.globalAlpha, a = opts.a == null ? 1 : opts.a;
+  if (opts.shadow && e.shadow[fr.k]) {
+    ctx.globalAlpha = a0 * a * 0.42 * opts.shadow;
+    ctx.drawImage(e.shadow[fr.k], -s / 2 + s * 0.05 * face, -s / 2 + s * 0.09, s, s);
+  }
+  ctx.globalAlpha = a0 * a;
+  ctx.drawImage(fr.cv, -s / 2, -s / 2, s, s);
+  const st = opts.sheenT;
+  if (st != null && st >= 0 && st < LIFE_SHEEN_DUR) {
+    const L = lifeLayers(e.img, e.boss ? 200 : 100);
+    if (L) {
+      const k = Math.min(LIFE_SHEEN_FRAMES - 1, Math.floor(st / LIFE_SHEEN_DUR * LIFE_SHEEN_FRAMES));
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = a0 * a * 0.4;
+      ctx.drawImage(rigSheen(e, L, k), -s / 2, -s / 2, s, s);
+      ctx.globalCompositeOperation = 'source-over';
+    }
+  }
+  ctx.globalAlpha = a0;
+  return true;
+}
+
 // gait families for the free-flyers: the TYPE decides how a mon travels —
 // wing-beats, swimming undulation, an eerie hover, or a padding ground gait
 const GAIT_FLAP = new Set(['flying', 'dragon', 'bug']);
@@ -1275,14 +1881,14 @@ function drawBossMon(br, x, y) {
   // as the fight turns), gathers itself across every volley telegraph and
   // heaves forward on release. Presentation only; hitbox untouched.
   const living = livingArtOn();
-  let lifeX = 1, lifeY = 1, lifeW = 0;
+  let lifeX = 1, lifeY = 1, lifeW = 0, lifeW0 = 0, lifeR = 0;
   if (living) {
     const rate = lastStand ? 2.6 : ph >= 2 ? 1.9 : 1.3;
     const br8 = SETTINGS.reduceFlash ? 0.4 : 1;
     const breath = Math.sin(t * rate + br.wobble) * br8;
     lifeY = 1 + 0.025 * breath; lifeX = 1 + 0.012 * breath;
     const w = lifeWindup ? (lifeWindup.get(br) || 0) : 0, e = w * w, r = lifeRecoil(br);
-    lifeW = e;
+    lifeW = e; lifeW0 = w; lifeR = r;
     lifeY *= (1 - 0.06 * e) * (1 + 0.07 * r);
     lifeX *= (1 + 0.04 * e) * (1 - 0.03 * r);
     bobY += -6 * e + 9 * r;
@@ -1346,9 +1952,13 @@ function drawBossMon(br, x, y) {
   // shadow → rim light → the legendary itself
   const img = getSprite(br.poke.id);
   const ok = img.complete && img.naturalWidth;
-  const shadow = ok ? getSilhouette(br.poke.id, '#060a18') : null;
-  const rim = ok ? getSilhouette(br.poke.id, ph >= 2 ? '#ff5252' : col) : null;
-  const flashS = ok ? getSilhouette(br.poke.id, '#ffffff') : null;
+  // CREATURE RIG: a Sovereign's own body moves too (its shadow, rim light
+  // and hit flash follow the pose, so nothing is left behind as a cut-out)
+  const rg = living && ok ? rigEntry(img, br.poke.id, true) : null;
+  const rgF = rg ? rigFrame(rg, 0, rigCycleOf(rg, t * 2.6), br.flash > 0.3, lifeW0, lifeR) : null;
+  const shadow = rgF ? rigSil(rg, rgF.k, '#060a18') : ok ? getSilhouette(br.poke.id, '#060a18') : null;
+  const rim = rgF ? rigSil(rg, rgF.k, ph >= 2 ? '#ff5252' : col) : ok ? getSilhouette(br.poke.id, ph >= 2 ? '#ff5252' : col) : null;
+  const flashS = br.flash <= 0.3 ? null : rgF ? rigSil(rg, rgF.k, '#ffffff') : ok ? getSilhouette(br.poke.id, '#ffffff') : null;
   ctx.save();
   ctx.translate(x, yb);
   ctx.rotate(gaitRot);
@@ -1368,7 +1978,8 @@ function drawBossMon(br, x, y) {
   // no shadowBlur on a 200px+ sprite (mobile GPU stall) — the rim-light
   // silhouette above already carries the glow
   if (ok) {
-    if (living) drawLivingSprite(img, s, 1, { sheenT: lifeSheenT(br.wobble, 4.2) });
+    if (rgF) drawRigFrame(rg, rgF, s, 1, { sheenT: lifeSheenT(br.wobble, 4.2) });
+    else if (living) drawLivingSprite(img, s, 1, { sheenT: lifeSheenT(br.wobble, 4.2) });
     else ctx.drawImage(img, -s / 2, -s / 2, s, s);
   } else drawGlyph(ctx, SKIN.strings.dexGlyph, 0, 0, br.h * 0.4, '#ffffff33');
   if (flashS && br.flash > 0.3) { // hits light the legendary up from within
@@ -1618,6 +2229,7 @@ function drawBricks() {
   frameActiveActor = activeCombatActor();
   lifeBuildWindup();
   const living = livingArtOn(), lifeShadowOn = living && effectsLevel() < 2;
+  if (living) rigPump(RIG_BUDGET_MS[effectsLevel()] || 0);
   for (const br of G.bricks) {
     if (br.dead || br.dormant) continue;
     let x = br.bx + G.fx;
@@ -1678,9 +2290,19 @@ function drawBricks() {
       const face = br.face || 1;
       const ph3 = br.animPh ?? br.wobble;
       const amp = Math.min(1, (br.vspd || 0) / 42 + 0.35); // parked = breathing
+      // CREATURE RIG: once its frames are baked, the whole-body gait below
+      // rides the creature's own wing-beat / stride instead of its own clock
+      const rg = living ? rigEntry(img2, br.poke.id, false) : null;
+      const rgSide = face < 0 ? 1 : 0, rgOn = !!(rg && rg.ready[rgSide]);
+      const rgCyc = rg ? rigCycleOf(rg, ph3) : 0, rgA = rgCyc * Math.PI * 2;
       let bobY = 0, gaitRot = 0, sclX = 1, sclY = 1;
       switch (motionProfile(br.poke)) {
         case 'winged': { // wing-beats: quick flap bob, body pumping each stroke
+          if (rgOn && rg.plan.wings) { // the body lifts on each down-stroke
+            const flap = Math.sin(rgA * (rg.plan.beats || 2));
+            bobY = flap * 3; gaitRot = flap * 0.012;
+            break;
+          }
           const flap = Math.sin(ph3 * 2.2);
           bobY = flap * 3;
           sclY = 1 + 0.05 * Math.sin(ph3 * 4.4);
@@ -1701,14 +2323,14 @@ function drawBricks() {
           bobY = Math.sin(ph3 * 0.8) * 1.6;
           break;
         case 'heavy': { // ponderous: tiny footfall, almost no roll
-          const hstep = Math.abs(Math.sin(ph3 * 0.55));
+          const hstep = rgOn && rg.plan.legs ? Math.abs(Math.cos(rgA)) : Math.abs(Math.sin(ph3 * 0.55));
           bobY = -hstep * 1.6 * amp;
           gaitRot = Math.sin(ph3 * 1.1) * 0.015;
           sclY = 0.98 + hstep * 0.03;
           break;
         }
         default: { // biped/quadruped footfall — springs off each stride
-          const step = Math.abs(Math.sin(ph3));
+          const step = rgOn && rg.plan.legs ? Math.abs(Math.cos(rgA)) : Math.abs(Math.sin(ph3));
           bobY = -step * 3.4 * amp;
           sclY = 0.95 + step * 0.07 * amp;
           sclX = 1.03 - step * 0.03 * amp;
@@ -1718,10 +2340,10 @@ function drawBricks() {
       // LIVING ART: a shooter GATHERS itself across its telegraph (crouch,
       // pull back, its aura swelling) and LUNGES on release — the shot reads
       // as the creature's act, not a bullet spawning from a sticker.
-      let lifeW = 0;
+      let lifeW = 0, lifeW0 = 0, lifeR = 0;
       if (living) {
         const w = lifeWindup.get(br) || 0, e = w * w, r = lifeRecoil(br);
-        lifeW = e;
+        lifeW = e; lifeW0 = w; lifeR = r;
         bobY += -3.5 * e + 6 * r;
         sclY *= (1 - 0.1 * e) * (1 + 0.1 * r);
         sclX *= (1 + 0.06 * e) * (1 - 0.05 * r);
@@ -1743,10 +2365,12 @@ function drawBricks() {
         ctx.translate(x, yb);
         ctx.rotate(bank + gaitRot + (br.introRot || 0));
         ctx.scale(face * sclX * (1 + 0.12 * hk), sclY * (1 - 0.1 * hk));
-        if (living) drawLivingSprite(img2, s2, face, { shadow: lifeShadowOn ? 1 : 0, sheenT: lifeSheenT(br.wobble) });
+        const rgF = rg ? rigFrame(rg, rgSide, rgCyc, br.flash > 0.3, lifeW0, lifeR) : null;
+        if (rgF) drawRigFrame(rg, rgF, s2, face, { shadow: lifeShadowOn ? 1 : 0, sheenT: lifeSheenT(br.wobble) });
+        else if (living) drawLivingSprite(img2, s2, face, { shadow: lifeShadowOn ? 1 : 0, sheenT: lifeSheenT(br.wobble) });
         else ctx.drawImage(img2, -s2 / 2, -s2 / 2, s2, s2);
         if (br.flash > 0.3) { // hit flash: the sprite's OWN shape goes white
-          const sil = getSilhouette(br.poke.id, '#ffffff');
+          const sil = rgF && rgF.k === RIG_F_HIT && rg.flash ? rg.flash : getSilhouette(br.poke.id, '#ffffff');
           if (sil) {
             const a0 = ctx.globalAlpha;
             ctx.globalAlpha = a0 * Math.min(0.92, (br.flash - 0.3) * 1.5);

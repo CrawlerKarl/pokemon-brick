@@ -941,6 +941,30 @@ phone — flag anything only verifiable there.
   Sovereigns breathe. Drop shadows drop at `effectsLevel() >= 2`; the sweep
   stops under reduce-flash. Never add a lean that isn't a committed move
   (the AFT-028 "drunk" rule).
+- **AETHERFALL creatures MOVE like bodies (creature rigs, 2026-12-11).**
+  Owner ask: "not just still pictures moving across the screen — if it's a
+  bird it should flap its wings." render.js `CREATURE RIGS` block (gated by
+  `livingArtOn()`): `RIG_KINDS` body plans (bird, moth, bat, manta, quad,
+  lizard, insect, octopus, seahorse, dragonW…) mapped per LINE in
+  `RIG_LINES` (+ full-id `RIG_IDS` for bosses and odd forms), authored by
+  looking at every sprite — the type-based `motionProfile` is NOT a body
+  plan (its "hover" holds owls, bats, toads and deer). `rigBuildSteps`
+  reads the painting's alpha (distance transform → trunk vs appendages) and
+  cuts soft layers (tail, wings, leg pairs, trunk, head, embers); `rigWarp`
+  moves each layer with a ONE-TO-ONE inverse transform (radius-only twists,
+  y-only shears, a rigid head turn) and stacks them back to front with
+  premultiplied "over" — never a single displacement field (it folds:
+  doubled wings, smeared legs). Masks are read at SOURCE, back layers are
+  under-filled across seams (no cracks). Frames (16-step cycle + hit,
+  wind-up ×2, strike) bake offscreen from sprite+light per facing, a few
+  rows at a time inside `RIG_BUDGET_MS` per frame (none at rung 3), LRU-
+  capped by `RIG_BYTES_CAP`; until a side's cycle is baked the static
+  living-art path draws. A baked frame is ONE drawImage (sprite+light in
+  one), its shadow/flash/rim silhouettes are made from the same pose, and
+  the sheen is masked to the still core. The flyer's whole-body bob syncs
+  to the rig's wing-beat/stride once baked. A tainted canvas (file:// art)
+  sets `rigBroken` and everything stays still. Tune a creature in its
+  `RIG_KINDS` entry or move its line to another kind; never per-frame math.
 - **The boss log is a passive observer (AFT-013).** `storeKey('bosslog')`
   is written only through the five `bossLog*` hooks, only on real journeys
   and BOSS RUSH, and never touches `gameRand`, score, meters or brick
