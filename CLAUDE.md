@@ -1032,7 +1032,12 @@ phone — flag anything only verifiable there.
   `subject`), and a large card (`drawTipCard`/`tipLayout`, render.js —
   shared rects with `tipPress`, input.js) waits for a tap (0.35s dwell).
   Each lesson shows once ever (`storeKey('tips')`; switching the setting
-  back on replays them); event cards in `TIP_SKIP` never pause; the
+  back on replays them). **The guide PACES itself** (owner, same day:
+  "fewer things interrupting the game towards the beginning"):
+  `tipSlotOpen()` — no page in the journey's first stage, at most ONE per
+  stage, ≥`TIP_GAP` (40s) of live play between pages; a card that finds the
+  slot shut slides by as the toast and its lesson stays unseen for later;
+  the matchup notices teach once per RUN; event cards in `TIP_SKIP` never pause; the
   matchup lessons ride `fieldTip('super'|'weak', …)`. DORMANT under the
   suite (unless `window.__SUITE_TIPS`), `?dev` (unless `?tips`) and
   `navigator.webdriver` — gate scenes, seeded runs and the baseline never

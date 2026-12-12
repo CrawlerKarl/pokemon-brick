@@ -7996,6 +7996,21 @@ window.requestAnimationFrame = function () { return 0; };
       render();
       tipPress(W / 2, H / 2);
       assert(!G.tip, 'a tap after the dwell should turn the page');
+      // the guide PACES itself: one page per stage, a long gap — a second new
+      // card in the same stage slides by as a toast, its lesson kept for later
+      setAnnounce('alert', '#ffd54f', 'SECOND NEW THING', 'ANOTHER SENTENCE THAT TEACHES', 2.0);
+      update(1 / 60);
+      assert(!G.tip && G.announce && G.announce.name === 'SECOND NEW THING', 'a second page opened in the same stage');
+      assert(!tipSeen('card:SECOND NEW THING'), 'a lesson that slid by must stay unseen for later');
+      G.announce = null; G.announceQueue = [];
+      // the journey's very first stage never pauses
+      const lv0 = G.level, tl0 = G.tipLevel, tc0 = G.tipCount, la0 = G.tipLastAt;
+      G.level = 1; G.tipLevel = null; G.tipCount = 0; G.tipLastAt = null;
+      setAnnounce('alert', '#ffd54f', 'STAGE ONE THING', 'NEVER A PAUSE IN THE FIRST STAGE', 2.0);
+      update(1 / 60);
+      assert(!G.tip, 'the first stage of a journey paused for a lesson');
+      G.level = lv0; G.tipLevel = tl0; G.tipCount = tc0; G.tipLastAt = la0;
+      G.announce = null; G.announceQueue = [];
       setAnnounce('shield', '#4dd0e1', 'TEST LESSON', 'A SENTENCE THAT TEACHES ONE THING', 2.0);
       update(1 / 60);
       assert(!G.tip, 'a lesson opened twice');
@@ -8013,7 +8028,7 @@ window.requestAnimationFrame = function () { return 0; };
       window.__SUITE_TIPS = false; SETTINGS.mode = m0; SETTINGS.tips = tips0;
       G.tip = null; G.tipQueue = []; G.announce = null; G.announceQueue = []; resetTipsSeen();
     }
-    return 'freeze · once ever · tap through · off = slide · dormant under the suite · reading-time hold';
+    return 'freeze · once ever · one page per stage · none in stage 1 · tap through · off = slide · dormant under the suite · reading-time hold';
   });
 
   // MATCHUP MARKS + THE TOAST (owner, 2026-12-12): a super-effective or
@@ -8054,13 +8069,13 @@ window.requestAnimationFrame = function () { return 0; };
       assert(draws === 0, 'matchup marks / toast / relic depth drew from gameRand (' + draws + ')');
       const strip = (surfaceLog || []).find(s => s.name === 'announceStrip');
       assert(strip && strip.x < W * 0.1 && strip.w <= W * 0.86 + 1, 'the in-game card should dock left, not span the screen');
-      // a new realm teaches again
+      // once per RUN: a new realm does not re-teach (fewer early notices)
       G.level = 4; G.seCD = 0; G.combatNotice = null; G.time += 0.5;
       gameRand = gr0;
       damageBrick(b, 1, b.bx + G.fx, b.by + G.fy, sup, {});
-      assert(G.combatNotice && /SUPER EFFECTIVE/.test(G.combatNotice.text), 'a new realm should teach the matchup again');
+      assert(!G.combatNotice, 'the matchup notice re-taught in a later realm');
     } finally { gameRand = gr0; SETTINGS.mode = m0; G.powerups = []; G.announce = null; G.announceQueue = []; G.combatNotice = null; }
-    return 'super + weak marks · taught once a realm · docked toast · 0 gameRand';
+    return 'super + weak marks · taught once a run · docked toast · 0 gameRand';
   });
 
   test('light cues: routine feedback is light, procs name themselves once, instructions still print, sim untouched', async () => {
@@ -8714,10 +8729,14 @@ window.requestAnimationFrame = function () { return 0; };
       assert(/\|fs/.test(bgPlateKey), 'rung 3 freezes the flightscape into the background plate');
       // 4) a realm WITHOUT a painter renders exactly as before (pixel hash vs the system stubbed out)
       assert(typeof FLIGHTSCAPES[1] !== 'function', 'fixture assumes realm 2 has no painter yet');
-      const a = frame('aetherfall', 'junkie', 4), b = stubbed(() => frame('aetherfall', 'junkie', 4));
-      assert(a === b, 'a painter-less realm must render unchanged (' + a + ' vs ' + b + ')');
-      const pa = frame('pokemon', 'junkie', 1), pb = stubbed(() => frame('pokemon', 'junkie', 1));
-      assert(pa === pb, 'the pokemon skin must render unchanged');
+      // The wash bakes art that loads ASYNCHRONOUSLY (the Sovereign silhouette),
+      // so a load can land between two frames; bracket the stubbed frame with a
+      // real one on each side — it must match one of them (2026-12-12: flipped
+      // ~50% once test timing shifted).
+      const a = frame('aetherfall', 'junkie', 4), b = stubbed(() => frame('aetherfall', 'junkie', 4)), a2 = frame('aetherfall', 'junkie', 4);
+      assert(a === b || a2 === b, 'a painter-less realm must render unchanged (' + a + ' / ' + a2 + ' vs ' + b + ')');
+      const pa = frame('pokemon', 'junkie', 1), pb = stubbed(() => frame('pokemon', 'junkie', 1)), pa2 = frame('pokemon', 'junkie', 1);
+      assert(pa === pb || pa2 === pb, 'the pokemon skin must render unchanged');
       const g1 = frame('aetherfall', 'junkie', 1), g2 = stubbed(() => frame('aetherfall', 'junkie', 1));
       assert(g1 !== g2, 'the fixture must be able to SEE a flightscape (Greenspell differs from stubbed)');
       return 'aetherfall junkie only · ' + names.join('/') + ' (near ' + near.ew + 'px edges) · calm zone + luminance caps · seeded bake (0 random calls) · 320 frames 0 gameRand · rung-3 plate · realm 2 + pokemon pixel-identical';

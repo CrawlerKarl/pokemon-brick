@@ -1121,8 +1121,23 @@ function tipEligibleCard(a) {
 // a lesson that is not an announcement (the first super-effective hit…):
 // queued here, opened by update() at its next frame. Returns true when the
 // lesson will be shown, so the caller can skip its short notice.
+// THE GUIDE PACES ITSELF (owner, 2026-12-12: "fewer things interrupting the
+// game … towards the beginning … it's hard to get into it because the tool
+// tips are showing up so often"). A page may open only when a SLOT is open:
+// never in the journey's first stage (the flight coach owns it), at most
+// ONE page per stage, and at least TIP_GAP seconds of live play since the
+// last page. A card that finds the slot shut simply slides by as the toast
+// and its lesson stays unseen, to teach at a later, calmer sighting.
+const TIP_GAP = 40;
+function tipSlotOpen() {
+  if (G.tip) return false;
+  if ((G.level || 1) <= 1) return false; // the very first stage belongs to the flight coach
+  if (G.tipLevel === G.level && (G.tipCount || 0) >= 1) return false;
+  return (G.tipClock || 0) - (G.tipLastAt != null ? G.tipLastAt : -1e9) >= TIP_GAP;
+}
 function fieldTip(id, t) {
   if (!tipsActive() || tipSeen(id)) return false;
+  if (!tipSlotOpen() && !(G.tipQueue && G.tipQueue.some(q => q.id === id))) return false;
   if (G.tip && G.tip.id === id) return true;
   if (!G.tipQueue) G.tipQueue = [];
   if (G.tipQueue.some(q => q.id === id)) return true;
@@ -1131,6 +1146,8 @@ function fieldTip(id, t) {
 }
 function openTip(t) {
   G.tip = Object.assign({ age: 0 }, t);
+  if (G.tipLevel !== G.level) { G.tipLevel = G.level; G.tipCount = 0; }
+  G.tipCount = (G.tipCount || 0) + 1; G.tipLastAt = G.tipClock || 0;
   // a held charge disarms, exactly as the pause does
   try { chargeHeld = false; chargeTouchId = null; touchFirePendingId = null; } catch (e) { /* input not loaded */ }
   G.charge = 0; G.chargeFullT = 0;
@@ -1157,10 +1174,11 @@ function fieldGuideFrame(dt) {
       a.t += d - a.max; a.max = d;
     }
   }
+  if (G.state === 'play') G.tipClock = (G.tipClock || 0) + dt; // live play time, for the guide's gap
   if (G.reveal || !tipsActive()) return false;
   if (a && !a.tipChecked) {
     a.tipChecked = true;
-    if (tipEligibleCard(a)) {
+    if (tipEligibleCard(a) && tipSlotOpen()) {
       G.announce = G.announceQueue.length ? G.announceQueue.shift() : null;
       // a sub-line that is stage/location detail ("… 2/3 · …") is HUD
       // news, not part of the lesson; an instruction sub-line stays
@@ -2911,6 +2929,7 @@ function resetRun(startLevel = 1, trial = false, opts = {}) {
   G.procSeen = {}; // LIGHT CUES: which upgrade procs have named themselves this run
   G.effTaught = {}; // which matchup notices have taught this realm (effTeach)
   G.tip = null; G.tipQueue = []; // the Field Guide's open page + queued lessons (presentation)
+  G.tipClock = 0; G.tipLastAt = null; G.tipLevel = null; G.tipCount = 0; // its pacing (tipSlotOpen)
   G.lastDraftForm = 1; // re-baselined below once starterLvl is known
   G.secret = freshSecretState();
   G.bonusPicks = 0; // no half-spent Mew VMAX bounty leaks into a fresh run
@@ -3697,9 +3716,11 @@ function effMark(br, kind, color, x, y) {
     ringFx(x, y, color, 4, 26, 2, 0.22);
   }
 }
-// the matchup WORDS teach once a realm; after that the mark speaks alone
+// the matchup WORDS teach once a run; after that the mark speaks alone
 function effTeach(key) {
-  const k = key + ':' + Math.floor(((G.level || 1) - 1) / 3);
+  // once per RUN (was once a realm): the chevrons carry it after that, and
+  // early play must not be a stream of notices (owner, 2026-12-12)
+  const k = key;
   if (!G.effTaught) G.effTaught = {};
   if (G.effTaught[k]) return false;
   G.effTaught[k] = true;
