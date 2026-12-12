@@ -497,6 +497,9 @@ window.__BOT = {
     const st = G.state;
     if (st === 'gameover') { this.done = true; this.endReason = 'gameover'; return; }
     if (st === 'ending') { this.done = true; this.cleared = true; this.endReason = 'ending'; return; }
+    // PACING STEP 3: realms 1-2 merge the results into the stage hand — a
+    // cleared single-stage scenario ends there exactly as it did on results
+    if (st === 'upgrade' && G.resultsStrip && !this.cfg.continuous) { this.done = true; this.cleared = true; this.endReason = 'cleared'; return; }
     if (st === 'results') {
       if (!this.cfg.continuous) { this.done = true; this.cleared = true; this.endReason = 'cleared'; return; }
       advanceResults(); // no-ops until the 0.45s dwell passes
@@ -577,7 +580,8 @@ function buildScenarios(quick) {
   for (const lvl of sweepLevels) {
     S.push({
       name: 'A-sweep-J' + String(lvl).padStart(2, '0'), group: 'A',
-      launch: { level: lvl, mode: 'junkie', diff: 'normal', seed: 'BASE-J-' + lvl, starter: 'fire', upg: grantFor(lvl) || undefined },
+      // (BASE_SEEDX=<suffix> re-seeds the sweep for multi-seed tuning probes; unset = the committed seeds)
+      launch: { level: lvl, mode: 'junkie', diff: 'normal', seed: 'BASE-J-' + lvl + (process.env.BASE_SEEDX || ''), starter: 'fire', upg: grantFor(lvl) || undefined },
       simCap: capFor(lvl),
     });
   }
@@ -901,14 +905,23 @@ function evaluateBudgets(out) {
       // AFT-022 re-zero: 20 → 19. The floor guards trivialization; J02's
       // true value under the vent assist measures 19.7s (contamination had
       // it at 23–24), and a 19s level-2 wave is not a trivialized wave.
-      if (t < 19) fails.push(s.name + ': non-finale cleared in ' + f1(t) + 's (<19s floor)');
+      // PACING STEP 3 (the faster start, 2026-12-12) — a DELIBERATE
+      // re-centre, named in docs/PACING_PLAN.md §4: realms 1-2 are now the
+      // quick opening (short stages, an upgrade every ~15-25s), so their
+      // trivialization floor is 14s and their target band 15-26s. Realm 3
+      // onward keeps the 19s floor and the AFT-023 rising bands unchanged.
+      // Measured over four seeds (matrix-pace-step3 + the BASE_SEEDX
+      // probes): L1 23-30s, L4 21-27s, L5 18-32s at 1280×900.
+      const ri = Math.floor((lvl - 1) / 3);
+      const floor = ri <= 1 ? 14 : 19;
+      if (t < floor) fails.push(s.name + ': non-finale cleared in ' + f1(t) + 's (<' + floor + 's floor)');
       else if (t > 90) fails.push(s.name + ': non-finale took ' + f1(t) + 's (>90s)');
       else {
         // AFT-023 RISING CURVE: ordinary-stage targets scale with the act —
-        // early 20-32s, mid 26-48s, late 34-65s (warn-only inside the rails)
-        const ri = Math.floor((lvl - 1) / 3);
-        const band = ri <= 2 ? [20, 32] : ri <= 5 ? [26, 48] : [34, 65];
-        if (t < band[0] || t > band[1]) warns.push(s.name + ': ' + f1(t) + 's outside the ' + band.join('–') + 's ' + (ri <= 2 ? 'early' : ri <= 5 ? 'mid' : 'late') + '-act target band');
+        // opening 15-26s (realms 1-2), early 20-32s (realm 3), mid 26-48s,
+        // late 34-65s (warn-only inside the rails)
+        const band = ri <= 1 ? [15, 26] : ri <= 2 ? [20, 32] : ri <= 5 ? [26, 48] : [34, 65];
+        if (t < band[0] || t > band[1]) warns.push(s.name + ': ' + f1(t) + 's outside the ' + band.join('–') + 's ' + (ri <= 1 ? 'opening' : ri <= 2 ? 'early' : ri <= 5 ? 'mid' : 'late') + '-act target band');
       }
     }
     // (finale bands are owned by the B cells' seed-median — a single-seed A
@@ -946,6 +959,11 @@ function evaluateBudgets(out) {
       // 15-KO simcaps; 24 keeps the banked-build median at ~46-50s —
       // sub-target but honest; the raid is the designed endurance format)
       if (c.lvl === 24 && c.mode === 'junkie') hardLo = 44;
+      // PACING STEP 3 (2026-12-12): the flight game's first two Sovereigns
+      // carry 25% less work ON PURPOSE (FINALE_WORK_MODE.junkie, state.js) —
+      // the first boss was the longest unrewarded stretch of the opening.
+      // Named floors, like L21/L24 above; the 60-100s target still warns.
+      if ((c.lvl === 3 || c.lvl === 6) && c.mode === 'junkie') hardLo = 40;
       // (the old L3-blaster hardLo 48 special is retired — the AFT-023
       // blaster band's general floor of 40 covers the same truth)
       if (t < hardLo || t > b.hard[1]) fails.push(key + ': mean ' + f1(t) + 's outside [' + hardLo + ',' + b.hard[1] + '] (' + c.ts.map(f1).join('/') + ')');
@@ -1019,7 +1037,9 @@ function evaluateBudgets(out) {
   for (const s of S.filter(x => x.group === 'C')) {
     const picks = (s.report.upgrades || []).length;
     if (s.cleared && picks > 40) fails.push(s.name + ': ' + picks + ' drafts — the stage cadence regressed (>40)');
-    else if (s.cleared && (picks < 24 || picks > 34)) warns.push(s.name + ': ' + picks + ' drafts outside the 24-34 stage-dividend band');
+    // (PACING STEP 4: +2 — the two quick picks in levels 1 and 4. Band 26-36;
+    // the >40 cadence rail is unchanged.)
+    else if (s.cleared && (picks < 26 || picks > 36)) warns.push(s.name + ': ' + picks + ' drafts outside the 26-36 stage-dividend band');
     const kos = (s.report.levels || []).filter(L => L.knockout);
     if (kos.length) {
       const worst = Math.max(...kos.map(L => L.t || 0));

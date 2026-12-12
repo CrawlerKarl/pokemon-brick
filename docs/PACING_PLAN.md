@@ -470,6 +470,131 @@ baseline -- --label <step>-phone`. Frames judged with
 >   (§5.4). Still open.
 > Rules for future work are in CLAUDE.md ("An upgrade is SEEN four times").
 
+> **STEPS 0, 3 + 4 — DONE (2026-12-12): the `?pace` readout, THE FASTER
+> START, THE QUICK PICKS — plus THE INTRODUCTION SCHEDULE** (a new owner
+> direction that arrived mid-task: *"fewer things interrupting the game and
+> coming on screen as explanations towards the beginning… a lot of people
+> will just be playing it for the first time"*). Rules: CLAUDE.md, "THE
+> OPENING IS FAST AND PLAIN" and the STAGE DIVIDEND bullet's quick-pick
+> exception. Evidence: `docs/baselines/MATRIX_PACE_STEP3_REPORT.md` and
+> `MATRIX_PACE_STEP3_PHONE_REPORT.md` (control: `MATRIX_VIS_STEP1_REPORT.md`).
+>
+> **Measured (continuous autopilot runs, three seeds, play-seconds):**
+>
+> | | Before (control) | Now |
+> |---|---|---|
+> | First upgrade | 39.8s / 45.7s / 41.8s | **13.3s / 15.0s / 17.7s** |
+> | Upgrades in the first 3:00 | 5 / 3 / 3 | **7 / 7 / 6** |
+> | First six upgrades at (seed 1) | 40 · 66 · 123 · 155 · 165 · 227s | 13 · 26 · 51 · 90 · 106 · 122s |
+> | Decisions per journey | 26–29 | 29–32 |
+>
+> | Stage (bot, committed seed) | 1280×900 before → now | 412×775 phone before → now |
+> |---|---|---|
+> | L1 | 32.2 → 20.2s (quick pick at 11.0s) | 22.1 → 17.1s (quick pick at 7.5s) |
+> | L2 | 21.3 → 38.6s (see deviations) | 33.8 → 20.4s |
+> | L3 Sovereign | 3-seed median 74.0 → 64.9s | 54.4 → 40.4s |
+> | L4 | 34.3 → 23.1s (quick pick at 12.2s) | 26.9 → 16.5s (quick pick at 8.4s) |
+> | L5 | 22.8 → 22.0s | 13.5 → 14.1s |
+> | L6 Sovereign | 3-seed median 57.3 → 50.9s | 44.1 → 35.0s |
+>
+> Full matrix GREEN (187 scenarios, determinism PASS). Phone probe: one
+> red, L16 at 18.2s — identical in the control run, not touched here.
+> **Not settled:** the three continuous runs' LATE finales. Control: 2 of 3
+> seeds reach the ending (the third grinds the L24 raid to the sim cap).
+> This build: 3 of 3 with an 8-rider second flight on level 1, 1 of 3 with
+> the committed 9-rider flight (the other two grind L24 / L27). A one-rider
+> change at level 1 flipping realm 8–9 outcomes is the documented knife-edge
+> seed chaos of those finales, not a measured weakening — but it is not
+> proven either way at three seeds. Step 5 retunes those finales and should
+> probe them per cell first.
+>
+> **What changed, stage by stage (flight game):**
+>
+> | Stage | Before | Now |
+> |---|---|---|
+> | L1 | 9 riders, a bonus flock, then an 11-rider evolved flight (3 HP). Region card, coach ×5 steps, REINFORCEMENTS card, a Rift shard, any pickup kind. | Two matched mini-rounds (9 riders, then 8 of the same rank and file at 2 HP) with the QUICK PICK between. Coach teaches fly + fire only. No flock, no Rift, shield + potion drops only. |
+> | L2 | WANDERING WARDS condition + CLEANSE THE WARD objective + SHELL ARMOR + raid card + recovery card. | SHELL ARMOR and the charged shot, then a 4-rider flight. Nothing else. |
+> | L3 | Sovereign at full work. | 25% less work (flight only). |
+> | L4 | RING THE SKY BELLS objective, surge card, 25% rolled condition, 12-rider flight. | Two mini-rounds with the second QUICK PICK. The round call-out becomes a named strip; support lasers start dropping. |
+> | L5 | BELLTOWER CROSSWINDS (double fire) + raid + recovery + final push + rock cover. | The warned RAID and its breather. Nothing else. |
+> | L6 | Sovereign at full work. | 25% less work (flight only). |
+> | L7 | SPECTRAL VEIL + two surges. | SPECTRAL VEIL. |
+> | L8 | RISING CURRENT + SURVIVE THE MIGRATION + raid. | SURVIVE THE MIGRATION (the first objective) + the raid you know. |
+> | L10 | ESCORT + rock cover (from L5). | ESCORT + ROCK TOMB cover (first seen here). |
+> | L11+ | — | The realm condition from L11; surge L13, final push L14, bonus flock L16. From realm 5 the game is exactly as before. |
+>
+> Between stages in realms 1–2 there is now ONE screen (the hand, with the
+> results as a header strip) instead of two, and a Forge with one possible
+> action opens its hand directly.
+>
+> **THE INTRODUCTION SCHEDULE** — one table, `INTRO_SCHEDULE` in `js/data.js`;
+> edit the level numbers to retune:
+>
+> | First stage | Mechanic | Pickup kind |
+> |---|---|---|
+> | L1 | fly + fire; the quick pick | shield, potion |
+> | L2 | SHELL ARMOR + the charged shot (dives begin, unannounced) | — |
+> | L3 | the first Sovereign | — |
+> | L4 | the reinforcement call-out as a named strip | support lasers |
+> | L5 | the warned RAID + its breather | score ×2, binding sigils |
+> | L7 | SPECTRAL VEIL | fireball |
+> | L8 | the first OBJECTIVE | slow-mo, aspect orbs |
+> | L10 | ROCK TOMB cover | wide catch |
+> | L11 | the realm CONDITION | draco missiles |
+> | L13 | the SURGE beat; rolled arrival conditions | — |
+> | L14 | the FINAL PUSH | — |
+> | L16 | the bonus flock | — |
+>
+> Rationale: a first-time player's first two stages each used to carry four
+> or five named systems. Now the first stage carries none, and no later
+> stage adds more than one. What was cut from the opening is not lost — it
+> is met later, one at a time. Costs, stated plainly: three authored
+> flight objectives are no longer met (CLEANSE THE WARD on L2, SKY BELLS on
+> L4 — they still exist in BREAKER/BLASTER) and realms 1–3 lose their
+> realm condition in the flight game; the secret Rift needs a second visit
+> (`G.riftOpen`: a brand-new player — no checkpoint, empty codex — does not
+> get shards or the courier). Decisions: the schedule is keyed by STAGE, so
+> trials, checkpoints and the journey all meet the same level (seeds stay
+> comparable); BOSS RUSH plays only finales, where nothing is gated; it
+> applies to the flight game only. A gate never moves a `gameRand()` draw.
+>
+> **Deviations from the text below, each measured:**
+> - The hand after the quick pick is the unowned WEAPON ranks + the first
+>   shield, not the support trio (which moves one hand later). With the
+>   support trio straight after the quick pick, VOLLEY never appeared in a
+>   curated hand and the three continuous runs' builds came out weaker (two
+>   of three hit the sim cap on the L24 raid; one ordinary stage burned 153s
+>   on a knockout attempt). With VOLLEY restored all three clear.
+> - Level 2 kept a short second flight (4 riders) instead of being a single
+>   round: on a 412px phone a single round measured 8.7s.
+> - The quick pick is "tap a card, then INSTALL" like every other hand, not
+>   one tap: the thumb is on the screen when it opens.
+> - The level-1 quick pick shows no route panel (fewer things to read on a
+>   new player's first screen); the level-4 one does.
+> - A first relic rank drafted today no longer shows the "PATH REFORGED —
+>   YOUR RANKS CARRIED OVER" card (it was written for old saves).
+> - Autopilot times for these stages swing ±50% by seed (L1: 23–30s, L2:
+>   22–55s at 1280×900 over four seeds). L2 on the committed desktop seed is
+>   38.6s — outside the 15–26s target (a warning, not a failure): the bot
+>   is slow against a small flight. Human times are still unmeasured — play
+>   the first two realms with `?pace` on.
+>
+> **Budgets re-centred (only those §4 named; comments in `evaluateBudgets`):**
+> non-finale floor 19s → 14s for realms 1–2; target band 20–32s → 15–26s for
+> realms 1–2; flight finale hard floor 50s → 40s for L3 and L6 (named, like
+> L21/L24); draft-count band 24–34 → 26–36. Nothing else moved.
+>
+> **Hooks left for step 5 (rounds late):** `stageRounds(lvl)` and
+> `G.stageReinf0` (rounds a stage was built with), `quickPickLevel()` (which
+> round breaks carry a decision — none beyond L1/L4), `advanceQuickPick`'s
+> empty-field beat (the shape of a round-clear breath: dissolve fire, wait
+> for an empty field), `EARLY_FLIGHT` (per-stage flight size/HP — the same
+> table shape can size late rounds), and `L.quickAt` / `L.pickAt` in the
+> ledger. Not done: round pips, ordinary-stage round resume, `attuneStageCap`
+> by rounds, BOSS ROUND pips, late boss work, and the BOSS RUSH record `rev`
+> stamp — note that flight-mode rush splits for finales 1–2 are already ~25%
+> faster than records set before today.
+
 **Step 1 — Visibility I.** Build strip with reactions; NEW-card visual line
 and "what it changes" head; visible riders for the three quiet first ranks;
 the 50-node visibility audit. Presentation only.
