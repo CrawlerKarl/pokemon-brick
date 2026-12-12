@@ -366,6 +366,19 @@ phone — flag anything only verifiable there.
   above the verse, determinism). Nobody can hear it in this environment —
   render previews (`audioUseContext` + an OfflineAudioContext, `afconvert`
   to .m4a) and send them to the owner before changing musical character.
+- **The menus speak their own sound language (2026-12-12).** Menu taps no
+  longer borrow gameplay sounds: `uiPressAt` plays `SFX.uiKey` for any
+  registered control outside live combat, and input.js uses `uiSelect` /
+  `uiOpen` / `uiClose` / `uiBack` / `uiToggle` / `uiDeny` / `uiLaunch` for
+  navigation (`SFX.power` is kept for reward moments only). Shooting a shot
+  down plays the soft, rate-limited `SFX.intercept()`. The title song is
+  chosen by ONE constant, `MUSIC_MENU` (audio.js): `'menu'` (the orchestral
+  OVERTURE), `'menuHeroic'` (IGNITION) or `'menuDark'` (DEAD ORBIT) — the
+  two synth songs live outside `ADVENTURE_MUSIC`, which stays byte-identical
+  (the suite pins its hash). `node tools/audio-lab.js` renders previews
+  (`--song … --from chorus --secs 40 --out x.wav`, then `afconvert -f m4af
+  -d aac`) and the full loudness table (`--mix`); musical changes go to the
+  owner as recordings before they ship.
 - **Music is original and scene-authored.** `ADVENTURE_MUSIC` contains nine
   exploration identities and nine boss overrides. A regional change must vary
   more than pitch: preserve unique scale/motif/rhythm/voice signatures, and do
