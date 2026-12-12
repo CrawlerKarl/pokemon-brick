@@ -9469,6 +9469,13 @@ function drawAdvanced() {
       ctx.fillStyle = '#e3f2fd';
       ctx.fillText(t.label, r.x + 44, r.y + r.h / 2);
       ctx.textAlign = 'right';
+      uiHit(r, 8);
+      if (t.fmt) { // a named cycle (TITLE MUSIC): the value fits the space the label leaves
+        ctx.font = '700 12px Orbitron, sans-serif';
+        const room = Math.max(40, r.w - 50 - ctx.measureText(t.label).width - 12);
+        fitLabel(t.fmt(SETTINGS[t.key]) + ' ▸', r.x + r.w - 6, r.y + r.h / 2, { size: 12, min: 8, weight: 700, maxW: room, align: 'right', color: t.color || '#80d8ff' });
+        continue;
+      }
       ctx.fillStyle = SETTINGS[t.key] === 'full' ? '#ffd54f'
         : SETTINGS[t.key] === 'reduced' ? '#80cbc4'
         : SETTINGS[t.key] === 'minimal' ? '#b0bec5' : '#66bb6a';
