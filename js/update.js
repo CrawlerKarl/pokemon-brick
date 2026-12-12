@@ -7154,7 +7154,7 @@ function update(dt) {
         // taking out several shots with the INTERCEPTOR upgrade.
         if (destroyed) ringFx(s.x, s.y, '#80d8ff', 2, 30, 1.5, 0.3); // a second, wider ring marks the kill
         if (destroyed && L.hits > 1 && upgN('intercept')) addFloater(s.x, s.y - 14, '✕ ×' + L.hits, '#b3e5fc', 11);
-        tone(740, 0.08, 'square', 0.05, -300);
+        SFX.intercept();
         if (destroyed) G.score += 25;
       }
     }
