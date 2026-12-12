@@ -678,6 +678,21 @@ phone — flag anything only verifiable there.
   actual FALL must always get its own readable beat before the next scene
   takes the screen. Boss abilities keyed by id in `BOSS_ABILITIES`; regular
   volleys are also authored per species by `spawnBossFire`.
+- **A phase turn is a MORPH, never a snap (owner, 2026-12-12: "more of a
+  morph instead of just suddenly shifting").** In AETHERFALL
+  (`livingArtOn()`) every Sovereign, mythic, BREAKER boss brick and the rift
+  secret turns over `BOSS_MORPH_DUR` (0.95s, render.js): an onset glow, a
+  seam of light rising feet → crown masked to the body (old rim above, new
+  below), auras/armour crossfading, colours easing, one swell that settles.
+  The 0.78s phase gate holds a soft dip (≥0.84) — the old 35% ghost flicker
+  is kept ONLY for ghost abilities (`br.morphGhost`, Lunala's veil). Ring /
+  breath / sentry spin ride `bossClock` (accumulated, so a faster phase
+  never jumps them). PRESENTATION ONLY: damageBrick writes the stamps
+  `br.morphAt/morphFrom/morphGhost` and nothing reads them but render;
+  rigged bosses pose two extra half tiles (old rim + white seam) in the
+  prepass only while a morph plays; seam masks bake through one 160px
+  scratch canvas (no per-frame gradients/blur); reduce-flash = a calm
+  crossfade. The pokemon edition keeps its frames. Suite: 'PHASE MORPH'.
 - **Wave ecology.** Each wave draws ONE habitat (`pickWaveTheme` → a curated
   `HABITAT_PACKS` pack or a `TYPE_CLUSTERS` fallback) via `themedPool`, so
   Pokémon that belong together appear together, spanning evolution tiers. Pack

@@ -2139,6 +2139,10 @@ function lifePrepass() {
       if (G.mode !== 'classic') { // a Sovereign: body + a half-size shadow and rim (soft silhouettes)
         const sb = Math.max(br.w * 1.15, br.h * 1.9) * ds; // drawBossMon's `s`
         lifePreSizes.push(sb, sb * 0.5, sb * 0.5);
+        if (bossMorphK(br) >= 0) { // PHASE MORPH: the old rim + (unless calm) the white seam
+          lifePreSizes.push(sb * 0.5);
+          if (!SETTINGS.reduceFlash) lifePreSizes.push(sb * 0.5);
+        }
         bosses.push(br, img);
         continue;
       }
@@ -2183,12 +2187,20 @@ function lifePrepass() {
     const ph = br.phase || 1;
     const glow = br.flash > 0.3 ? Math.min(1, (br.flash - 0.3) * 0.9) : 0;
     const cueA = actorCueA(br) * 0.8; // LIGHT CUES on a Sovereign: a touch softer
+    const mk = bossMorphK(br), turnGlow = bossMorphGlow(mk); // PHASE MORPH onset glow
     const body = AetherLife.render(img, id, R, 0, { dyn, tex: lifeTex(img, L, 0), sheen: lifeSheenAt(L, lifeSheenT(br.wobble, 4.2)),
-      flash: Math.max(cueA, glow), tint: cueA ? cueTint(cueCol) : null });
+      flash: Math.max(cueA, glow, turnGlow), tint: cueA && !(turnGlow > cueA) ? cueTint(cueCol) : null });
     if (!body) continue;
-    lifeBossPre.set(br, { body,
+    const P = { body,
       shadow: AetherLife.render(img, id, R * 0.5, 0, { dyn, meshR: R, flash: 1, tint: [0.02, 0.04, 0.09] }),
-      rim: AetherLife.render(img, id, R * 0.5, 0, { dyn, meshR: R, flash: 1, tint: AetherLife.tint(ph >= 2 ? '#ff5252' : TYPE_COLORS[br.poke.t]) }) });
+      rim: AetherLife.render(img, id, R * 0.5, 0, { dyn, meshR: R, flash: 1, tint: AetherLife.tint(ph >= 2 ? '#ff5252' : TYPE_COLORS[br.poke.t]) }),
+      rimOld: null, seam: null };
+    if (mk >= 0) { // the form it is leaving, and the seam's white core
+      const from = Math.min(ph, br.morphFrom || ph - 1);
+      P.rimOld = AetherLife.render(img, id, R * 0.5, 0, { dyn, meshR: R, flash: 1, tint: AetherLife.tint(from >= 2 ? '#ff5252' : TYPE_COLORS[br.poke.t]) });
+      if (!SETTINGS.reduceFlash) P.seam = AetherLife.render(img, id, R * 0.5, 0, { dyn, meshR: R, flash: 1, tint: [1, 1, 1] });
+    }
+    lifeBossPre.set(br, P);
   }
 }
 const lifeBossPre = new Map();
@@ -2247,6 +2259,151 @@ function lifeRecoil(br) {
   return dt >= 0 && dt < 0.3 ? 1 - dt / 0.3 : 0;
 }
 
+// ---- PHASE MORPH (owner, 2026-12-12: "when the boss changes stages … it
+// should be a smooth transition that's more of a morph instead of just
+// suddenly shifting into the new one"). A Sovereign's phase turn used to SNAP:
+// the body dropped to a 35% flickering ghost for the 0.78s damage gate and
+// popped back, aura / rim / ring / armour colours switched in one frame, the
+// ring and breath clocks jumped (speed × absolute time), and the body shook at
+// 20 Hz. Now the turn is ONE morph over BOSS_MORPH_DUR: an energy seam rises
+// through the body — the old form above it, the new form below — while the
+// aura crossfades, colours and clocks ease, the body swells once and settles,
+// and the gate reads as a steady soft dip instead of a flicker.
+// PRESENTATION ONLY: it reads the stamps damageBrick writes (br.morphAt /
+// morphFrom / morphGhost) and never writes the sim; the phase, the gate, the
+// hitbox and every timer are untouched. AETHERFALL only (livingArtOn) — the
+// pokemon edition keeps its frames. Reduce-flash gets a calm crossfade (no
+// seam, no glow, no glints). Baked bands, no per-frame gradients or blur.
+const BOSS_MORPH_DUR = 0.95;
+function morphEase(x) { x = x < 0 ? 0 : x > 1 ? 1 : x; return x * x * (3 - 2 * x); }
+// 0..1 progress of the current phase morph, or -1 when none is playing
+function bossMorphK(br) {
+  if (br.morphAt == null || !livingArtOn()) return -1;
+  const k = (G.time - br.morphAt) / BOSS_MORPH_DUR;
+  return k >= 0 && k < 1 ? k : -1;
+}
+// is br.phaseT the phase-turn's own damage gate (not a ghost ability)? Then
+// the body stays solid — the morph IS the tell — instead of flickering out.
+function bossGateIsMorph(br) {
+  return livingArtOn() && br.morphAt != null && !br.morphGhost && G.time - br.morphAt < 2.5;
+}
+// body alpha while the gate holds: a soft dip that breathes back to full
+function bossMorphAlpha(br, ghostA) {
+  if (!(br.phaseT > 0)) return 1;
+  if (!bossGateIsMorph(br)) return ghostA;
+  const k = bossMorphK(br);
+  return k < 0 ? 1 : 1 - 0.16 * Math.sin(Math.PI * k);
+}
+// continuous presentation clocks (ring spin, breath): speed × absolute time
+// jumped the moment the speed changed, so the ring TELEPORTED at every phase
+// turn. Accumulated here instead — render-side state, never sim.
+const bossClocks = new WeakMap();
+function bossClock(br, key, speed) {
+  let c = bossClocks.get(br);
+  if (!c) { c = { t: G.time }; bossClocks.set(br, c); }
+  if (c[key] == null) { c[key] = G.time * speed; c['t' + key] = G.time; }
+  const dt = G.time - c['t' + key];
+  c['t' + key] = G.time;
+  if (dt > 0 && dt < 0.25) c[key] += dt * speed;
+  else if (dt !== 0) c[key] = G.time * speed; // a new run / a long gap: resync
+  return c[key];
+}
+// a Sovereign's look per phase (drawBossMon). Two reusable records, no churn.
+const bossLookA = {}, bossLookB = {};
+function bossMonLook(br, p, out) {
+  const last = p >= bossPhaseCount(br), col = TYPE_COLORS[br.poke.t];
+  out.last = last;
+  out.ph = last ? '#ff1744' : p === 2 ? '#ff8a65' : col;
+  out.rim = p >= 2 ? '#ff5252' : col;
+  out.auraA = p >= 2 ? 0.95 : 0.75;
+  out.rimA = 0.42 + (last ? 0.22 * Math.abs(Math.sin(G.time * 6)) : p === 2 ? 0.14 : 0);
+  out.spin = 0.7 + p * 0.4;
+  out.breath = last ? 2.6 : p >= 2 ? 1.9 : 1.3;
+  return out;
+}
+// the seam band: a soft vertical bell, white, baked once
+function morphBandSprite() {
+  if (fxCache.morphBand) return fxCache.morphBand;
+  const c = document.createElement('canvas'); c.width = 8; c.height = 64;
+  const q = c.getContext('2d'), g = q.createLinearGradient(0, 0, 0, 64);
+  g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.38, 'rgba(255,255,255,0.55)');
+  g.addColorStop(0.5, 'rgba(255,255,255,1)'); g.addColorStop(0.62, 'rgba(255,255,255,0.55)');
+  g.addColorStop(1, 'rgba(255,255,255,0)');
+  q.fillStyle = g; q.fillRect(0, 0, 8, 64);
+  return (fxCache.morphBand = c);
+}
+// the seam's light, masked to the creature's own shape: the band is laid
+// into a small scratch canvas and the silhouette is kept only where the band
+// is (source-in), then the result is added onto the body. `drawSil(q, x, y,
+// size)` paints the silhouette (a still silhouette or a posed rig tile).
+// Scratch = 160px: the 128px art square plus a 16px margin for posed limbs.
+const MORPH_SCR = 160, MORPH_ART = 128, MORPH_PAD = 16;
+function morphSeamLayer(drawSil, s, seamY, bandH, alpha) {
+  if (alpha <= 0.01) return;
+  let sc = fxCache.morphScratch;
+  if (!sc) { sc = fxCache.morphScratch = document.createElement('canvas'); sc.width = sc.height = MORPH_SCR; }
+  const q = sc.getContext('2d');
+  q.globalCompositeOperation = 'source-over'; q.globalAlpha = 1;
+  q.clearRect(0, 0, MORPH_SCR, MORPH_SCR);
+  const k = MORPH_ART / s, yc = MORPH_PAD + MORPH_ART / 2 + seamY * k, h = Math.max(6, bandH * k);
+  q.drawImage(morphBandSprite(), 0, yc - h / 2, MORPH_SCR, h);
+  q.globalCompositeOperation = 'source-in';
+  drawSil(q, MORPH_PAD, MORPH_PAD, MORPH_ART);
+  q.globalCompositeOperation = 'source-over';
+  const ds = s * MORPH_SCR / MORPH_ART;
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.globalAlpha *= alpha;
+  ctx.drawImage(sc, -ds / 2, -ds / 2, ds, ds);
+  ctx.restore();
+}
+// The morph overlay for a Sovereign drawn at the local origin (art square
+// -s/2..s/2), in two passes around the body. RIM (before the body): the old
+// colour above the seam, the new below — reduce-flash gets a plain crossfade.
+// SEAM (after the body): a wide band in the new colour plus a white core,
+// both masked to the creature's own shape, with three glints on the line.
+function bossMorphSeamY(s, k) { return s * (0.46 - 0.98 * morphEase((k - 0.04) / 0.8)); } // feet → crown
+function drawBossMorphRim(s, k, look0, look1, rimOld, rimNew, baseA) {
+  const rs = s * 1.07, seamY = bossMorphSeamY(s, k);
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  if (SETTINGS.reduceFlash) {
+    const e = morphEase(k);
+    ctx.globalAlpha = baseA * look0.rimA * (1 - e); rimOld(-rs / 2, -rs / 2 - 2, rs);
+    ctx.globalAlpha = baseA * look1.rimA * e; rimNew(-rs / 2, -rs / 2 - 2, rs);
+  } else {
+    const boost = 0.28 * Math.sin(Math.PI * k); // the rim brightens through the turn
+    ctx.save(); ctx.beginPath(); ctx.rect(-s, -s, s * 2, s + seamY); ctx.clip();
+    ctx.globalAlpha = baseA * Math.min(1, look0.rimA + boost); rimOld(-rs / 2, -rs / 2 - 2, rs);
+    ctx.restore();
+    ctx.beginPath(); ctx.rect(-s, seamY, s * 2, s * 2); ctx.clip();
+    ctx.globalAlpha = baseA * Math.min(1, look1.rimA + boost); rimNew(-rs / 2, -rs / 2 - 2, rs);
+  }
+  ctx.restore();
+}
+function drawBossMorphSeam(s, k, colSil, whiteSil, baseA) {
+  if (SETTINGS.reduceFlash) return;
+  const seamY = bossMorphSeamY(s, k);
+  const bell = Math.sin(Math.PI * Math.min(1, k / 0.92)); // strongest mid-sweep, gone by the end
+  ctx.save();
+  ctx.globalAlpha = baseA;
+  if (colSil) morphSeamLayer(colSil, s, seamY, s * 0.34, 0.85 * bell);
+  if (whiteSil) morphSeamLayer(whiteSil, s, seamY, s * 0.12, 0.95 * bell);
+  // glints riding the line (deterministic in time — cosmetic, no rand)
+  const gl = glintSprite();
+  ctx.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < 3; i++) {
+    const gx = s * (-0.2 + 0.2 * i) + Math.sin(G.time * 5 + i * 2.1) * s * 0.05;
+    const gs = s * (0.16 + 0.06 * Math.sin(G.time * 13 + i * 1.7)) * bell;
+    if (gs < 2) continue;
+    ctx.globalAlpha = baseA * 0.8 * bell;
+    ctx.drawImage(gl, gx - gs / 2, seamY - gs / 2, gs, gs);
+  }
+  ctx.restore();
+}
+// the onset glow: the body lights from within as the turn begins
+function bossMorphGlow(k) { return SETTINGS.reduceFlash || k < 0 || k > 0.32 ? 0 : 0.5 * Math.pow(1 - k / 0.32, 2); }
+
 // gait families for the free-flyers: the TYPE decides how a mon travels —
 // wing-beats, swimming undulation, an eerie hover, or a padding ground gait
 const GAIT_FLAP = new Set(['flying', 'dragon', 'bug']);
@@ -2265,10 +2422,17 @@ function drawBossMon(br, x, y) {
   const phCol = lastStand ? '#ff1744' : ph === 2 ? '#ff8a65' : col;
   const t = G.time;
   const s = Math.max(br.w * 1.15, br.h * 1.9);
+  // PHASE MORPH (AETHERFALL): the outgoing look L0 eases into the new one L1
+  const mk = bossMorphK(br), morph = mk >= 0, me = morph ? morphEase(mk) : 1;
+  const L1 = morph ? bossMonLook(br, ph, bossLookB) : null;
+  const L0 = morph ? bossMonLook(br, Math.min(ph, br.morphFrom || ph - 1), bossLookA) : null;
+  const ringCol = morph ? mixHex(L0.ph, L1.ph, me) : phCol;
   // PHASE ENRAGE garnish (br.enrageAnimT set on transition, decayed in update):
   // a scale-pulse on the silhouette + speed-lines behind it. Motion/shape only.
+  // AETHERFALL swaps the 20 Hz shudder for ONE swell that settles (the morph).
   const enr = Math.max(0, br.enrageAnimT || 0), enrK = enr / 0.9;
-  const enrSc = 1 + 0.06 * Math.sin(t * 20) * enrK;
+  const enrSc = livingArtOn() ? 1 + (morph ? 0.065 * Math.sin(Math.PI * me) * (SETTINGS.reduceFlash ? 0.5 : 1) : 0)
+    : 1 + 0.06 * Math.sin(t * 20) * enrK;
   // legendaries move like themselves too
   let bobY = Math.sin(t * 1.6 + br.wobble) * 5, gaitRot = Math.sin(t * 1.1 + br.wobble) * 0.03, sclY = 1;
   if (GAIT_FLAP.has(br.poke.t)) { bobY = Math.sin(t * 4.2 + br.wobble) * 6.5; sclY = 1 + 0.045 * Math.sin(t * 8.4 + br.wobble); }
@@ -2279,10 +2443,11 @@ function drawBossMon(br, x, y) {
   const living = livingArtOn();
   let lifeX = 1, lifeY = 1, lifeW = 0;
   if (living) {
-    const rate = lastStand ? 2.6 : ph >= 2 ? 1.9 : 1.3;
+    const rate = morph ? L0.breath + (L1.breath - L0.breath) * me : lastStand ? 2.6 : ph >= 2 ? 1.9 : 1.3;
     const br8 = SETTINGS.reduceFlash ? 0.4 : 1;
-    // a rigged Sovereign breathes through its own skeleton
-    const breath = lifeRigged(getSprite(br.poke.id), br.poke.id) ? 0 : Math.sin(t * rate + br.wobble) * br8;
+    // a rigged Sovereign breathes through its own skeleton; a still one on a
+    // continuous clock, so a phase's faster breath never jumps the swell
+    const breath = lifeRigged(getSprite(br.poke.id), br.poke.id) ? 0 : Math.sin(bossClock(br, 'breath', rate) + br.wobble) * br8;
     lifeY = 1 + 0.025 * breath; lifeX = 1 + 0.012 * breath;
     const w = lifeWindup ? (lifeWindup.get(br) || 0) : 0, e = w * w, r = lifeRecoil(br);
     lifeW = e;
@@ -2292,7 +2457,8 @@ function drawBossMon(br, x, y) {
   }
   const yb = y + bobY - s * 0.06;
   ctx.save();
-  const phased = br.phaseT > 0 ? 0.35 + 0.1 * Math.sin(t * 6) : 1; // Lunala phases out
+  // Lunala phases out; a phase turn's own gate holds a soft dip (the morph)
+  const phased = bossMorphAlpha(br, 0.35 + 0.1 * Math.sin(t * 6));
   const introAlpha = br.introAlpha == null ? 1 : br.introAlpha;
   ctx.globalAlpha = phased * introAlpha;
   if (br.introScale != null || br.introRot) {
@@ -2301,16 +2467,26 @@ function drawBossMon(br, x, y) {
   // arena aura — a big breathing glow that reddens with the fight
   // (cached sprite, scaled: no per-frame gradient on the biggest fill)
   const ar = s * (0.72 + 0.05 * Math.sin(t * 2.4) + 0.12 * lifeW);
-  ctx.globalAlpha = phased * introAlpha * (ph >= 2 ? 0.95 : 0.75);
-  const bAur = auraSprite(phCol);
-  ctx.drawImage(bAur, x - ar, yb - ar, ar * 2, ar * 2);
+  if (morph) { // the two auras crossfade
+    ctx.globalAlpha = phased * introAlpha * L0.auraA * (1 - me);
+    ctx.drawImage(auraSprite(L0.ph), x - ar, yb - ar, ar * 2, ar * 2);
+    ctx.globalAlpha = phased * introAlpha * L1.auraA * me;
+    ctx.drawImage(auraSprite(L1.ph), x - ar, yb - ar, ar * 2, ar * 2);
+  } else {
+    ctx.globalAlpha = phased * introAlpha * (ph >= 2 ? 0.95 : 0.75);
+    const bAur = auraSprite(phCol);
+    ctx.drawImage(bAur, x - ar, yb - ar, ar * 2, ar * 2);
+  }
   ctx.globalAlpha = phased * introAlpha;
-  // orbiting energy ring — two arcs, faster and angrier each phase
-  const rr = s * 0.58, spin = t * (0.7 + ph * 0.4);
+  // orbiting energy ring — two arcs, faster and angrier each phase (on a
+  // continuous clock in AETHERFALL: a faster phase speeds it up, never jumps it)
+  const rr = s * 0.58, spin = livingArtOn() ? bossClock(br, 'ring', morph ? L0.spin + (L1.spin - L0.spin) * me : 0.7 + ph * 0.4)
+    : t * (0.7 + ph * 0.4);
+  const ringPh = morph ? (br.morphFrom || ph - 1) + (ph - (br.morphFrom || ph - 1)) * me : ph;
   ctx.lineWidth = 2.5; ctx.lineCap = 'round';
   for (let i = 0; i < 2; i++) {
-    ctx.globalAlpha = phased * introAlpha * (0.4 + 0.1 * ph);
-    ctx.strokeStyle = phCol;
+    ctx.globalAlpha = phased * introAlpha * (0.4 + 0.1 * ringPh);
+    ctx.strokeStyle = ringCol;
     ctx.beginPath();
     ctx.ellipse(x, yb, rr, rr * 0.42, 0, spin + i * Math.PI, spin + i * Math.PI + Math.PI * 0.55);
     ctx.stroke();
@@ -2320,7 +2496,7 @@ function drawBossMon(br, x, y) {
   // growing + fading as the timer decays (source-over strokes — no glow flash)
   if (enr > 0) {
     ctx.save();
-    ctx.strokeStyle = phCol; ctx.lineWidth = 2.5; ctx.lineCap = 'round';
+    ctx.strokeStyle = ringCol; ctx.lineWidth = 2.5; ctx.lineCap = 'round';
     ctx.globalAlpha = phased * introAlpha * 0.5 * enrK;
     const spin2 = t * 2, r1 = s * (0.5 + 0.12 * (1 - enrK)), r2 = s * (0.78 + 0.2 * (1 - enrK));
     for (let i = 0; i < 8; i++) {
@@ -2339,7 +2515,7 @@ function drawBossMon(br, x, y) {
     for (let i = 0; i < 3; i++) {
       const a2 = t * 7 + i * 2.1 + br.wobble;
       const sx2 = x + Math.cos(a2) * s * 0.42, sy2 = yb + Math.sin(a2 * 1.3) * s * 0.34;
-      ctx.globalAlpha = phased * introAlpha * (0.3 + 0.5 * Math.abs(Math.sin(t * 11 + i * 3)));
+      ctx.globalAlpha = phased * introAlpha * (0.3 + 0.5 * Math.abs(Math.sin(t * 11 + i * 3))) * (morph && !L0.last ? me : 1);
       ctx.beginPath();
       ctx.moveTo(sx2 - 5, sy2 + 5); ctx.lineTo(sx2 + 2, sy2 - 1); ctx.lineTo(sx2 - 2, sy2 - 2); ctx.lineTo(sx2 + 5, sy2 - 8);
       ctx.stroke();
@@ -2368,23 +2544,35 @@ function drawBossMon(br, x, y) {
     if (pre) {
       ctx.globalAlpha = phased * introAlpha * 0.35;
       AetherLife.blit(ctx, pre.shadow, -s / 2 + 7, -s / 2 + 10, s);
-      ctx.globalCompositeOperation = 'lighter';
-      ctx.globalAlpha = phased * introAlpha * (0.42 + (lastStand ? 0.22 * Math.abs(Math.sin(t * 6)) : ph === 2 ? 0.14 : 0));
-      const rs = s * 1.07;
-      AetherLife.blit(ctx, pre.rim, -rs / 2, -rs / 2 - 2, rs);
-      ctx.globalCompositeOperation = 'source-over';
+      if (morph && pre.rimOld) { // PHASE MORPH: old rim above the seam, new below
+        drawBossMorphRim(s, mk, L0, L1, (dx, dy, ds) => AetherLife.blit(ctx, pre.rimOld, dx, dy, ds),
+          (dx, dy, ds) => AetherLife.blit(ctx, pre.rim, dx, dy, ds), phased * introAlpha);
+      } else {
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalAlpha = phased * introAlpha * (0.42 + (lastStand ? 0.22 * Math.abs(Math.sin(t * 6)) : ph === 2 ? 0.14 : 0));
+        const rs = s * 1.07;
+        AetherLife.blit(ctx, pre.rim, -rs / 2, -rs / 2 - 2, rs);
+        ctx.globalCompositeOperation = 'source-over';
+      }
     }
     ctx.globalAlpha = phased * introAlpha;
     if (!drawLivingSprite(img, s, 1, { sheenT: lifeSheenT(br.wobble, 4.2), life: pre ? { id: br.poke.id, t: 0, flash: glow, slot: pre.body } : null })) {
       if (glow) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = phased * introAlpha * glow; ctx.drawImage(flashS, -s / 2, -s / 2, s, s); ctx.globalCompositeOperation = 'source-over'; }
     }
+    if (morph && pre) // the seam rides the posed body (the onset glow is in the prepass flash)
+      drawBossMorphSeam(s, mk, (q, dx, dy, ds) => AetherLife.blit(q, pre.rim, dx, dy, ds),
+        pre.seam ? (q, dx, dy, ds) => AetherLife.blit(q, pre.seam, dx, dy, ds) : null, phased * introAlpha);
     ctx.restore();
   } else {
   if (shadow) {
     ctx.globalAlpha = phased * introAlpha * 0.35;
     ctx.drawImage(shadow, -s / 2 + 7, -s / 2 + 10, s, s * 0.97);
   }
-  if (rim) {
+  const rimOld = morph && rim ? getSilhouette(br.poke.id, L0.rim) : null;
+  if (rimOld) { // PHASE MORPH: old rim above the seam, new below
+    drawBossMorphRim(s, mk, L0, L1, (dx, dy, ds) => ctx.drawImage(rimOld, dx, dy, ds, ds),
+      (dx, dy, ds) => ctx.drawImage(rim, dx, dy, ds, ds), phased * introAlpha);
+  } else if (rim) {
     ctx.globalCompositeOperation = 'lighter';
     ctx.globalAlpha = phased * introAlpha * (0.42 + (lastStand ? 0.22 * Math.abs(Math.sin(t * 6)) : ph === 2 ? 0.14 : 0));
     const rs = s * 1.07;
@@ -2398,12 +2586,16 @@ function drawBossMon(br, x, y) {
     if (living) drawLivingSprite(img, s, 1, { sheenT: lifeSheenT(br.wobble, 4.2) });
     else ctx.drawImage(img, -s / 2, -s / 2, s, s);
   } else drawGlyph(ctx, SKIN.strings.dexGlyph, 0, 0, br.h * 0.4, '#ffffff33');
-  if (flashS && br.flash > 0.3) { // hits light the legendary up from within
+  const hitGlow = flashS && br.flash > 0.3 ? (br.flash - 0.3) * 0.9 : 0;
+  const turnGlow = flashS && morph ? bossMorphGlow(mk) : 0; // the turn lights the body from within
+  if (hitGlow > 0 || turnGlow > 0) { // hits light the legendary up from within
     ctx.globalCompositeOperation = 'lighter';
-    ctx.globalAlpha = phased * introAlpha * (br.flash - 0.3) * 0.9;
+    ctx.globalAlpha = phased * introAlpha * Math.max(hitGlow, turnGlow);
     ctx.drawImage(flashS, -s / 2, -s / 2, s, s);
     ctx.globalCompositeOperation = 'source-over';
   }
+  if (morph && ok && rim) drawBossMorphSeam(s, mk, (q, dx, dy, ds) => q.drawImage(rim, dx, dy, ds, ds),
+    flashS ? (q, dx, dy, ds) => q.drawImage(flashS, dx, dy, ds, ds) : null, phased * introAlpha);
   const cueB = ok ? actorCueA(br) * 0.8 : 0; // LIGHT CUES: the Sovereign's own shape, recoloured
   if (cueB) {
     const sil = getSilhouette(br.poke.id, cueCol);
@@ -2459,9 +2651,13 @@ function drawBossMon(br, x, y) {
   ctx.restore();
 }
 
+const VMAX_PH_COL = ['#58e7ff', '#58e7ff', '#d780ff', '#ff4f9a'];
 function drawMewVmax(br, x, y) {
   const ph = br.phase || 1, t = G.time;
   const phCol = ph === 3 ? '#ff4f9a' : ph === 2 ? '#d780ff' : '#58e7ff';
+  // PHASE MORPH (AETHERFALL): the old colour eases into the new one
+  const mk = bossMorphK(br), morph = mk >= 0, me = morph ? morphEase(mk) : 1;
+  const col0 = morph ? VMAX_PH_COL[Math.max(1, Math.min(3, br.morphFrom || ph - 1))] : phCol;
   const pulse = 1 + Math.sin(t * 2.2 + br.wobble) * 0.035;
   const s = Math.min(W * 0.5, H * 0.43, Math.max(br.w * 1.35, br.h * 1.72)) * pulse;
   const yy = y + Math.sin(t * 1.7 + br.wobble) * 7;
@@ -2472,10 +2668,14 @@ function drawMewVmax(br, x, y) {
     ctx.translate(x, y); ctx.rotate(br.introRot || 0); ctx.scale(br.introScale ?? 1, br.introScale ?? 1); ctx.translate(-x, -y);
   }
   ctx.globalCompositeOperation = 'lighter';
-  ctx.globalAlpha = 0.72 * introAlpha;
+  if (morph) { // the two auras crossfade
+    ctx.globalAlpha = 0.72 * introAlpha * (1 - me);
+    ctx.drawImage(auraSprite(col0), x - s * 0.72, yy - s * 0.72, s * 1.44, s * 1.44);
+  }
+  ctx.globalAlpha = 0.72 * introAlpha * me;
   ctx.drawImage(auraSprite(phCol), x - s * 0.72, yy - s * 0.72, s * 1.44, s * 1.44);
   ctx.globalAlpha = 0.55 * introAlpha;
-  ctx.strokeStyle = phCol; ctx.lineWidth = 3; ctx.lineCap = 'round';
+  ctx.strokeStyle = morph ? mixHex(col0, phCol, me) : phCol; ctx.lineWidth = 3; ctx.lineCap = 'round';
   for (let i = 0; i < 3; i++) {
     const rr = s * (0.37 + i * 0.09);
     ctx.beginPath();
@@ -2487,11 +2687,19 @@ function drawMewVmax(br, x, y) {
   const vimg = SKIN.id === 'pokemon' ? MEW_VMAX_IMG : getSprite(SKIN.secret.id);
   if (vimg && vimg.complete && vimg.naturalWidth) {
     ctx.drawImage(vimg, x - s / 2, yy - s / 2, s, s);
-    if (br.flash > 0.35) {
+    const turnGlow = morph ? bossMorphGlow(mk) : 0;
+    if (br.flash > 0.35 || turnGlow > 0) {
       ctx.globalCompositeOperation = 'lighter';
-      ctx.globalAlpha = (br.flash - 0.35) * 0.65;
+      ctx.globalAlpha = Math.max(br.flash > 0.35 ? (br.flash - 0.35) * 0.65 : 0, turnGlow);
       ctx.drawImage(vimg, x - s / 2, yy - s / 2, s, s);
       ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = introAlpha;
+    }
+    if (morph) { // the seam rises through the ascendant, masked to its shape
+      const cs = getSilhouette(SKIN.secret.id, phCol), ws = getSilhouette(SKIN.secret.id, '#ffffff');
+      ctx.save(); ctx.translate(x, yy);
+      drawBossMorphSeam(s, mk, cs ? (q, dx, dy, ds) => q.drawImage(cs, dx, dy, ds, ds) : null,
+        ws ? (q, dx, dy, ds) => q.drawImage(ws, dx, dy, ds, ds) : null, introAlpha);
+      ctx.restore();
     }
   } else drawGlyph(ctx, 'psychic', x, yy, s * 0.2, '#d780ff');
   const frac = Math.max(0, br.hp / br.maxHp), barW = Math.min(W * 0.55, Math.max(190, br.w * 1.12));
@@ -2526,52 +2734,79 @@ function drawMewVmax(br, x, y) {
 // one oversized, animated boss brick. The brick patrols with its authored boss
 // movement, changes armor at each phase, fires attacks, and calls orbiting
 // brick guards in its last stand.
+function bossBrickShell(col, last) {
+  const key = 'bossShell_' + col + '_' + (last ? 1 : 0);
+  let shell = fxCache[key];
+  if (!shell) {
+    shell = ctx.createLinearGradient(0, 0, 0, 1);
+    shell.addColorStop(0, last ? '#ff6b75' : mixHex(col, '#ffffff', 0.3));
+    shell.addColorStop(0.18, col);
+    shell.addColorStop(1, mixHex(col, '#070b19', 0.72));
+    fxCache[key] = shell;
+  }
+  return shell;
+}
+function bossBrickPhCol(col, p) { return p === 3 ? '#ff1744' : p === 2 ? '#ff8a65' : col; }
 function drawBossBrick(br, x, y) {
   const col = TYPE_COLORS[br.poke.t];
   const ph = br.phase || 1;
   const phCol = ph === 3 ? '#ff1744' : ph === 2 ? '#ff8a65' : col;
   const hw = br.w / 2, hh = br.h / 2, depth = 12;
   const t = G.time, frac = Math.max(0, br.hp / br.maxHp);
-  const phased = br.phaseT > 0 ? 0.38 + 0.12 * Math.sin(t * 7) : 1;
+  // PHASE MORPH (AETHERFALL): the armour turns over BOSS_MORPH_DUR — the gate
+  // holds a soft dip (no flicker), colours and armour crossfade, a seam of
+  // light rises up the face. p0 = the form it is leaving.
+  const mk = bossMorphK(br), morph = mk >= 0, me = morph ? morphEase(mk) : 1;
+  const p0 = morph ? Math.min(ph, br.morphFrom || ph - 1) : ph, col0 = bossBrickPhCol(col, p0);
+  const mixCol = morph ? mixHex(col0, phCol, me) : phCol;
+  const phased = bossMorphAlpha(br, 0.38 + 0.12 * Math.sin(t * 7));
   ctx.save();
   ctx.globalAlpha = phased;
 
   // Breathing arena glow and four moving corner sentries make each phase feel
   // active while preserving an unmistakably rectangular brick silhouette.
   const ar = Math.max(br.w, br.h) * (0.72 + 0.04 * Math.sin(t * 2.5));
-  ctx.globalAlpha = phased * (ph === 3 ? 0.82 : 0.55);
+  if (morph) {
+    ctx.globalAlpha = phased * (p0 === 3 ? 0.82 : 0.55) * (1 - me);
+    ctx.drawImage(auraSprite(col0), x - ar, y - ar, ar * 2, ar * 2);
+  }
+  ctx.globalAlpha = phased * (ph === 3 ? 0.82 : 0.55) * me;
   ctx.drawImage(auraSprite(phCol), x - ar, y - ar, ar * 2, ar * 2);
   ctx.globalAlpha = phased;
+  const sentA = livingArtOn() ? bossClock(br, 'sent', 0.7 + (morph ? p0 + (ph - p0) * me : ph) * 0.28) : t * (0.7 + ph * 0.28);
   for (let i = 0; i < 4; i++) {
-    const a = t * (0.7 + ph * 0.28) + i * Math.PI / 2;
+    const a = sentA + i * Math.PI / 2;
     const px = x + Math.cos(a) * (hw + 10);
     const py = y + Math.sin(a) * (hh + 8) * 0.65;
-    ctx.beginPath(); ctx.arc(px, py, ph === 3 ? 4.5 : 3.4, 0, Math.PI * 2);
-    ctx.fillStyle = i < ph + 1 ? phCol : 'rgba(255,255,255,0.22)'; ctx.fill();
+    ctx.beginPath(); ctx.arc(px, py, ph === 3 ? (morph && p0 < 3 ? 3.4 + 1.1 * me : 4.5) : 3.4, 0, Math.PI * 2);
+    if (morph && i >= p0 + 1 && i < ph + 1) { // a newly lit sentry kindles
+      ctx.fillStyle = 'rgba(255,255,255,0.22)'; ctx.fill();
+      ctx.globalAlpha = phased * me; ctx.fillStyle = phCol; ctx.fill(); ctx.globalAlpha = phased;
+    } else { ctx.fillStyle = i < ph + 1 ? mixCol : 'rgba(255,255,255,0.22)'; ctx.fill(); }
   }
 
   // Contact shadow, deep sidewall, and beveled top face.
   ctx.fillStyle = 'rgba(0,0,8,0.42)';
   roundRect(x - hw + 5, y - hh + depth + 7, br.w, br.h, 18); ctx.fill();
   roundRect(x - hw, y - hh + depth, br.w, br.h, 18);
-  ctx.fillStyle = ph === 3 ? '#5b101f' : '#10162a'; ctx.fill();
+  ctx.fillStyle = morph && (p0 === 3) !== (ph === 3) ? mixHex(p0 === 3 ? '#5b101f' : '#10162a', ph === 3 ? '#5b101f' : '#10162a', me)
+    : ph === 3 ? '#5b101f' : '#10162a';
+  ctx.fill();
   // shell bevel cached per (colour, last-stand) in local space — the boss
-  // brick redraws every frame of a BREAKER finale (AFT-018 rule)
-  let shell = fxCache['bossShell_' + col + '_' + (ph === 3 ? 1 : 0)];
-  if (!shell) {
-    shell = ctx.createLinearGradient(0, 0, 0, 1);
-    shell.addColorStop(0, ph === 3 ? '#ff6b75' : mixHex(col, '#ffffff', 0.3));
-    shell.addColorStop(0.18, col);
-    shell.addColorStop(1, mixHex(col, '#070b19', 0.72));
-    fxCache['bossShell_' + col + '_' + (ph === 3 ? 1 : 0)] = shell;
-  }
+  // brick redraws every frame of a BREAKER finale (AFT-018 rule); a morph
+  // into the last stand crossfades the two cached shells
+  const shell = bossBrickShell(col, ph === 3);
   roundRect(x - hw, y - hh, br.w, br.h, 18);
   ctx.save();
   ctx.translate(0, y - hh); ctx.scale(1, br.h);
+  if (morph && (p0 === 3) !== (ph === 3)) {
+    ctx.fillStyle = bossBrickShell(col, p0 === 3); ctx.fill();
+    ctx.globalAlpha = phased * me;
+  }
   ctx.fillStyle = shell; ctx.fill();
   ctx.restore();
-  ctx.lineWidth = ph === 3 ? 4 : 3;
-  ctx.strokeStyle = br.flash > 0 ? '#ffffff' : phCol;
+  ctx.lineWidth = ph === 3 ? (morph && p0 < 3 ? 3 + me : 4) : 3;
+  ctx.strokeStyle = br.flash > 0 ? '#ffffff' : mixCol;
   roundRect(x - hw, y - hh, br.w, br.h, 18); ctx.stroke();
 
   // Reinforced inner window: the Pokémon is artwork inside the brick, never a
@@ -2591,29 +2826,50 @@ function drawBossBrick(br, x, y) {
       ctx.drawImage(img, x - s / 2, y - s / 2 - 3, s, s);
   } else drawGlyph(ctx, SKIN.strings.dexGlyph, x, y, hh * 0.38, '#ffffff55');
   ctx.globalCompositeOperation = 'lighter';
-  ctx.globalAlpha = 0.12 + br.flash * 0.34;
+  ctx.globalAlpha = 0.12 + Math.max(br.flash * 0.34, morph ? bossMorphGlow(mk) * 0.8 : 0);
   ctx.drawImage(glowSprite(), x - hw, y - hh, br.w, br.h * 0.75);
   ctx.restore();
+  if (morph && !SETTINGS.reduceFlash) { // the seam of light rises up the face
+    const bell = Math.sin(Math.PI * Math.min(1, mk / 0.92));
+    const sy = y + hh - br.h * morphEase((mk - 0.04) / 0.8), bh = br.h * 0.5;
+    ctx.save();
+    roundRect(x - hw, y - hh, br.w, br.h, 18); ctx.clip();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = phased * 0.55 * bell;
+    ctx.drawImage(morphBandSprite(), x - hw, sy - bh / 2, br.w, bh);
+    ctx.globalAlpha = phased * 0.9 * bell;
+    ctx.drawImage(morphBandSprite(), x - hw, sy - bh * 0.12, br.w, bh * 0.24);
+    ctx.restore();
+  }
 
   // Segmented phase rails and deterministic crack lines tell the player how
   // dangerous the brick has become without obscuring the sprite.
   for (let i = 0; i < 3; i++) {
     const rw = (br.w - 28) / 3 - 4;
     roundRect(x - hw + 14 + i * (rw + 4), y + hh - 12, rw, 4, 2);
-    ctx.fillStyle = i < ph ? phCol : 'rgba(255,255,255,0.16)'; ctx.fill();
+    if (morph && i >= p0 && i < ph) { // the newly lit rail fills in
+      ctx.fillStyle = 'rgba(255,255,255,0.16)'; ctx.fill();
+      ctx.globalAlpha = phased * me; ctx.fillStyle = phCol; ctx.fill(); ctx.globalAlpha = phased;
+    } else { ctx.fillStyle = i < ph ? mixCol : 'rgba(255,255,255,0.16)'; ctx.fill(); }
   }
-  if (ph >= 2) {
-    ctx.strokeStyle = ph === 3 ? 'rgba(255,235,238,0.8)' : 'rgba(5,8,18,0.62)';
-    ctx.lineWidth = ph === 3 ? 2 : 1.4;
-    for (let i = 0; i < ph + 1; i++) {
-      const sx = x + (i - ph / 2) * br.w * 0.16;
+  // cracks: a morph crossfades the old crack set into the new one
+  const cracks = (p, a) => {
+    if (p < 2 || a <= 0) return;
+    ctx.globalAlpha = phased * a;
+    ctx.strokeStyle = p === 3 ? 'rgba(255,235,238,0.8)' : 'rgba(5,8,18,0.62)';
+    ctx.lineWidth = p === 3 ? 2 : 1.4;
+    for (let i = 0; i < p + 1; i++) {
+      const sx = x + (i - p / 2) * br.w * 0.16;
       ctx.beginPath();
       ctx.moveTo(sx, y - hh + 4);
       ctx.lineTo(sx + (i % 2 ? 9 : -8), y - 9);
       ctx.lineTo(sx + (i % 2 ? 2 : -1), y + hh - 5);
       ctx.stroke();
     }
-  }
+    ctx.globalAlpha = phased;
+  };
+  if (morph && p0 !== ph) { cracks(p0, 1 - me); cracks(ph, me); }
+  else cracks(ph, 1);
 
   // Nameplate and segmented boss health remain locked to the brick hitbox.
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';

@@ -8457,6 +8457,60 @@ window.requestAnimationFrame = function () { return 0; };
     }
   });
 
+  test('PHASE MORPH: a Sovereign turns phase as one eased morph — stamps only, no ghost flicker, clocks continuous, 0 gameRand, pokemon unchanged', async () => {
+    const realSkin = SKIN, w0 = W, h0 = H, rf0 = SETTINGS.reduceFlash;
+    try {
+      forceViewport(412, 775);
+      SKIN = SKINS.aetherfall; SETTINGS.reduceFlash = false;
+      DEV.launch({ level: 3, mode: 'junkie', diff: 'normal', seed: 'PHASE-MORPH' });
+      jumpToGauntletRound(1);
+      G.state = 'play'; paused = false; G.freeze = 0;
+      const boss = G.bricks.find(b => b.isBoss && !b.dead && !b.dormant && !b.subBoss && !b.mythic);
+      assert(boss, 'no legendary on the realm-1 finale');
+      const pc = bossPhaseCount(boss);
+      for (let i = 0; i < 20; i++) { G.invuln = 9; G.enemyShots.length = 0; update(1 / 60); }
+      boss.phaseT = 0; boss.hp = boss.maxHp * (1 - 1 / pc) + 1;
+      // the ring clock is CONTINUOUS across a speed change (it used to jump t × Δspeed)
+      const a0 = bossClock(boss, 'probe', 1.1); G.time += 1 / 60; const a1 = bossClock(boss, 'probe', 1.5);
+      assert(Math.abs(a1 - a0) < 0.05, 'a presentation clock jumped on a speed change (' + (a1 - a0).toFixed(3) + ' rad)');
+      damageBrick(boss, 3, boss.bx, boss.by, null, {});
+      assert(boss.phase === 2 && boss.morphAt === G.time && boss.morphFrom === 1 && boss.morphGhost === false,
+        'the turn must stamp morphAt/morphFrom (phase ' + boss.phase + ', from ' + boss.morphFrom + ')');
+      assert(boss.phaseT > 0 && bossMorphK(boss) >= 0, 'the gate and the morph start together');
+      // presentation only: drawing the whole morph makes no gameRand call and
+      // touches no sim field; the body never drops to the old 35% ghost
+      const sim = () => JSON.stringify([boss.hp, boss.phase, boss.phaseT, boss.bx, boss.by, boss.flash, boss.enrageAnimT, G.score, G.lives]);
+      const gr = gameRand; let calls = 0, minA = 1, frames = 0;
+      try {
+        gameRand = () => { calls++; return gr(); };
+        for (const calm of [false, true]) {
+          SETTINGS.reduceFlash = calm;
+          const t0 = boss.morphAt;
+          for (let k = 0; k <= 12; k++) {
+            G.time = t0 + k * BOSS_MORPH_DUR / 12;
+            const before = sim();
+            render(); frames++;
+            assert(sim() === before, 'render wrote the sim during the morph');
+            if (boss.phaseT > 0) minA = Math.min(minA, bossMorphAlpha(boss, 0.35));
+          }
+          G.time = t0;
+        }
+      } finally { gameRand = gr; SETTINGS.reduceFlash = false; }
+      assert(calls === 0, 'the morph made ' + calls + ' gameRand calls');
+      assert(minA >= 0.8, 'the gate must hold a soft dip, never the ghost flicker (min alpha ' + minA.toFixed(2) + ')');
+      // an ability's veil (Lunala) still phases out: the morph only owns its own gate
+      boss.morphGhost = true;
+      assert(bossMorphAlpha(boss, 0.35) === 0.35, 'a ghost ability must keep its veil');
+      boss.morphGhost = false;
+      // the pokemon edition keeps its frames
+      SKIN = SKINS.pokemon;
+      assert(bossMorphK(boss) === -1 && bossMorphAlpha(boss, 0.35) === 0.35, 'the pokemon edition must not morph');
+      return frames + ' morph frames (full + calm) · 0 gameRand · sim untouched · min alpha ' + minA.toFixed(2) + ' · clocks continuous · pokemon unchanged';
+    } finally {
+      SKIN = realSkin; SETTINGS.reduceFlash = rf0; forceViewport(w0, h0);
+    }
+  });
+
   // ---- runner -------------------------------------------------------------
   async function main() {
     await tick();
