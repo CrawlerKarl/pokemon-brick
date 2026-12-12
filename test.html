@@ -7902,6 +7902,13 @@ window.requestAnimationFrame = function () { return 0; };
       assert(!/Orbitron/i.test(ctx.font), 'the main context must set small labels in the UI sans (got ' + ctx.font + ')');
       ctx.font = '900 24px Orbitron, sans-serif';
       assert(/Orbitron/i.test(ctx.font), 'and headlines in Orbitron (got ' + ctx.font + ')');
+      // 7) DARK ON DARK: a dark sprite measures dark, a pale one does not, and
+      // the measurement draws nothing from the sim's random stream
+      const mk = col => { const c = document.createElement('canvas'); c.width = c.height = 32; const q = c.getContext('2d'); q.fillStyle = col; q.beginPath(); q.arc(16, 16, 12, 0, Math.PI * 2); q.fill(); return c; };
+      const gr7 = gameRand; let g7 = 0; gameRand = () => { g7++; return gr7(); };
+      const dk = lifeDarkness(mk('#2a1838')), lt = lifeDarkness(mk('#f0e6d8'));
+      gameRand = gr7;
+      assert(dk > 0.8 && lt === 0 && g7 === 0, 'darkness: a near-black sprite must measure dark (' + dk.toFixed(2) + '), a pale one not (' + lt + ')');
       // 5) mouse play keeps its banner placement; the touch lane is opt-in by device
       assert(IS_TOUCH || uiTopLaneY() === null, 'the top lane must not move banners for mouse play');
       return 'desktop 1× · landscape 1.08× · portrait 1.15× · exact scaling · floor 8 · sub ' + ratio(UI.sub, panel).toFixed(1) + ':1 · mute ' + ratio(UI.mute, panel).toFixed(1) + ':1';
@@ -8209,7 +8216,10 @@ window.requestAnimationFrame = function () { return 0; };
     }
     const h = buildMusicPattern(0, false, 'menuHeroic'), d = buildMusicPattern(0, false, 'menuDark');
     assert(h.cfg.bpm >= 120 && Array.from(h.kick).some(x => x) && Array.from(h.snare).some(x => x), 'the heroic title song has no driving beat');
-    assert(d.cfg.bpm <= 84 && !Array.from(d.snare).some(x => x) && !Array.from(d.hat).some(x => x) && Array.from(d.kick).some(x => x), 'the dark title song must be slow: a heartbeat, no kit');
+    // the owner found 78 bpm "too slow at the beginning" (2026-12-12): it stays
+    // drumless and under 100 bpm, and it must not open with a long silent drift
+    assert(d.cfg.bpm <= 100 && !Array.from(d.snare).some(x => x) && !Array.from(d.hat).some(x => x) && Array.from(d.kick).some(x => x), 'the dark title song must stay a heartbeat with no kit, under 100 bpm');
+    assert(Array.from(d.kick).slice(0, 32).some(x => x), 'the dark title song must have its heartbeat in the first two bars');
     // the arranger options are inert at their defaults: the overture and a route song still use the orchestra
     const ov = buildMusicPattern(0, false, 'menu');
     assert(ov.cfg.title === 'OVERTURE' && ov.harp.some(e => e && e.i === 'harp') && ov.timp.some(x => x), 'the OVERTURE changed');

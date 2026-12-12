@@ -1101,6 +1101,15 @@ phone — flag anything only verifiable there.
   Sovereigns breathe. Drop shadows drop at `effectsLevel() >= 2`; the sweep
   stops under reduce-flash. Never add a lean that isn't a committed move
   (the AFT-028 "drunk" rule).
+- **Dark creatures are lifted off dark skies (owner, 2026-12-12: "hard to
+  see dark in dark").** `lifeDarkness(img)` measures a sprite's own mean
+  luma once per art version (most of the painted roster is darker than
+  `LIFE_LUMA_OK`); a dark sprite's light layer (`lifeLight`, which the
+  skeleton texture `lifeTex` also carries) bakes in a brightness LIFT and an
+  all-around light CONTOUR, and in play a pale silhouette BACKLIGHT
+  (`lifeHalo`) replaces its dark drop shadow — `opts.halo` keeps it on at
+  every effects level because it is legibility, not decoration. All baked,
+  zero per-frame cost; never use a dark drop shadow behind a dark sprite.
 - **AETHERFALL creatures move on SKELETONS (living skeletons, 2026-12-11).**
   Owner brief: "each sprite should move like a living creature, not a still
   picture sliding across the screen — a bird flaps its wings". Every one of
