@@ -1514,6 +1514,65 @@ function auraSprite(col) {
 const LIFE_SHEEN_FRAMES = 12;
 const lifeCache = new WeakMap(); // canvas → { [res]: layers }
 function livingArtOn() { return SKIN.id === 'aetherfall'; }
+// LIGHT CUES (state.js cueActor / the charged-bolt litT stamp): a creature's
+// OWN silhouette flashes in an effect colour — the white hit-flash path,
+// recoloured. Reads br.cueT/cueC/cueD + br.litT against G.time (so a pause
+// holds the cue); writes nothing. Returns the alpha, colour in `cueCol`.
+let cueCol = '#ffffff';
+const CUE_LIT_COL = '#d6fff7', CUE_LIT_DUR = 0.3;
+const cueTintCache = {};
+function actorCueA(br) {
+  let a = 0;
+  if (br.cueT != null) {
+    const d = br.cueD || 0.42, age = G.time - br.cueT;
+    if (age >= 0 && age < d) { const k = 1 - age / d; a = 0.88 * Math.min(1, k * 1.6); cueCol = br.cueC || '#ffffff'; }
+  }
+  if (br.litT != null) {
+    const age = G.time - br.litT;
+    if (age >= 0 && age < CUE_LIT_DUR) {
+      const la = 0.5 * (1 - age / CUE_LIT_DUR);
+      if (la > a) { a = la; cueCol = CUE_LIT_COL; }
+    }
+  }
+  return a > 0.02 ? Math.min(0.92, a) : 0;
+}
+function cueTint(col) {
+  return cueTintCache[col] || (cueTintCache[col] = AetherLife.tint(col));
+}
+// armour cracks on a casing: one jagged line per accumulated hit (persistent
+// while the casing holds) + a full gold crack flash for ~0.45s as it breaks.
+// Strokes only — no gradients, no shadowBlur.
+const CRACK_LINES = [
+  [[-0.08, -0.04], [0.14, -0.2], [0.26, -0.12], [0.42, -0.34], [0.56, -0.28], [0.72, -0.46]],
+  [[-0.08, -0.04], [-0.26, 0.06], [-0.32, 0.26], [-0.5, 0.3], [-0.6, 0.52]],
+  [[-0.08, -0.04], [0.04, 0.22], [0.22, 0.3], [0.24, 0.5], [0.4, 0.64]],
+];
+function drawArmorCracks(br, x, y, r) {
+  const hits = br.shellArmor ? (br.shellHits || 0) : br.barrier ? (br.barrierHits || 0) : 0;
+  const ct = br.crackT != null ? G.time - br.crackT : 99;
+  const flashA = ct >= 0 && ct < 0.45 ? 1 - ct / 0.45 : 0;
+  const n = flashA > 0 && !br.shellArmor && !br.barrier ? 3 : Math.min(3, hits);
+  if (!n) return;
+  const rot = (br.wobble || 0) * 2.1;
+  const c = Math.cos(rot), s = Math.sin(rot);
+  ctx.save();
+  ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  for (let pass = 0; pass < 2; pass++) {
+    ctx.lineWidth = pass ? 1.4 : 3.2;
+    ctx.strokeStyle = pass ? (flashA > 0 ? '#fff3c4' : '#e8eef2') : 'rgba(10,12,24,0.7)';
+    ctx.globalAlpha = pass ? Math.min(1, 0.7 + flashA * 0.3) : 0.6;
+    ctx.beginPath();
+    for (let i = 0; i < n; i++) {
+      const L = CRACK_LINES[i];
+      for (let j = 0; j < L.length; j++) {
+        const px = x + (L[j][0] * c - L[j][1] * s) * r, py = y + (L[j][0] * s + L[j][1] * c) * r;
+        if (j === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+    }
+    ctx.stroke();
+  }
+  ctx.restore();
+}
 function lifeCanvas(R) { const c = document.createElement('canvas'); c.width = c.height = R; return c; }
 function lifeSil(img, color, filter, R) {
   const c = lifeCanvas(R), q = c.getContext('2d');
@@ -1698,8 +1757,10 @@ function lifePrepass() {
       if (!L) continue;
       const side = (br.face || 1) < 0 ? 1 : 0;
       const hitF = br.flash > 0.3 ? Math.min(0.92, (br.flash - 0.3) * 1.5) : 0;
+      const cueA = actorCueA(br); // LIGHT CUES: the flash uniform, recoloured
       slot = AetherLife.render(img, br.poke.id, s * ds, 0, { dyn: lifeDrive(br, s),
-        tex: lifeTex(img, L, side), sheen: lifeSheenAt(L, lifeSheenT(br.wobble)), flash: hitF });
+        tex: lifeTex(img, L, side), sheen: lifeSheenAt(L, lifeSheenT(br.wobble)),
+        flash: cueA > hitF ? cueA : hitF, tint: cueA > hitF ? cueTint(cueCol) : null });
     } else if (bare === 2) slot = AetherLife.render(img, br.poke.id, s * ds, 0, { dyn: lifeDrive(br, s, true) });
     else slot = AetherLife.render(img, br.poke.id, s * ds, lifeClock(br), {});
     if (slot) lifePreMap.set(br, slot);
@@ -1714,7 +1775,9 @@ function lifePrepass() {
     const dyn = lifeDrive(br, s, true), id = br.poke.id, R = s * ds;
     const ph = br.phase || 1;
     const glow = br.flash > 0.3 ? Math.min(1, (br.flash - 0.3) * 0.9) : 0;
-    const body = AetherLife.render(img, id, R, 0, { dyn, tex: lifeTex(img, L, 0), sheen: lifeSheenAt(L, lifeSheenT(br.wobble, 4.2)), flash: glow });
+    const cueA = actorCueA(br) * 0.8; // LIGHT CUES on a Sovereign: a touch softer
+    const body = AetherLife.render(img, id, R, 0, { dyn, tex: lifeTex(img, L, 0), sheen: lifeSheenAt(L, lifeSheenT(br.wobble, 4.2)),
+      flash: cueA > glow ? cueA : glow, tint: cueA > glow ? cueTint(cueCol) : null });
     if (!body) continue;
     lifeBossPre.set(br, { body,
       shadow: AetherLife.render(img, id, R * 0.5, 0, { dyn, meshR: R, flash: 1, tint: [0.02, 0.04, 0.09] }),
@@ -1933,6 +1996,11 @@ function drawBossMon(br, x, y) {
     ctx.globalAlpha = phased * introAlpha * (br.flash - 0.3) * 0.9;
     ctx.drawImage(flashS, -s / 2, -s / 2, s, s);
     ctx.globalCompositeOperation = 'source-over';
+  }
+  const cueB = ok ? actorCueA(br) * 0.8 : 0; // LIGHT CUES: the Sovereign's own shape, recoloured
+  if (cueB) {
+    const sil = getSilhouette(br.poke.id, cueCol);
+    if (sil) { ctx.globalAlpha = phased * introAlpha * cueB; ctx.drawImage(sil, -s / 2, -s / 2, s, s); }
   }
   ctx.restore();
   }
@@ -2321,6 +2389,16 @@ function drawBricks() {
             ctx.globalAlpha = a0;
           }
         }
+        if (!animated) { // LIGHT CUES: the same silhouette path in the effect's colour
+          const cueA = actorCueA(br);
+          const sil = cueA ? getSilhouette(br.poke.id, cueCol) : null;
+          if (sil) {
+            const a0 = ctx.globalAlpha;
+            ctx.globalAlpha = a0 * cueA;
+            ctx.drawImage(sil, -s2 / 2, -s2 / 2, s2, s2);
+            ctx.globalAlpha = a0;
+          }
+        }
         ctx.restore();
       } else {
         drawGlyph(ctx, SKIN.strings.dexGlyph, x, y, br.h * 0.4, '#ffffff33');
@@ -2421,6 +2499,7 @@ function drawBricks() {
         ctx.beginPath(); ctx.arc(x, yb, s2 * 0.64, 0.4, Math.PI - 0.4); ctx.stroke();
         drawGlyph(ctx, 'laser', x, yb - s2 * 0.74, 4.5, '#4dd0e1');
       }
+      if (br.crackT != null) drawArmorCracks(br, x, yb, s2 * 0.5); // LIGHT CUES: armour shows its cracks
       ctx.restore();
       continue;
     }
@@ -2544,6 +2623,16 @@ function drawBricks() {
       roundRect(x - hw, y - hh, br.w, br.h, rad);
       ctx.fillStyle = `rgba(255,255,255,${(br.flash - 0.4) * 0.8})`;
       ctx.fill();
+    }
+    { // LIGHT CUES on a boxed card: its frame lights in the effect colour
+      const cueA = actorCueA(br);
+      if (cueA) {
+        const a0 = ctx.globalAlpha;
+        roundRect(x - hw, y - hh, br.w, br.h, rad);
+        ctx.globalAlpha = a0 * cueA * 0.32; ctx.fillStyle = cueCol; ctx.fill();
+        ctx.globalAlpha = a0 * cueA; ctx.strokeStyle = cueCol; ctx.lineWidth = 2.6; ctx.stroke();
+        ctx.globalAlpha = a0;
+      }
     }
     // (bosses `continue` above — the old `if (br.isBoss)` nameplate/bar that
     // lived here was unreachable and is gone, AFT-025b)
