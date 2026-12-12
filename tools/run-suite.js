@@ -212,6 +212,11 @@ const SCENES = [
     expect: `G.state==='menu' && !advOpen` },
   { name: 'vault', js: `vaultOpen=true;`,
     expect: `G.state==='menu' && vaultOpen && vaultLayout().modes.length===2` },
+  // THE VOYAGE (2026-12-12): the journey map between realms, mid-leg (a
+  // real journey's realm-2 doorstep — the launch is a trial, so the scene
+  // clears the flag rather than writing a checkpoint)
+  { name: 'voyage', js: `vaultOpen=false; advOpen=false; upgradeTreeOpen=false; DEV.launch({level:4,mode:'junkie',diff:'normal',seed:'SHOT'}); paused=false; G.freeze=0; G.reveal=null; G.trial=false; G.state='play'; beginVoyage(); G.voyage.t=1.5;`,
+    expect: `G.state==='voyage' && !!G.voyage && G.voyage.to===1 && G.level===4` },
   { name: 'settings-save', js: `vaultOpen=false; G.state='menu'; advOpen=true; settingsPage=2;`,
     expect: `G.state==='menu' && advOpen && settingsPage===2` },
   // AFT-010: the ACCESS page — its rows must render and fit like every other

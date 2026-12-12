@@ -7908,6 +7908,187 @@ window.requestAnimationFrame = function () { return 0; };
     } finally { SETTINGS.textScale = ts0; forceViewport(w0, h0); }
   });
 
+  // ---- THE VOYAGE (2026-12-12): the journey map between realms ----------
+  // A real finale clear → results → Forge → the voyage → the next realm's
+  // first stage, already built behind it. Runs under the AETHERFALL skin (the
+  // pokemon edition never plays it) with __SUITE_VOYAGE opting in, and puts
+  // every storage key it touched back afterwards.
+  function voyageSandbox(fn) {
+    const realSkin = SKIN, ck0 = RUN_CKPT;
+    const m0 = SETTINGS.mode, p0 = SETTINGS.preset, s0 = SETTINGS.starter, rf0 = SETTINGS.reduceFlash;
+    const snap = {};
+    for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); snap[k] = localStorage.getItem(k); }
+    // real journeys write the codex/medals/crests/victory record IN MEMORY too
+    const dex0 = [...DEX], dexs0 = [...DEXS], med0 = JSON.stringify(MEDALS), cr0 = JSON.stringify(CRESTS);
+    const vic0 = VICTORY_REC, best0 = G.best;
+    const putBack = (o, json) => { for (const k of Object.keys(o)) delete o[k]; Object.assign(o, JSON.parse(json)); };
+    try {
+      SKIN = SKINS.aetherfall;
+      SETTINGS.mode = 'junkie'; SETTINGS.preset = 'normal'; SETTINGS.starter = 'fire'; SETTINGS.reduceFlash = false;
+      return fn();
+    } finally {
+      window.__SUITE_VOYAGE = false;
+      SKIN = realSkin; RUN_CKPT = ck0;
+      DEX.clear(); dex0.forEach(id => DEX.add(id)); DEXS.clear(); dexs0.forEach(id => DEXS.add(id));
+      putBack(MEDALS, med0); putBack(CRESTS, cr0); VICTORY_REC = vic0; G.best = best0;
+      SETTINGS.mode = m0; SETTINGS.preset = p0; SETTINGS.starter = s0; SETTINGS.reduceFlash = rf0;
+      const now = [];
+      for (let i = 0; i < localStorage.length; i++) now.push(localStorage.key(i));
+      for (const k of now) if (!(k in snap)) localStorage.removeItem(k);
+      for (const k of Object.keys(snap)) if (localStorage.getItem(k) !== snap[k]) localStorage.setItem(k, snap[k]);
+      G.ending = null; G.voyage = null; G.rush = null;
+      resetBetween();
+    }
+  }
+  // clear whatever stage is live (forced, deterministic) until it leaves combat
+  function voyageForceClear() {
+    for (let f = 0; f < 3000 && (G.state === 'play' || G.state === 'serve' || G.state === 'resolve'); f++) {
+      paused = false; G.freeze = 0; G.lives = Math.max(G.lives, 99);
+      if (G.reveal) { G.reveal = null; G.revealDock = null; }
+      if (G.state === 'serve') fireAction();
+      if (G.state === 'play' || G.state === 'serve') {
+        for (const b of G.bricks) if (!b.dead && !b.dormant && !b.barrier && !b.friendly)
+          damageBrick(b, 9999, b.bx + G.fx, b.by + G.fy, null, { ignorePhaseGate: true });
+      }
+      update(1 / 60);
+    }
+  }
+  // a real (non-trial) realm-1 finale: clear → results → Forge → Refine pick
+  function voyageThroughForge(seed, opts) {
+    resetRun(3, !!(opts && opts.trial), Object.assign({ seed }, opts && opts.daily ? { daily: true } : {}));
+    G.time = 0; G.reveal = null;
+    voyageForceClear();
+    assert(G.state === 'results' && G.level === 4, 'the realm-1 finale did not reach results (state ' + G.state + ', L' + G.level + ')');
+    assert(G.forge && G.forge.step === 'menu', 'the finale did not arm the Forge');
+    G.stateT = 1; advanceResults();
+    if (G.state === 'ceremony') { if (G.ceremony) G.ceremony.t = 99; advanceCeremony(); }
+    assert(G.state === 'upgrade' && G.forge, 'results did not open the Forge (state ' + G.state + ')');
+    forgeChoose('refine');
+    assert(G.upgradeChoices && G.upgradeChoices.length, 'Refine dealt no hand');
+    pickUpgrade(0);
+  }
+  function voyageFingerprint() {
+    let h = 0;
+    for (const b of G.bricks) if (!b.dead) h = (h * 31 + Math.round(b.bx * 10) * 7 + Math.round(b.by * 10)) | 0;
+    return [RUN_RNG_STATE, G.level, G.state, +G.time.toFixed(4), G.bricks.length, h, G.score].join('|');
+  }
+
+  test('VOYAGE: finale → results → Forge → voyage → realm 2; auto-advance, tap/key skip, checkpoint + RNG identical', async () => {
+    const e0 = ERR.length;
+    return voyageSandbox(() => {
+      const runKey = () => localStorage.getItem(storeKey('run'));
+      // 0) warm-up: a journey's FIRST catches are codex-new (score + catch
+      // counts depend on what the codex already holds), so one dormant run
+      // first puts both compared runs on the same page history
+      window.__SUITE_VOYAGE = false;
+      voyageThroughForge('VOYAGE-A');
+      // 1) WITH the voyage
+      window.__SUITE_VOYAGE = true;
+      voyageThroughForge('VOYAGE-A');
+      assert(G.state === 'voyage' && G.voyage, 'the Forge pick did not open the voyage (state ' + G.state + ')');
+      assert(G.level === 4 && stageIdx(G.level) === 0 && G.voyage.from === 0 && G.voyage.to === 1,
+        'the voyage does not lead from realm 1 to realm 2 (L' + G.level + ' ' + G.voyage.from + '→' + G.voyage.to + ')');
+      assert(G.bricks.some(b => !b.dead) && !G.forge && !G.upgradeChoices,
+        'realm 2 stage 1 must already be built behind the map');
+      assert(uiSurfaceKey() === 'voyage' && uiSurfaceRank('voyage') > uiSurfaceRank('upgrade:forge'),
+        'the voyage is not its own transition surface');
+      const ckOn = runKey();
+      assert(ckOn && JSON.parse(ckOn).lvl === 4, 'the realm-2 checkpoint was not written at build time');
+      const atEntry = voyageFingerprint();
+      render();
+      // nothing simulates while the map plays — not the RNG, not G.time, not a brick
+      for (let f = 0; f < 174; f++) { paused = false; G.freeze = 0; update(1 / 60); if (f === 90) render(); }
+      assert(G.state === 'voyage', 'the voyage ended before ~3s (t=' + (G.voyage && G.voyage.t.toFixed(2)) + ')');
+      assert(voyageFingerprint() === atEntry, 'the sim moved during the voyage');
+      let extra = 0;
+      while (G.state === 'voyage' && extra < 30) { paused = false; G.freeze = 0; update(1 / 60); extra++; }
+      assert(G.state === 'play' && !G.voyage && extra <= 10,
+        'the voyage did not auto-advance after ~3s (state ' + G.state + ', +' + extra + ' frames)');
+      const afterOn = voyageFingerprint();
+      for (let f = 0; f < 120; f++) { paused = false; G.freeze = 0; update(1 / 60); }
+      const runOn = voyageFingerprint();
+      // 2) WITHOUT the voyage — same seed, same taps
+      window.__SUITE_VOYAGE = false;
+      voyageThroughForge('VOYAGE-A');
+      assert(G.state === 'play' && !G.voyage, 'with the voyage dormant the pick must land in play (state ' + G.state + ')');
+      assert(runKey() === ckOn, 'the checkpoint differs with and without the voyage');
+      assert(voyageFingerprint() === afterOn, 'the stage handed back differs: ' + afterOn + ' vs ' + voyageFingerprint());
+      for (let f = 0; f < 120; f++) { paused = false; G.freeze = 0; update(1 / 60); }
+      assert(voyageFingerprint() === runOn, 'the RNG stream / sim diverged after the voyage: ' + runOn + ' vs ' + voyageFingerprint());
+      // 3) ONE tap skips it (after a 0.3s dwell, so the install tap can't eat it)
+      window.__SUITE_VOYAGE = true;
+      voyageThroughForge('VOYAGE-B');
+      assert(G.state === 'voyage', 'second journey: no voyage');
+      onPress(W / 2, H / 2);
+      assert(G.state === 'voyage', 'the tap that landed with the install skipped the voyage unseen');
+      for (let f = 0; f < 20; f++) { paused = false; G.freeze = 0; update(1 / 60); }
+      onPress(W / 2, H / 2);
+      assert(G.state === 'play' && !G.voyage && G.level === 4, 'one tap did not skip to realm 2 (state ' + G.state + ')');
+      // 4) …and so do Space / Enter / Esc (fresh voyage on the same built stage)
+      for (const code of ['Escape', 'Enter', 'Space']) {
+        assert(beginVoyage() && G.state === 'voyage', 'could not re-enter the voyage for the ' + code + ' check');
+        for (let f = 0; f < 20; f++) { paused = false; G.freeze = 0; update(1 / 60); }
+        window.dispatchEvent(new KeyboardEvent('keydown', { code }));
+        assert(G.state === 'play' && !G.voyage, code + ' did not skip the voyage (state ' + G.state + ')');
+      }
+      // 5) reduce-flash draws a static frame; the screenshot freeze holds one
+      assert(beginVoyage(), 'could not re-enter for the static-frame check');
+      SETTINGS.reduceFlash = true; render(); SETTINGS.reduceFlash = false;
+      G.freeze = 999; render(); G.freeze = 0;
+      endVoyage();
+      assert(ERR.length === e0, 'voyage threw: ' + ERR.slice(e0).join(' | '));
+      return 'Forge → voyage over a built realm 2 · frozen sim · auto 3s · tap (0.3s dwell) + Esc/Enter/Space · checkpoint, RNG and stream identical';
+    });
+  });
+
+  test('VOYAGE: never in trials, dailies, BOSS RUSH, the time spiral or the pokemon edition; stage 27 still ends', async () => {
+    return voyageSandbox(() => {
+      window.__SUITE_VOYAGE = true;
+      // trial
+      voyageThroughForge('VOYAGE-T', { trial: true });
+      assert(G.state !== 'voyage' && G.level === 4 && (G.state === 'play' || G.state === 'serve'),
+        'a trial crossed realms through a voyage (state ' + G.state + ')');
+      // daily (a real run flagged daily — never voyages, never checkpoints)
+      voyageThroughForge('VOYAGE-D', { daily: true });
+      assert(G.daily && G.state !== 'voyage' && G.level === 4, 'a daily crossed realms through a voyage');
+      // BOSS RUSH: Forge → both armory hands → the next finale, no voyage anywhere
+      startBossRush('VOYAGE-R');
+      G.reveal = null;
+      voyageForceClear();
+      let seen = false;
+      for (let guard = 0; guard < 40 && !(G.level === 6 && (G.state === 'play' || G.state === 'serve')); guard++) {
+        if (G.state === 'voyage') seen = true;
+        if (G.state === 'results') { G.stateT = 1; advanceResults(); }
+        else if (G.state === 'ceremony') { if (G.ceremony) G.ceremony.t = 99; advanceCeremony(); }
+        else if (G.state === 'upgrade') {
+          if (G.forge && G.forge.step === 'menu') forgeChoose('refine');
+          if (G.upgradeChoices) pickUpgrade(0);
+          else { paused = false; G.freeze = 0; update(1 / 60); }
+        } else break;
+      }
+      assert(!seen && G.level === 6 && G.state !== 'voyage' && G.rush,
+        'BOSS RUSH reached a voyage or lost the armory path (L' + G.level + ' ' + G.state + ')');
+      // the TIME SPIRAL loop (L28+) never voyages, even at a realm's first stage
+      resetRun(31, false, { seed: 'VOYAGE-S' });
+      G.reveal = null;
+      assert(!voyageEligible() && !beginVoyage() && G.state !== 'voyage', 'the time spiral offered a voyage');
+      // the pokemon edition stays bit-identical: no voyage
+      resetRun(4, false, { seed: 'VOYAGE-P' });
+      G.reveal = null;
+      assert(beginVoyage() && G.state === 'voyage', 'aetherfall realm 2 stage 1 should be voyage-eligible');
+      endVoyage();
+      SKIN = SKINS.pokemon;
+      assert(!voyageEligible() && !beginVoyage(), 'the pokemon edition played a voyage');
+      SKIN = SKINS.aetherfall;
+      // stage 27 still goes straight to the ending
+      resetRun(27, false, { seed: 'VOYAGE-E' });
+      G.reveal = null;
+      voyageForceClear();
+      assert(G.state === 'ending' && G.level === 27 && !G.voyage, 'stage 27 did not end the campaign (state ' + G.state + ')');
+      return 'trial · daily · rush (Forge → armory ×2 → finale) · time spiral · pokemon: no voyage · 27 → ending';
+    });
+  });
+
   // ---- runner -------------------------------------------------------------
   async function main() {
     await tick();

@@ -124,6 +124,7 @@ window.addEventListener('mousedown', e => {
       return;
     }
   }
+  if (G.state === 'voyage') { onPress(e.clientX, e.clientY); return; } // a skip is never a held trigger
   fireHeld = true;
   onPress(e.clientX, e.clientY);
   if (treeDrag && treeDrag.id == null) treeDrag.id = 'mouse';
@@ -463,6 +464,14 @@ function toggleMusic() {
 const KONAMI = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'KeyB', 'KeyA'];
 let konamiIdx = 0;
 window.addEventListener('keydown', e => {
+  // THE VOYAGE owns the keyboard while it plays: Space / Enter / Esc skip it
+  // (after a short dwell), M still toggles music, nothing else reaches play
+  if (G.state === 'voyage') {
+    if (!e.repeat && (e.code === 'Space' || e.code === 'Enter' || e.code === 'NumpadEnter' || e.code === 'Escape')) skipVoyage();
+    if (e.code === 'Space') e.preventDefault();
+    if (e.code === 'KeyM') toggleMusic();
+    return;
+  }
   if (e.code === 'Space') { primaryAction(); e.preventDefault(); }
   if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') { // charge shot
     // AFT-010 toggle-charge: press toggles (key-repeat ignored) instead of holding
@@ -1197,8 +1206,7 @@ function pickUpgrade(i) {
     upgradeTreeOpen = false;
     SFX.power();
     if (rushArmoryNext()) return; // BOSS RUSH: the Forge is followed by the armory hands
-    buildLevel(G.level);
-    serve();
+    enterNextStage(); // build + serve, then THE VOYAGE when a realm was crossed
     setAnnounce('warp', '#ff8a65', 'REFORGED', 'THE RANK RETURNS AS A BANKED ATTUNEMENT CHOICE — IT OPENS AT THE NEXT SAFE BEAT', 3);
     return;
   }
@@ -1221,8 +1229,7 @@ function pickUpgrade(i) {
     SFX.mega();
     if (!G.upgradeChoices) {
       if (rushArmoryNext()) return;
-      buildLevel(G.level);
-      serve();
+      enterNextStage(); // build + serve, then THE VOYAGE when a realm was crossed
       queueSecretRewardNotice();
     }
     return;
@@ -1242,8 +1249,7 @@ function pickUpgrade(i) {
     if (G.recoveryDraft) { resumeRecoveryDraft(); return; }
     G.forge = null; // AFT-009R P3: one Forge decision per realm
     if (rushArmoryNext()) return; // BOSS RUSH: skipped stages still pay their hands
-    buildLevel(G.level);
-    serve();
+    enterNextStage(); // build + serve, then THE VOYAGE when a realm was crossed
     if (G.justEvolved) { G.justEvolved = false; return; }
     setAnnounce(c.web.icon, c.web.color,
       kind === 'apex' ? '★★ ' + c.web.name + ' ★★' : big ? '★ ' + c.web.name + ' ★' : c.web.name,
@@ -1267,8 +1273,7 @@ function pickUpgrade(i) {
     if (G.recoveryDraft) { resumeRecoveryDraft(); return; }
     G.forge = null; // AFT-009R P3: one Forge decision per realm
     if (rushArmoryNext()) return; // BOSS RUSH: skipped stages still pay their hands
-    buildLevel(G.level);
-    serve();
+    enterNextStage(); // build + serve, then THE VOYAGE when a realm was crossed
     setAnnounce(c.stack.icon, c.stack.color,
       c.stack.name + ' ×' + G.stacks[c.stack.key],
       c.stack.desc, 2.4, G.mode === 'junkie' ? lex('HELD ITEM STACKED — CHECK YOUR PILOT') : 'MASTERY STACKED — CHECK YOUR BUILD RAIL');
@@ -1288,8 +1293,7 @@ function pickUpgrade(i) {
   G.forge = null; // AFT-009R P3: one Forge decision per realm
   const capped = pathLvl(c.pathKey) >= 4;
   if (rushArmoryNext()) return; // BOSS RUSH: skipped stages still pay their hands
-  buildLevel(G.level);
-  serve();
+  enterNextStage(); // build + serve, then THE VOYAGE when a realm was crossed
   // confirm AFTER buildLevel so the stage banner doesn't swallow it —
   // unless the partner just evolved, which is the bigger moment
   if (G.justEvolved) { G.justEvolved = false; return; }
@@ -1373,8 +1377,7 @@ function afterResultsDestination() {
     G.state = 'upgrade'; G.stateT = 0;
   } else {
     if (rushArmoryNext()) return;
-    buildLevel(G.level);
-    serve();
+    enterNextStage(); // build + serve, then THE VOYAGE when a realm was crossed
   }
 }
 function advanceResults() {
@@ -1437,6 +1440,7 @@ function onPress(x, y) {
   audio();
   uiPressAt(x, y); // UI motion: records which control went down (presentation only)
   if (G.reveal) { revealSkip(); return; } // AFT-002: the reveal owns the tap
+  if (G.state === 'voyage') { skipVoyage(); return; } // one tap skips the journey map
   if (G.state === 'ending') {
     const E = G.ending;
     if (!E) { G.state = 'menu'; menuPage = 'modes'; return; }
@@ -2117,6 +2121,7 @@ function primaryAction() {
   if (G.state === 'gameover') { if (G.rush && G.stateT < 1) return; retryFromSummary(); return; } // a rush summary is READ before a key can retry
   if (G.state === 'results') { advanceResults(); return; }
   if (G.state === 'ceremony') { advanceCeremony(); return; }
+  if (G.state === 'voyage') { skipVoyage(); return; }
   if (G.state === 'upgrade') return;
   fireAction();
 }

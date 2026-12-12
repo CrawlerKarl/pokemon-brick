@@ -5513,6 +5513,9 @@ function nearestBrick(x, y) {
 }
 
 function update(dt) {
+  // THE VOYAGE (state.js): the next realm is already built and checkpointed;
+  // nothing simulates or ticks while the map plays — not even G.time
+  if (G.state === 'voyage') { updateVoyage(dt); return; }
   G.time += dt;
   const ts = timeScale();
   const d = diff();
@@ -5678,7 +5681,7 @@ function update(dt) {
     // this breather was silently eating the realm's one Forge decision 2.2s
     // after it appeared (owner report, 2026-09-01 — "only stays on for a
     // second"). A decision surface waits for the player, always.
-    if (!G.upgradeChoices && !G.forge && G.stateT > 2.2) { if (rushArmoryNext()) return; buildLevel(G.level); serve(); }
+    if (!G.upgradeChoices && !G.forge && G.stateT > 2.2) { if (rushArmoryNext()) return; enterNextStage(); }
     return;
   }
   if (G.state === 'ceremony') {

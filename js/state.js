@@ -2722,7 +2722,7 @@ function resetRun(startLevel = 1, trial = false, opts = {}) {
   G.adapt = 1; G.mega = 0; G.megaT = 0; G.ballElement = null;
   G.fx_fire = G.fx_laser = G.fx_wide = G.fx_slow = G.fx_magnet = G.fx_score = G.fx_draco = null;
   G.shieldCharges = 0; G.shieldFlash = 0; G.surgeFlash = 0; G.hurtHud = 0; G.announce = null; G.announceQueue = []; G.combatNotice = null;
-  G.reveal = null; G.revealDock = null;
+  G.reveal = null; G.revealDock = null; G.voyage = null;
   G.resolve = null; G.arenaPlate = null;
   G.upg = {}; G.path = {}; G.catchBonus = 0; G.upgradeChoices = null;
   G.calibReturns = 0; G.calibShots = 0; G.lensKills = 0; G.vortexes = [];
@@ -3517,6 +3517,66 @@ function beginEnding() {
   }
   G.ending = { t: 0, beat: 1, seenBefore, shards, sfx: {}, done: false };
   G.state = 'ending'; G.stateT = 0;
+}
+
+// ============================================================
+//  THE VOYAGE (2026-12-12) — a ~3s journey-map beat between realms
+// ============================================================
+// After a realm's finale, once the Forge decision is made, the run takes a
+// breath: a dark map of the nine realms, the vessel travelling the route to
+// the next one, that realm's name. It is PURE PRESENTATION laid over a stage
+// that is already BUILT: every post-decision advance goes through
+// enterNextStage(), which builds the stage (and so writes the region
+// checkpoint) and serves exactly as before, THEN holds the serve/play state
+// behind G.voyage. update() returns before it touches anything while the
+// voyage runs (no G.time, no timers, no gameRand), so the checkpoint, the RNG
+// stream and the sim are bit-identical with and without it. Real journeys
+// only — never trials, dailies, BOSS RUSH, the TIME SPIRAL, or stage 27 (the
+// ending owns that). AETHERFALL only: the pokemon edition stays bit-identical.
+// Dormant under the headless suite unless a test opts in (__SUITE_VOYAGE).
+const VOYAGE_DUR = 3.0;     // auto-advance (sim seconds of update())
+const VOYAGE_SKIP_DWELL = 0.3; // the tap that installed the Forge pick can't skip it unseen
+function voyageEligible() {
+  if (!SKIN || SKIN.id === 'pokemon') return false;
+  if (typeof window !== 'undefined' && window.__SUITE && !window.__SUITE_VOYAGE) return false;
+  if (G.trial || G.daily || G.rush || G.ending || G.recoveryDraft) return false;
+  if (G.state !== 'serve' && G.state !== 'play') return false;
+  const lvl = G.level;
+  return lvl >= 4 && lvl <= 25 && stageIdx(lvl) === 0; // the first stage of realms 2–9
+}
+// the ONE post-decision level advance: build + serve (unchanged), then the
+// voyage if this advance crossed into a new realm on a real journey
+function enterNextStage() {
+  buildLevel(G.level);
+  serve();
+  beginVoyage();
+}
+function beginVoyage() {
+  if (!voyageEligible()) return false;
+  const to = regionIdx(G.level);
+  G.voyage = { from: Math.max(0, to - 1), to, t: 0, back: G.state, backT: G.stateT };
+  G.state = 'voyage'; G.stateT = 0;
+  return true;
+}
+function updateVoyage(dt) {
+  const V = G.voyage;
+  if (!V) { G.state = G.mode === 'classic' && G.balls.length ? 'serve' : 'play'; return; }
+  V.t += dt;
+  if (typeof musicTick === 'function') musicTick(); // the new realm's song begins under the map
+  if (V.t >= VOYAGE_DUR) endVoyage();
+}
+// hand the held stage back exactly as it was built
+function endVoyage() {
+  const V = G.voyage;
+  if (!V) return;
+  G.voyage = null;
+  G.state = V.back === 'serve' ? 'serve' : 'play';
+  G.stateT = V.backT;
+}
+function skipVoyage() {
+  if (G.state !== 'voyage' || !G.voyage || G.voyage.t < VOYAGE_SKIP_DWELL) return false;
+  endVoyage();
+  return true;
 }
 // beat boundaries in seconds — beat 5 holds until the player chooses
 const ENDING_BEATS = [3, 8, 19, 27, 33];
