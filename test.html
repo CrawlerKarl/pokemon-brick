@@ -4033,8 +4033,10 @@ window.requestAnimationFrame = function () { return 0; };
         const aff0 = SKIN.affinities; SKIN.affinities = true; // assert the oath row's geometry under any skin
         const D = setupLayout();
         SKIN.affinities = aff0;
-        const L = menuLayout(), U = upgradeLayout(), T = upgradeTreeLayout(), A = advLayout();
-        const rects = { quick: L.quick, daily: L.daily, dex: L.dex, adv: L.adv,
+        const L = menuLayout(), U = upgradeLayout(), T = upgradeTreeLayout(), A = advLayout(), VL = vaultLayout();
+        const rects = { quick: L.quick, homeHero: L.hero, homeScene: L.dio, dex: L.dex, adv: L.adv, vaultDoor: L.vault,
+          vaultPanel: VL.panel, vaultClose: VL.close, vaultDaily: VL.daily,
+          vaultCard0: VL.card(0), vaultCard1: VL.card(1), vaultPlay0: VL.parts(0).play, vaultPlay1: VL.parts(1).play,
           pilotBack: P.back, pilotNone: P.none, pilotNext: P.next,
           difficultyBack: D.back, pilotSummary: D.summary, editPilot: D.editPilot,
           trial: D.trial, start: D.start,
@@ -4047,7 +4049,6 @@ window.requestAnimationFrame = function () { return 0; };
           constellationList: T.list, constellationClose: T.close };
         // the journal's camera row must stay inside the map box (shared rects)
         if (T.list.x + T.list.w > T.map.x + T.map.w) bad.push(w + '×' + h + ' constellation camera row overflows the map');
-        if (L.progress) rects.progress = L.progress;
         // the TRIAL picker (2026-07-23 user report: it overflowed short
         // landscape) — asserted in its busiest state: legendary stage +
         // secret round row + phase row, junkie mode
@@ -4103,7 +4104,7 @@ window.requestAnimationFrame = function () { return 0; };
           rects.dossierPrev = DP.prev; rects.dossierNext = DP.next;
           dexScroll = sc0;
         }
-        for (let i = 0; i < MODES.length; i++) rects['card(' + i + ')'] = L.card(i);
+        rects.homePlay = L.play; if (L.resume) rects.homeResume = L.resume;
         for (let i = 0; i < skinStarters().length; i++) rects['starter(' + i + ')'] = P.starter(i);
         // AFT-023 surfaces: archetype cards + browse (simple pilot view),
         // the two oath cards and the UNSWORN chip, and the detail hero
@@ -4182,14 +4183,28 @@ window.requestAnimationFrame = function () { return 0; };
         /BALL|PADDLE/.test(MODES[1].mechanic + ' ' + MODES[1].lines.join(' ')) &&
         /NO BALL|DIRECT/.test(MODES[2].mechanic + ' ' + MODES[2].lines.join(' ')),
         'mode cards do not explain their distinct core interactions');
-      const L = menuLayout(), first = L.card(0), side = L.card(1);
-      assert(Math.abs(first.w - side.w) < 2 && L.preview.w * L.preview.h > first.w * first.h * 2,
-        'selected-game preview is not clearly separated from the equal mode switchers');
-      // THE THREE DOORS contract: tapping a game card selects that game AND
-      // opens its partner selection in one step
-      G.state = 'menu'; menuPage = 'modes'; setupStep = 'pilot';
-      const ci = MODES.findIndex(m => m.key === 'classic'), cr = L.card(ci);
-      onPress(cr.x + cr.w / 2, cr.y + cr.h / 2);
+      // ONE GAME (owner, 2026-12-11): the home screen is the flight game's
+      // hero scene; BREAKER, BLASTER and the daily run live in the vault
+      const L = menuLayout(), mid = R => [R.x + R.w / 2, R.y + R.h / 2];
+      assert(L.hero.w * L.hero.h > W * H * 0.3 && L.dio.w * L.dio.h > L.hero.w * L.hero.h * 0.35,
+        'the home screen is not led by one game\'s hero scene');
+      assert(!L.card && !L.daily && L.vault.w >= 44 && L.vault.h >= 44, 'the three-door layout or the daily chip is still on the home screen');
+      G.state = 'menu'; menuPage = 'modes'; setupStep = 'pilot'; vaultOpen = false; SETTINGS.mode = 'classic';
+      onPress(...mid(L.play));
+      assert(SETTINGS.mode === 'junkie' && menuPage === 'setup' && setupStep === 'pilot',
+        'PLAY on the home screen did not open the flight game\'s vessel selection');
+      menuPage = 'modes';
+      onPress(...mid(L.vault));
+      assert(vaultOpen, 'the quiet square did not open the vault');
+      const V = vaultLayout();
+      assert(V.modes.join() === 'classic,blaster', 'the vault does not hold exactly the two retired games');
+      onPress(2, 2);
+      assert(!vaultOpen && menuPage === 'modes', 'a tap outside the vault did not simply close it');
+      onPress(...mid(L.vault));
+      onPress(...mid(V.card(1)));
+      assert(SETTINGS.mode === 'blaster' && menuPage === 'setup' && !vaultOpen, 'a vault card did not open that game\'s setup');
+      menuPage = 'modes'; onPress(...mid(L.vault));
+      onPress(...mid(V.card(0)));
       assert(SETTINGS.mode === 'classic' && menuPage === 'setup' && setupStep === 'pilot',
         'tapping a game card did not open that game\'s partner selection');
       const P = setupLayout();
@@ -4205,7 +4220,7 @@ window.requestAnimationFrame = function () { return 0; };
       return 'clear fly/bounce/blast identities · Pokémon-pilot hero · all 18 partners · two-step setup';
     } finally {
       SETTINGS.mode = old.mode; SETTINGS.starter = old.starter; SETTINGS.preset = old.preset;
-      G.state = old.state; menuPage = old.menuPage; setupStep = old.setupStep;
+      G.state = old.state; menuPage = old.menuPage; setupStep = old.setupStep; vaultOpen = false;
     }
   });
 

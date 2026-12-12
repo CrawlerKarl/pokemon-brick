@@ -210,7 +210,9 @@ const VOCAB_SCAN = `(() => {
 const SCENES = [
   { name: 'home', js: `G.state='menu'; advOpen=false; trialOpen=false; menuPage='modes';`,
     expect: `G.state==='menu' && !advOpen` },
-  { name: 'settings-save', js: `G.state='menu'; advOpen=true; settingsPage=2;`,
+  { name: 'vault', js: `vaultOpen=true;`,
+    expect: `G.state==='menu' && vaultOpen && vaultLayout().modes.length===2` },
+  { name: 'settings-save', js: `vaultOpen=false; G.state='menu'; advOpen=true; settingsPage=2;`,
     expect: `G.state==='menu' && advOpen && settingsPage===2` },
   // AFT-010: the ACCESS page — its rows must render and fit like every other
   { name: 'settings-access', js: `G.state='menu'; advOpen=true; settingsPage=3;`,

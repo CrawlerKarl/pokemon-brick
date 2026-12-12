@@ -5,6 +5,43 @@ decisions. Newest entries first. Roadmap: `FULL_GAME_ROADMAP.md`.
 
 ---
 
+## 2026-12-11 — THE HOME SCREEN IS ONE GAME: a hero card for the flight game, the other two in THE VAULT
+
+**Owner.** "I want to do away with the other two games for the moment.
+Retire them to a hidden button and redesign the home screen for just our
+main game." (Earlier the same day: AETHERFALL only; the flight mode is
+called AETHERFALL.)
+
+**Built.** `menuLayout()` (config.js) no longer lays out three cards: the
+content zone is one HERO card — scene, text block, action row — stacked on
+portrait phones and scene-left / text-right on wide screens. `drawHomeHero`
+(render.js) draws it; `drawDioStarfighter` gained a `hero` variant (the
+first realm's own roster via `regionRoster` in two ranks, a larger vessel,
+the realm Sovereign's portrait at 17% behind the formation, a realm-accent
+floor glow). The small cards' fixed creature ids predate skins and showed
+vessel sprites as "enemies" under AETHERFALL; the hero scene reads the
+active skin's roster instead. The text block carries the recipe line, the
+sentence, a nine-realm route (travelled / current / ahead) and PLAY — or
+CONTINUE + NEW when a checkpoint exists. Wide screens add four plain
+how-it-plays lines. THE VAULT (`vaultOpen`, `vaultLayout`, `drawVault`,
+`drawVaultCard`) holds BREAKER, BLASTER and the daily run behind a small
+unlabelled key at the end of the utility row; `openSetupFor(modeKey)`
+(input.js) is the one way into setup from either place. Removed: the
+three-door card renderer, the daily chip on the Breaker card, the desktop
+journey line, and ~150 lines of dead legacy menu code (`drawMenu`'s tail
+behind an early return, `drawModeCard`).
+
+**Checked.** Suite 149/149 (the home tests were rewritten: hero leads the
+screen, PLAY opens the flight setup, the key opens the vault, a tap outside
+closes it, each vault card opens its game's setup; the viewport-fit sweep
+now covers the hero, the key and every vault rect at six sizes). Gate
+green, 34 scenes (new `vault` scene). Looked at with full effects: home at
+412×775, 320×568, 667×375 and 1280×800, home with a saved journey, the
+vault at 412×775, 320×568 and 667×375. **Not checked:** a real phone; the
+Pokémon edition's home (same layout, its own sprites).
+
+---
+
 ## 2026-12-11 — INTERFACE DEPTH + MOTION: lit panels, travelling keys, screen transitions (owner: "not much that's flat")
 
 **Brief.** The owner pointed at his photo project (`~/Downloads/Photo

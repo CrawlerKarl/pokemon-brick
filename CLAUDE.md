@@ -66,20 +66,25 @@ NEVER rename a key:
   (NO PARTNER uses a neutral vector training drone), flying vertically and
   firing its own typed attack.
 
-**The title screen is THE THREE DOORS (overhauled 2026-07-20): simple,
-obvious, calm.** `menuLayout()` lays out three EQUAL game cards (columns
-on wide screens, stacked diorama-beside-text rows when `narrow && W<H`) —
-each is its live gameplay diorama (`drawHomePreview`), the mode name, ONE
-recipe line (YOU FLY + FIRE / BALL + PADDLE / NO BALL + DIRECT FIRE), and
-ONE play affordance. **Tapping a card selects that game AND opens partner
-selection in one step** (`drawHomeGameCard` render + the card loop in
-input.js). Do NOT restore the old single-hero + copy-column + start-button
-+ mode-rail + progression-bands layout — one idea per surface. The daily
-chip rides the Breaker card's diorama corner (input tests it BEFORE the
-cards); CONTINUE is a slim band under the header only when a checkpoint
-exists and OUTRANKS the skin pill in tap order; journey/research is one
-quiet desktop footer line. The edition pill (`skinPillRect`) toggles skins
-and must stay clamped above the content zone on short viewports.
+**The title screen is ONE GAME (owner, 2026-12-11: "do away with the other
+two games for the moment — retire them to a hidden button and redesign the
+home screen for just our main game").** `menuLayout()` gives the whole
+content zone to a single HERO card for the flight game (`junkie`):
+`drawHomeHero` draws its live scene as large as the screen allows
+(`drawDioStarfighter(…, hero)` — the first realm's own creatures in two
+ranks, the vessel, the realm's Sovereign looming behind), ONE recipe line,
+the nine-realm journey strip, and the action row — `PLAY`, or `CONTINUE` +
+`NEW` when a checkpoint exists (CONTINUE still outranks the skin pill in
+tap order). Tapping the hero anywhere opens vessel selection in one step
+(`openSetupFor`, input.js). BREAKER, BLASTER and the daily run (it IS a
+Breaker run) live in **THE VAULT** — a sheet (`vaultOpen`, `vaultLayout`,
+`drawVault`) opened by the small unlabelled four-plate key at the end of
+the utility row (`L.vault`); its cards open that game's setup exactly as
+the old doors did. Nothing about the two games themselves changed — only
+where they are reached from. Do NOT put them back on the home screen, or
+restore the three-door layout, without being asked. The edition pill
+(`skinPillRect`) toggles skins in the workshop and must stay clear of the
+utility row on short viewports.
 **The partner screen is one DETAIL HERO + three labeled shelves —
 and a BRAND-NEW player gets the GUIDED VIEW first (AFT-023):** four
 archetype cards (`PILOT_ARCHETYPES`: fire recommended / rock / fairy /
@@ -117,8 +122,8 @@ headless.** It runs, in order: syntax check → asset verification → the full
 invariant suite (test.html driven by system Chrome over raw CDP — no deps,
 Node 21+) → both-skin boot smoke → the runtime SURGE-vocabulary scan →
 `build-dist` requiring RESIDUE: none → the PWA contract + a dist OFFLINE-BOOT
-check → a dist boot smoke → 33 mobile scenes
-at two phone viewports (66 screenshots + metadata sidecars → `.gate-shots/`),
+check → a dist boot smoke → 34 mobile scenes
+at two phone viewports (68 screenshots + metadata sidecars → `.gate-shots/`),
 each PROVING its named state via an `expect` assertion, under FITTED-LABEL
 CONTAINMENT plus the AFT-021 overlap and single-actor-label contracts → the
 WAVE and BOSS artifact-storm benchmarks
