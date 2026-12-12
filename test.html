@@ -7908,6 +7908,85 @@ window.requestAnimationFrame = function () { return 0; };
     } finally { SETTINGS.textScale = ts0; forceViewport(w0, h0); }
   });
 
+  test('FLIGHTSCAPE: AETHERFALL flight only · stable seeded bake · 0 gameRand · painter-less realms unchanged', async () => {
+    const realSkin = SKIN, w0 = W, h0 = H, fx0 = SETTINGS.fx, rf0 = SETTINGS.reduceFlash, realFor = flightscapeFor;
+    const hash = () => { const d = ctx.getImageData(0, 0, canvas.width, canvas.height).data; let x = 7; for (let i = 0; i < d.length; i += 61) x = (x * 31 + d[i]) >>> 0; return x; };
+    // one airborne background frame at a FIXED sim clock (stars + scroll read it)
+    const frame = (skin, mode, level) => {
+      SKIN = SKINS[skin]; G.mode = mode; G.level = level; G.state = 'play'; G.swayT = 10; G.time = 50; G.megaT = 0;
+      bgGen = -1; drawBackground(); return hash();
+    };
+    const stubbed = (fn) => { flightscapeFor = () => null; try { return fn(); } finally { flightscapeFor = realFor; } };
+    try {
+      forceViewport(412, 775);
+      SETTINGS.fx = 'full'; SETTINGS.reduceFlash = false;
+      DEV.launch({ level: 1, mode: 'junkie', diff: 'normal', seed: 'FLIGHTSCAPE' });
+      // 1) gating: only the AETHERFALL skin, only flight, only a realm with a painter
+      let d0 = FS_STATS.drawn;
+      frame('pokemon', 'junkie', 1);
+      assert(FS_STATS.drawn === d0, 'the pokemon skin must never draw a flightscape');
+      frame('aetherfall', 'classic', 1); frame('aetherfall', 'blaster', 1);
+      assert(FS_STATS.drawn === d0, 'BREAKER / BLASTER must never draw a flightscape');
+      G.swayT = 0; SKIN = SKINS.aetherfall; G.mode = 'junkie'; drawBackground();
+      assert(FS_STATS.drawn === d0, 'on the ground (lift 0) nothing is drawn yet');
+      frame('aetherfall', 'junkie', 1);
+      assert(FS_STATS.drawn === d0 + 1, 'Greenspell flight draws its flightscape');
+      const fs = flightscapeFor(0);
+      const names = fs ? fs.layers.map(L => L.name) : [];
+      assert(names[0] === 'far' && names.includes('mid') && names[names.length - 1] === 'near', 'depth layers far → mid → near (got ' + names.join() + ')');
+      assert(fs.layers.every(L => L.cv.height >= H && L.cv.width === (L.ew ? L.ew * 2 : W)), 'strips tile at ≥ viewport height; edge strips are compacted to their two columns');
+      const lay = n => fs.layers.find(L => L.name === n), near = lay('near'), mid = lay('mid'), far = lay('far');
+      assert(near.speed > mid.speed && mid.speed > far.speed, 'depth speeds: near > mid > far');
+      // REALM_LOOK_GUIDE calm zone (x 18–82%, y 12–62%): only FAR may enter it —
+      // every other layer is an edge column (≤18% of W) or a band below 62%
+      for (const L of fs.layers) if (L !== far) assert(L.ew ? L.ew <= W * 0.18 + 1 : L.top >= 0.62, L.name + ' must stay out of the calm zone');
+      // fills under the guide's luminance caps (opaque pixels, p99 — lights excluded by rank)
+      const p99 = cv => { const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data, ls = [];
+        for (let i = 0; i < d.length; i += 16) if (d[i + 3] >= 200) ls.push((Math.max(d[i], d[i + 1], d[i + 2]) + Math.min(d[i], d[i + 1], d[i + 2])) / 510);
+        ls.sort((x, y) => x - y); return ls.length ? ls[Math.floor((ls.length - 1) * 0.99)] : 0; };
+      assert(p99(near.cv) <= 0.09, 'NEAR fills must stay ≤9% luminance (p99 ' + (p99(near.cv) * 100).toFixed(1) + '%)');
+      for (const L of fs.layers) if (L !== far && L !== near) assert(p99(L.cv) <= 0.16, L.name + ' fills must stay ≤16% luminance (p99 ' + (p99(L.cv) * 100).toFixed(1) + '%)');
+      // 2) the bake is SEEDED: a forced re-bake draws from no random source at
+      // all (sRand only) — so it is stable. (A raw pixel hash is not the test:
+      // Chrome may raster one canvas on the GPU and the next in software when
+      // a long page holds many canvases, and anti-aliasing differs by a hair.)
+      const mr = Math.random, gr0 = gameRand; let rCalls = 0;
+      let fs2;
+      try {
+        Math.random = () => { rCalls++; return mr(); }; gameRand = () => { rCalls++; return gr0(); };
+        fsBakeKey = ''; fs2 = flightscapeFor(0);
+        bgGen = -1; drawBackground(); // the wash bake (Sovereign silhouette) too
+      } finally { Math.random = mr; gameRand = gr0; }
+      assert(fs2 && fs2 !== fs && rCalls === 0, 'the flightscape bake must use only its seeded sRand (' + rCalls + ' random calls)');
+      assert(fs2.layers.map(L => L.name).join() === names.join() && fs2.layers.every((L, i) => L.cv.width === fs.layers[i].cv.width && L.cv.height === fs.layers[i].cv.height), 're-bake reproduces the same strips');
+      // 3) presentation only: a few hundred airborne frames make no gameRand call
+      const gr = gameRand; let calls = 0;
+      try {
+        gameRand = () => { calls++; return gr(); };
+        SKIN = SKINS.aetherfall; G.mode = 'junkie'; G.level = 1; G.swayT = 10; bgGen = -1;
+        for (let i = 0; i < 300; i++) { G.time += 1 / 60; if (i === 150) G.megaT = 2; drawBackground(); }
+        G.megaT = 0; SETTINGS.fx = 'reduced'; for (let i = 0; i < 20; i++) { G.time += 1 / 60; drawBackground(); }
+        SETTINGS.fx = 'minimal'; drawBackground(); SETTINGS.fx = 'full';
+      } finally { gameRand = gr; }
+      assert(calls === 0, 'flightscape frames made ' + calls + ' gameRand calls');
+      const live = flightscapeFor(0);
+      assert(live.layers.every(L => L.off > 0) && live.layers.find(L => L.name === 'near').off !== live.layers.find(L => L.name === 'far').off, 'the strips scroll with the sim clock, at their own depth speeds');
+      assert(/\|fs/.test(bgPlateKey), 'rung 3 freezes the flightscape into the background plate');
+      // 4) a realm WITHOUT a painter renders exactly as before (pixel hash vs the system stubbed out)
+      assert(typeof FLIGHTSCAPES[1] !== 'function', 'fixture assumes realm 2 has no painter yet');
+      const a = frame('aetherfall', 'junkie', 4), b = stubbed(() => frame('aetherfall', 'junkie', 4));
+      assert(a === b, 'a painter-less realm must render unchanged (' + a + ' vs ' + b + ')');
+      const pa = frame('pokemon', 'junkie', 1), pb = stubbed(() => frame('pokemon', 'junkie', 1));
+      assert(pa === pb, 'the pokemon skin must render unchanged');
+      const g1 = frame('aetherfall', 'junkie', 1), g2 = stubbed(() => frame('aetherfall', 'junkie', 1));
+      assert(g1 !== g2, 'the fixture must be able to SEE a flightscape (Greenspell differs from stubbed)');
+      return 'aetherfall junkie only · ' + names.join('/') + ' (near ' + near.ew + 'px edges) · calm zone + luminance caps · seeded bake (0 random calls) · 320 frames 0 gameRand · rung-3 plate · realm 2 + pokemon pixel-identical';
+    } finally {
+      SKIN = realSkin; flightscapeFor = realFor; SETTINGS.fx = fx0; SETTINGS.reduceFlash = rf0; G.megaT = 0;
+      bgGen = -1; bgPlateKey = ''; forceViewport(w0, h0);
+    }
+  });
+
   // ---- runner -------------------------------------------------------------
   async function main() {
     await tick();

@@ -611,8 +611,6 @@ function drawBackground() {
     bgDimWash();
     return;
   }
-  ctx.drawImage(bgSky, 0, 0, W, H);
-  const par = (G.paddle.x - W / 2) / (W / 2); // parallax from paddle position
   // ---- STARFIGHTER IS A FLIGHT: once the stage is live the ground falls
   // away (the landmarks sink and fade over the first seconds — a take-off)
   // and the star field streams past, near stars racing as streaks. The
@@ -621,6 +619,15 @@ function drawBackground() {
   // written, and no gameRand is involved.
   const flight = !onMenu && G.mode === 'junkie';
   const lift = flight ? flightLift() : 0;
+  // AETHERFALL FLIGHTSCAPE (scenery.js): the realm seen from above scrolls
+  // in as the landmarks sink. Null for any realm without a painter, the
+  // other skin and the other modes — those draw exactly as before.
+  const fs = flight ? flightscapeFor(genIdx) : null;
+  // airborne over a flightscape the sky and the wash are adjacent: one
+  // pre-composited plate instead of two full screens
+  const fsBase = !!fs && lift >= 0.995;
+  ctx.drawImage(fsBase ? flightBasePlate() : bgSky, 0, 0, W, H);
+  const par = (G.paddle.x - W / 2) / (W / 2); // parallax from paddle position
   if (flight) { /* the star field streams OVER the deep wash — drawn below */
   } else if (SCENE_DARK > 0.05) for (const s of stars) {
     // stars only shine as dark as the scene allows — never at noon
@@ -637,7 +644,8 @@ function drawBackground() {
   }
   // combat contrast wash + atmosphere (one cached canvas since AFT-025) —
   // bright skies never swallow the sprites; the menu keeps its postcard look
-  if (!onMenu && bgWash) ctx.drawImage(bgWash, 0, 0, W, H);
+  if (!onMenu && bgWash && !fsBase) ctx.drawImage(bgWash, 0, 0, W, H);
+  if (fs) drawFlightscape(ctx, fs, lift, par);
   if (flight) {
     ctx.fillStyle = '#dfe6ff';
     for (let pass = 0; pass < 2; pass++) for (const s of stars) {
@@ -663,7 +671,9 @@ let bgPlate = null, bgPlateKey = '';
 function backgroundPlate() {
   // STARFIGHTER: the plate is the flown sky (no landmarks) once airborne
   const flown = G.mode === 'junkie' && flightLift() > 0.5;
-  const key = bgGen + '|' + W + 'x' + H + (flown ? '|f' : '');
+  // the realm's flightscape freezes into the flown plate (every layer, scroll 0)
+  const fs = flown && G.state !== 'menu' && G.state !== 'dex' ? flightscapeFor(regionIdx(G.level)) : null;
+  const key = bgGen + '|' + W + 'x' + H + (flown ? '|f' : '') + (fs ? '|fs' + fsBakeKey + '|' + fsWashSov : '');
   if (bgPlateKey === key && bgPlate) return bgPlate;
   bgPlateKey = key;
   bgPlate = document.createElement('canvas'); bgPlate.width = W; bgPlate.height = H;
@@ -681,6 +691,7 @@ function backgroundPlate() {
   if (!flown && SCENE_DARK > 0.05) plateStars();
   if (!flown) drawSceneryLayers(c, 0); // the far range folds into the plate too (frozen)
   if (bgWash) c.drawImage(bgWash, 0, 0, W, H);
+  if (fs) drawFlightscape(c, fs, 1, 0, { still: true });
   if (flown) plateStars(); // the flown sky's stars sit OVER its deep wash
   return bgPlate;
 }
