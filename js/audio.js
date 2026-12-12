@@ -482,7 +482,7 @@ const MUSIC_SONGS = Object.freeze({
 });
 // WHICH SONG THE TITLE SCREEN PLAYS: 'menu' (the orchestral OVERTURE),
 // 'menuHeroic' (IGNITION) or 'menuDark' (DEAD ORBIT). One line to change.
-const MUSIC_MENU = 'menu';
+const MUSIC_MENU = 'menuDark'; // DEAD ORBIT — the owner's pick, 2026-12-12
 // per-section mix levels: lead · pad · drums · bass · harp
 const SONG_LEVELS = {
   INTRO: [0.6, 0.8, 0.45, 0.5, 0.95], RISER: [0.6, 0.85, 0.75, 0.85, 0],
