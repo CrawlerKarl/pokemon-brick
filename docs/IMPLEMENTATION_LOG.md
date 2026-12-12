@@ -5,6 +5,45 @@ decisions. Newest entries first. Roadmap: `FULL_GAME_ROADMAP.md`.
 
 ---
 
+## 2026-12-12 — THE TYPE SYSTEM, and fewer words
+
+**Owner** (after the readability pass went live): "I think that the text is
+just hard to read. Maybe we re-examine the fonts. On this one the letters
+just run into each other. Also, I feel like there are too many words on the
+screen. Especially on the step two of two screen."
+
+**Fonts.** The game set every label in Orbitron at weight 800–900. Orbitron
+is a wide display face with tight sidebearings; making it 15% larger did
+not stop small heavy caps from closing up. `typeResolve` (setup.js) now
+splits the type in the one font interception: under 15.5px effective → the
+device's UI sans (`system-ui` stack) at 700/600 with 4.5% tracking; 15.5px
+and up → Orbitron with 3% tracking, 900 only from 20px. Call sites are
+unchanged. `fitLabel` forces the face chosen for the requested size while
+it shrinks, so a row of buttons cannot split between faces. No font file
+was added (the game stays dependency-free and offline).
+
+**Words.** Challenge screen: header is "CHOOSE YOUR CHALLENGE" (no "STEP 2
+OF 2 ·"); the vessel recap has no ability sentence; LIGHT and DARK are a
+name + three words (the satellite sentences are gone, cards back to ≤78px);
+UNSWORN has no sub-label; difficulty cards are name + HP pips + one tone
+word; PRACTICE and LAUNCH have no sub-lines; the oath prompt is "PICK AN
+OATH ↑". Vessel select: header shortened, no button sub-lines, the
+archetype phrase wraps instead of ellipsizing, the evolution line is
+desktop-only. Drafts: one footer line on phones, no "TAP ONE TO INSPECT" /
+"JOURNAL" sub-lines on touch. Results: no flavour quote on phones, no "TAP
+ANYWHERE". Pause: no "TAP TO MUTE" / "OR TAP ANYWHERE". The charge tutor
+("HOLD FIRE — CHARGE A SHOT") was still docked beside the fire button — it
+now uses the top lane on touch.
+
+**Checked.** Suite 150/150 (type-system assertions added to the readability
+test), gate green, 68 scenes contained. Looked at, phone portrait:
+challenge, vessel select, a draft, results, game over, live play with the
+charge tutor. **Not checked:** a real phone — and the label face differs by
+device (Roboto on Android, San Francisco on Apple), so the owner's Pixel
+will not match these Mac-rendered screenshots exactly.
+
+---
+
 ## 2026-12-12 — READABILITY: phone text baseline, readable greys, banners out from under the thumb
 
 **Owner.** "So much of the text is too small, light, gray and difficult to

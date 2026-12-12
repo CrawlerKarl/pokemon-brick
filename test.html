@@ -7885,6 +7885,23 @@ window.requestAnimationFrame = function () { return 0; };
       const ratio = (a, b2) => { const x = lum(a), y = lum(b2); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
       const panel = '#212a4a'; // the LIGHTEST panel fill (panelLift) — the hardest case
       for (const k of ['ink', 'sub', 'mute']) assert(ratio(UI[k], panel) >= 4.5, 'UI.' + k + ' is ' + ratio(UI[k], panel).toFixed(2) + ':1 on a lifted panel');
+      // 6) THE TYPE SYSTEM: Orbitron is the display face only; small labels
+      // are a tracked UI sans, so their letters stay apart
+      const lab = typeResolve('900 10px Orbitron, sans-serif', 1.15);
+      assert(/^700 11\.5px system-ui/.test(lab.font) && parseFloat(lab.ls) > 0.3, 'a small label must be a calmer-weight tracked sans (got ' + lab.font + ' / ' + lab.ls + ')');
+      const disp = typeResolve('900 22px Orbitron, sans-serif', 1);
+      assert(/^900 22px Orbitron/.test(disp.font) && parseFloat(disp.ls) > 0, 'a headline stays Orbitron 900, opened with tracking (got ' + disp.font + ')');
+      assert(/^800 16px Orbitron/.test(typeResolve('900 16px Orbitron, sans-serif', 1).font), 'mid display sizes drop from 900 to 800');
+      assert(/^600 13\.8px Verdana/.test(typeResolve("600 12px Verdana, 'Segoe UI', system-ui, sans-serif", 1.15).font), 'body copy keeps its own face and weight');
+      assert(/Orbitron/.test(typeResolve('900 10px Orbitron, sans-serif', 1, 'display').font) && !/Orbitron/.test(typeResolve('900 22px Orbitron, sans-serif', 1, 'label').font),
+        'a forced face must win over the size rule');
+      assert(typeFaceFor(14) === 'display' && typeFaceFor(12) === 'label', 'on a phone a 14px request is display, a 12px request is a label');
+      fitLabel('A LONG BUTTON LABEL THAT MUST SHRINK', 200, 100, { size: 14, min: 9, maxW: 90 });
+      assert(TYPE_FORCE === null, 'fitLabel must release the face it held');
+      ctx.font = '900 10px Orbitron, sans-serif';
+      assert(!/Orbitron/i.test(ctx.font), 'the main context must set small labels in the UI sans (got ' + ctx.font + ')');
+      ctx.font = '900 24px Orbitron, sans-serif';
+      assert(/Orbitron/i.test(ctx.font), 'and headlines in Orbitron (got ' + ctx.font + ')');
       // 5) mouse play keeps its banner placement; the touch lane is opt-in by device
       assert(IS_TOUCH || uiTopLaneY() === null, 'the top lane must not move banners for mouse play');
       return 'desktop 1× · landscape 1.08× · portrait 1.15× · exact scaling · floor 8 · sub ' + ratio(UI.sub, panel).toFixed(1) + ':1 · mute ' + ratio(UI.mute, panel).toFixed(1) + ':1';

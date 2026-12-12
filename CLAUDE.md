@@ -971,6 +971,24 @@ phone — flag anything only verifiable there.
   "low band between the formation and the ship" was exactly under it.
   Mouse play and short landscape keep their old placements. The system's
   reduce-motion setting also switches the UI transitions off.
+- **Two faces, one rule (the type system, owner 2026-12-12: "the letters
+  just run into each other… too many words on the screen").** Orbitron is
+  a wide DISPLAY face; below title size, and at weight 800–900, its strokes
+  close into a bar. `typeResolve` (setup.js, inside the one font
+  interception) therefore sets anything under 15.5px effective in the
+  device's UI sans (`TYPE_LABEL_FAMILY`) at a calmer weight with tracking,
+  keeps Orbitron for 15.5px and up (900 only from 20px), and applies a
+  matching canvas `letterSpacing`. Code still asks for
+  `'800 10px Orbitron, sans-serif'` everywhere — never hardcode the label
+  family at a call site. `fitLabel` picks the face from the size it was
+  ASKED for and holds it while shrinking (`TYPE_FORCE`), so sibling labels
+  never mix faces. And **fewer words**: a button carries one line on touch
+  (no "TAP ANYWHERE" / "NEXT · …" sub-lines), the setup header is the task
+  alone (the step bar shows the step), an oath card is its name + three
+  words, a difficulty card is name + HP pips + one tone word, the step-2
+  recap has no ability sentence, a phone draft card has one footer line,
+  and the results flavour quote is desktop-only. Before adding a second
+  line of copy to any control, ask whether the screen works without it.
 - **STARFIGHTER flies over a deep stage (AFT-029).** In junkie the scene
   wash is near-opaque with the realm accent in its lower third, landmarks
   take off (`flightLift()`), and the star field streams OVER the wash. All
