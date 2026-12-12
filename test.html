@@ -4134,6 +4134,15 @@ window.requestAnimationFrame = function () { return 0; };
           settingsPage = p0;
         }
         for (let i = 0; i < 3; i++) rects['upgrade(' + i + ')'] = U.card(i);
+        // 2026-12-12: the draft ROUTE panel shares the layout — inside the
+        // viewport and clear of every card, the build strip and the action bar
+        if (U.route) {
+          rects.draftRoute = U.route;
+          const ov = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+          for (const [k, r] of [['card0', U.card(0)], ['card1', U.card(1)], ['card2', U.card(2)], ['meta', U.meta], ['confirm', U.confirm], ['map', U.map]]) {
+            if (r && ov(U.route, r)) bad.push(w + '×' + h + ' draft route overlaps ' + k);
+          }
+        }
         // constellation nodes may OVERFLOW small viewports by design (the
         // compact chart enforces a big minimum scale and pans instead) — the
         // guarantee is that the camera can bring every node inside the map box
@@ -6829,6 +6838,47 @@ window.requestAnimationFrame = function () { return 0; };
       assert(ERR.length === e0, 'card render threw: ' + ERR.slice(e0).join(' | '));
       return '3 hands × full anatomy · stacked fit at 390×844 · meta row + INSTALL contained';
     } finally { W = w0; H = h0; G.upgradeChoices = null; resize(); }
+  });
+
+  test('2026-12-12: effect pills, the draft route, no ring over the journal', async () => {
+    SETTINGS.mode = 'junkie';
+    resetRun(1, true, { seed: 'ROUTE-1' });
+    // 1) the clause split — one effect per pill, prose stays prose
+    const cl = effectClauses('BOLTS 30% WIDER · DAMAGE +15% · CHARGE BUILDS 35% FASTER');
+    assert(cl.length === 3 && cl[2] === 'CHARGE BUILDS 35% FASTER', 'clauses: ' + JSON.stringify(cl));
+    assert(effectClauses('TWO RELICS FLY ON OFFSET ARCS').length === 1, 'a single sentence split');
+    const P = effectPillLayout(cl, 280, 200, { size: 10.5, min: 8.5 });
+    assert(P.ok && P.rows.flat().length === 3 && P.rows.flat().every(p => !p.two), 'the three pills did not lay out on single lines');
+    // 2) the route reads the REAL gates and leaves no trace on the build
+    G.starterLvl = 1;
+    advancePath('arsenal');
+    const snap = JSON.stringify({ p: G.path, u: G.upg, s: G.stacks });
+    const c = attuneTierChoice('impact');
+    const R = webRouteFor(c);
+    assert(JSON.stringify({ p: G.path, u: G.upg, s: G.stacks }) === snap, 'webRouteFor mutated the build');
+    assert(R && R.steps.length >= 2, 'no route for a tier pick');
+    assert(R.steps[0].kind === 'tier' && R.steps[0].name === junkieTierName('impact', 1), 'the next rank is not first');
+    const cal = R.steps.find(s => s.key === 'calibrated');
+    assert(cal && cal.needs.length === 1 && cal.needs[0] === 'FORM II', 'CALIBRATED BARRAGE should need only FORM II: ' + JSON.stringify(cal && cal.needs));
+    G.starterLvl = 2;
+    const cal2 = webRouteFor(c).steps.find(s => s.key === 'calibrated');
+    assert(cal2 && cal2.state === 'ready', 'at Form II the bridge should read READY');
+    assert(webRouteFor({ reforge: { pathKey: 'arsenal' } }) === null, 'a refund has no route');
+    // 3) the card selection ring never travels across the open journal
+    G.upgradeChoices = [c, attuneTierChoice('bond'), attuneTierChoice('prism')];
+    G.state = 'upgrade'; G.stateT = 2; draftSel = 1;
+    const L = upgradeLayout();
+    UI_RINGS.length = 0;
+    const hold0 = UIM.hold; UIM.hold = 77;
+    try {
+      upgradeTreeOpen = false; drawAttunementCard(G.upgradeChoices[0], L.card(0), 1, 1); // seed the lens at card 0
+      upgradeTreeOpen = true; drawAttunementCard(G.upgradeChoices[1], L.card(1), 1, 1);
+      assert(UI_RINGS.length === 0, 'the draft ring was queued while the journal is open');
+      // control: on the card screen itself the ring still travels
+      upgradeTreeOpen = false; drawAttunementCard(G.upgradeChoices[1], L.card(1), 1, 1);
+      if (UI_TRANS) assert(UI_RINGS.length === 6, 'the card-screen selection ring stopped travelling');
+    } finally { UIM.hold = hold0; upgradeTreeOpen = false; UI_RINGS.length = 0; draftSel = null; G.upgradeChoices = null; G.state = 'menu'; }
+    return 'pills split + fit · route gate-true and state-neutral · ring suppressed under the journal';
   });
 
   test('AFT-024: resonance — curated opening, four-path cap, anti-farm, hand width', async () => {

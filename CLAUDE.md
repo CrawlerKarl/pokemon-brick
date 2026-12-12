@@ -861,6 +861,33 @@ phone — flag anything only verifiable there.
   hit-testing share the rects); locked fusions stay compact silhouettes
   until 2 ranks in both paths, connectors draw ONLY for owned/offered/
   selected fusions, and the detail panel states exact lock reasons.
+- **Effects are PILLS, the draft shows the ROUTE, symbols are outlined
+  (owner, 2026-12-12).** (1) An upgrade's effect copy that is a run of
+  `' · '` clauses draws through `uiEffectPills` (render.js): one clause per
+  pill, each on ONE line, flowed onto rows; the set shrinks together to the
+  floor, a too-long clause wraps INSIDE its own pill, and if the set still
+  cannot fit it falls back to prose — never a clause cut mid-phrase. Draft
+  cards and both journal detail panels use it; a single sentence stays prose.
+  New effect copy should be written as short `·`-joined clauses. On a phone
+  journal sheet the rig-tell lines YIELD to the pills. (2) The draft sheet's
+  spare room carries THE ROUTE (`drawDraftRoute`, rect `upgradeLayout().route`
+  — phones: rows above the build strip; desktop/tablet: a cell row under the
+  cards; short landscape and 5-card phone hands: none). It shows, for the
+  focused offer, the next rank and the nearest transformations with exactly
+  what is missing — `webRouteFor` (data.js) applies the offer to G.path/G.upg
+  HYPOTHETICALLY inside try/finally and reads the real gates (Form, ranks,
+  capstone, bridge, MAX 2 FUSIONS / MAX 1 APEX). It installs nothing, takes no
+  taps, never touches gameRand or the dealer; undiscovered fusions stay `???`.
+  (3) Every upgrade badge (`iconBadge`) bakes its glyph over a DARK OUTLINE,
+  so a white symbol reads on gold/pale badges; glyphs are baked on their own
+  canvas (their cut-outs no longer punch holes in the disc). Upgrade `icon`s
+  name what the upgrade DOES (shell, twinbolt, blast, pierce, lens, glaive,
+  recall, orbit, crown, meteor, vortex, implode, drones, squadron, bell,
+  comet, hexwall, mirror, lance, gatling, bulwark, shieldregen, mystery) —
+  never borrow a pickup/type icon that means something else. (4) The draft
+  card's travelling selection ring (`uiSelRing('draft-card')`) is suppressed
+  while the journal is open — it used to glide a box in the upgrade's colour
+  across the journal whenever an offered node was tapped. Suite-locked.
 - **The upgrade web owns a real camera.** `treeZoom` starts at 1.15 desktop /
   1.30 touch and clamps to 0.65–1.85. Drag anywhere on the map to pan; wheel or
   two-finger pinch zooms around the pointer/midpoint. The − / + / FIT / FOCUS
