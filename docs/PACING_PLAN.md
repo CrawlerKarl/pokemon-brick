@@ -11,6 +11,8 @@ have and what it is doing.
 
 ---
 
+> **OWNER DECISIONS (2026-12-12):** **C — Rounds.** Quick picks in the middle of stage 1 of realms 1–2: **yes**. Late realms at **3–4 minutes**: yes. **Upgrade visibility goes first** (build strip, proving shot, "what you will see" line), then A's steps, then the rest of C.
+
 ## 1. One-screen summary — decide from here
 
 ### What is wrong today (measured)
