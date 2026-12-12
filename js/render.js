@@ -780,8 +780,31 @@ function iconBadge(glyph, color, r, tone = 'lit') {
   // bright rim
   cc.beginPath(); cc.arc(cx, cy, r - 0.5, 0, Math.PI * 2);
   cc.lineWidth = Math.max(1, r * 0.08); cc.strokeStyle = `rgba(255,255,255,${dim ? 0.18 : 0.35})`; cc.stroke();
-  // the symbol, white for contrast on the colored body
-  drawGlyph(cc, glyph, cx, cy + r * 0.02, r * 0.6, dim ? 'rgba(255,255,255,0.72)' : '#ffffff');
+  // the symbol, white on the coloured body — over a DARK OUTLINE (2026-12-12,
+  // owner: "hard to make out against a bright background"): a white glyph on
+  // a gold or pale-cyan disc all but vanished. The glyph is baked on its own
+  // canvas (its destination-out cut-outs used to punch holes through the
+  // disc), a dark copy is stamped around it as an outline, then the white
+  // glyph lands on top. Baked once per badge — no per-frame cost.
+  const gw = document.createElement('canvas'); gw.width = gw.height = size;
+  const gx = gw.getContext('2d');
+  drawGlyph(gx, glyph, cx, cy + r * 0.02, r * 0.6, '#ffffff');
+  const gd = document.createElement('canvas'); gd.width = gd.height = size;
+  const gdx = gd.getContext('2d');
+  gdx.drawImage(gw, 0, 0);
+  gdx.globalCompositeOperation = 'source-in';
+  gdx.fillStyle = '#050a1c'; gdx.fillRect(0, 0, size, size);
+  cc.save();
+  cc.beginPath(); cc.arc(cx, cy, r - 0.5, 0, Math.PI * 2); cc.clip();
+  const ow = Math.max(1, r * 0.11);
+  cc.globalAlpha = dim ? 0.5 : 0.62;
+  for (let k = 0; k < 8; k++) {
+    const a = k * Math.PI / 4;
+    cc.drawImage(gd, Math.cos(a) * ow, Math.sin(a) * ow + ow * 0.35);
+  }
+  cc.globalAlpha = dim ? 0.78 : 1;
+  cc.drawImage(gw, 0, 0);
+  cc.restore();
   fxCache[ck] = c;
   return c;
 }
@@ -7775,6 +7798,16 @@ function fitLabel(text, x, y, o = {}) {
   if (zoneLog) { b.zone = o.zone || null; zoneLog.push(b); }
   return b;
 }
+// would fitLabel set `text` WHOLE within maxW at `size` (no ellipsis)? —
+// secondary copy asks before drawing, and collapses instead of truncating
+function labelFitsAt(text, maxW, size, weight = 800) {
+  const force0 = TYPE_FORCE;
+  TYPE_FORCE = typeFaceFor(size);
+  ctx.font = `${weight} ${size}px Orbitron, sans-serif`;
+  const ok = ctx.measureText(String(text)).width <= maxW;
+  TYPE_FORCE = force0;
+  return ok;
+}
 // AFT-022 F2: greedy word wrap at a fixed size — the shared computation
 // behind fitLabelWrap and its line-count predictor (the two must agree, or
 // a band sized by the predictor draws a different number of lines).
@@ -10504,8 +10537,11 @@ function drawTreeCameraControls(T) {
     }
   }
   const last = T.list, room = treeListMode && treeListLayout(T).inline ? 0 : T.map.x + T.map.w - (last.x + last.w + 14);
-  if (room > 96) fitLabel(treeListMode ? 'DRAG SCROLLS' : Math.round(treeZoom * 100) + '% · DRAG · PINCH',
-    last.x + last.w + 8, last.y + last.h / 2 + 1, { size: 8.5, min: 7, weight: 700, color: UI.mute, align: 'left', maxW: room });
+  // the camera hint is secondary: the longest form that fits WHOLE, never
+  // an ellipsized "130% · DRAG · PI…"
+  const camHint = treeListMode ? ['DRAG SCROLLS'] : [Math.round(treeZoom * 100) + '% · DRAG · PINCH', Math.round(treeZoom * 100) + '%'];
+  const ch = camHint.find(t => labelFitsAt(t, room, 8, 700));
+  if (room > 30 && ch) fitLabel(ch, last.x + last.w + 8, last.y + last.h / 2 + 1, { size: 8.5, min: 8, weight: 700, color: UI.mute, align: 'left', maxW: room });
   ctx.restore();
 }
 
@@ -10524,10 +10560,33 @@ function drawTreeDetailButtons(T, offered, chosen, offer, accent) {
   const hasHand = !!G.upgradeChoices;
   // the return slab turns PRIMARY (in the picked offer's colour) once an
   // offer is selected — the one action that leads to its install
-  uiButton(cf, hasHand ? (chosen ? 'BACK TO CARDS — INSTALL THERE' : 'BACK TO CARDS') : 'CLOSE JOURNAL',
+  const backLong = 'BACK TO CARDS — INSTALL THERE'; // phones: the short form, never "INST…"
+  uiButton(cf, hasHand ? (chosen ? (labelFitsAt(backLong, cf.w - 18, 10, 900) ? backLong : 'BACK TO INSTALL') : 'BACK TO CARDS') : 'CLOSE JOURNAL',
     { primary: chosen, accent: chosen ? accent : UI.ink, size: 11 });
 }
 
+// the detail sheet's three header lines (heading · name · status) beside
+// the badge — fitted labels (shrink, then ellipsize), never fillText's
+// maxWidth squish, which crushed long fusion headings into a smear
+function drawTreeDetailHead(T, d, pad, iconSize, heading, color, name, status, statusCol) {
+  const tx = d.x + pad + iconSize + 9, tw = d.w - pad * 2 - iconSize - 10;
+  ctx.textBaseline = 'middle';
+  fitLabel(heading, tx, d.y + pad + 7, { size: 9, min: 8, weight: 800, color, align: 'left', maxW: tw });
+  fitLabel(name, tx, d.y + pad + 25, { size: T.compact ? 15 : Math.min(18, d.w / 19), min: 10, weight: 900, color: UI.ink, align: 'left', maxW: tw });
+  fitLabel(status, tx, d.y + pad + (T.compact ? 40 : 45), { size: 8.5, min: 8, weight: 800, color: statusCol, align: 'left', maxW: tw });
+}
+// the effect copy: pills for a clause run, wrapped prose otherwise
+// `spare` is room the optional rig-tell lines below may cede: on a phone
+// sheet the effects outrank the flavour (the tell yields, the pills stay)
+function treeDetailDesc(text, x, y, w, maxH, T, color, spare = 0) {
+  ctx.save();
+  const o = { size: T.compact ? 11 : 12, min: 9, color, ink: UI.ink, prose: UI.ink, weight: 650 };
+  const cl = effectClauses(text);
+  if (spare > 0 && cl.length >= 2 && !effectPillLayout(cl, w, maxH, o).ok && effectPillLayout(cl, w, maxH + spare, o).ok) maxH += spare;
+  const h = uiEffectPills(text, x, y, w, maxH, o);
+  ctx.restore();
+  return h;
+}
 // Detail panel for the WEB nodes (bridges / superskills / satellites): name,
 // exact state, effect in THIS mode, the rig tells, and — when locked — every
 // unmet requirement spelled out. No guide required.
@@ -10599,27 +10658,21 @@ function drawTreeDetailWeb(T) {
   ctx.globalAlpha = detailState === 'offered' ? 1 : detailState === 'owned' ? 0.84 : detailState === 'reachable' ? 0.6 : 0.42;
   ctx.drawImage(db, d.x + pad, d.y + pad, iconSize, iconSize);
   ctx.globalAlpha = 1;
+  drawTreeDetailHead(T, d, pad, iconSize, heading, color, name, status, statusCol);
   ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-  ctx.font = `800 ${T.compact ? 9 : 9}px Orbitron, sans-serif`; ctx.fillStyle = color;
-  ctx.fillText(heading, d.x + pad + iconSize + 9, d.y + pad + 2, d.w - pad * 2 - iconSize - 10);
-  ctx.font = `900 ${T.compact ? 15 : Math.min(18, d.w / 19)}px Orbitron, sans-serif`; ctx.fillStyle = UI.ink;
-  ctx.fillText(name, d.x + pad + iconSize + 9, d.y + pad + 17, d.w - pad * 2 - iconSize - 10);
-  ctx.font = `800 ${T.compact ? 8.5 : 8}px Orbitron, sans-serif`; ctx.fillStyle = statusCol;
-  ctx.fillText(status, d.x + pad + iconSize + 9, d.y + pad + (T.compact ? 34 : 39), d.w - pad * 2 - iconSize - 10);
 
   let y = d.y + pad + Math.max(iconSize + 8, 54);
-  // description at body size with a height-aware line budget — same rule as
-  // the tier panel (the lock list below keeps first claim on its rows)
+  // description at body size with a height-aware budget — same rule as the
+  // tier panel (the lock list below keeps first claim on its rows); a run of
+  // ' · ' clauses reads as EFFECT PILLS, one effect per pill
   const lineH = T.compact ? 16 : 18;
-  ctx.font = bodyFont(T.compact ? 12 : 13, 650); ctx.fillStyle = UI.ink;
   const rowH = T.compact ? 13 : 14;
   const reserveW = locks.length
     ? rowH + Math.min(4, locks.length) * rowH + 10
     : rowH + (T.sideDetail ? 2 : 1) * rowH + (T.sideDetail && proc ? 2 * rowH + 8 : 10);
-  const maxDescW = Math.max(2, Math.floor((T.reroll.y - 10 - y - reserveW) / lineH));
-  const descLines = wrapText(desc, d.w - pad * 2).slice(0, maxDescW);
-  descLines.forEach((line, li) => ctx.fillText(line, d.x + pad, y + li * lineH, d.w - pad * 2));
-  y += descLines.length * lineH + (T.compact ? 5 : 10);
+  y += treeDetailDesc(desc, d.x + pad, y, d.w - pad * 2, Math.max(2 * lineH, T.reroll.y - 10 - y - reserveW), T, color,
+    locks.length || T.sideDetail ? 0 : rowH * 2) + (T.compact ? 5 : 10);
+  ctx.textAlign = 'left'; ctx.textBaseline = 'top';
 
   if (locks.length) {
     // exact lock reasons — the player never needs a guide to see the route
@@ -10635,7 +10688,7 @@ function drawTreeDetailWeb(T) {
       y += rowH;
     }
     y += 4;
-  } else {
+  } else if (y + rowH * 2 <= T.reroll.y - 4) { // the rig tell yields to the effects
     ctx.font = `800 ${T.compact ? 8.5 : 8}px Orbitron, sans-serif`; ctx.fillStyle = color;
     ctx.fillText(G.mode === 'junkie' ? 'VISIBLE ON PILOT' : 'VISIBLE ON RIG', d.x + pad, y, d.w - pad * 2);
     y += T.compact ? 13 : 14;
@@ -10676,33 +10729,30 @@ function drawTreeDetail(T) {
   ctx.globalAlpha = detailState === 'offered' ? 1 : detailState === 'owned' ? 0.84 : 0.58;
   ctx.drawImage(db, d.x + pad, d.y + pad, iconSize, iconSize);
   ctx.globalAlpha = 1;
+  drawTreeDetailHead(T, d, pad, iconSize, skinPathName(pk) + ' · ' + pathRole(pk) + ' · TIER ' + (ti + 1) + '/4' + (ti === 3 ? ' · CAPSTONE' : ''),
+    P.color, junkieTierName(pk, ti), status, statusCol);
   ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-  ctx.font = `800 ${T.compact ? 9 : 9}px Orbitron, sans-serif`; ctx.fillStyle = P.color;
-  ctx.fillText(skinPathName(pk) + ' · ' + pathRole(pk) + ' · TIER ' + (ti + 1) + '/4' + (ti === 3 ? ' · CAPSTONE' : ''), d.x + pad + iconSize + 9, d.y + pad + 2, d.w - pad * 2 - iconSize - 10);
-  ctx.font = `900 ${T.compact ? 15 : Math.min(18, d.w / 19)}px Orbitron, sans-serif`; ctx.fillStyle = UI.ink;
-  ctx.fillText(junkieTierName(pk, ti), d.x + pad + iconSize + 9, d.y + pad + 17, d.w - pad * 2 - iconSize - 10);
-  ctx.font = `800 ${T.compact ? 8.5 : 8}px Orbitron, sans-serif`; ctx.fillStyle = statusCol;
-  ctx.fillText(status, d.x + pad + iconSize + 9, d.y + pad + (T.compact ? 34 : 39), d.w - pad * 2 - iconSize - 10);
 
   let y = d.y + pad + Math.max(iconSize + 8, 54);
-  // the description is the panel's PAYLOAD: body size, and as many lines as
+  // the description is the panel's PAYLOAD: body size, and as much room as
   // the sheet's real height allows (tall maps reclaim a dead band into this
-  // panel — the old fixed 3-line cap left that space blank)
+  // panel — the old fixed 3-line cap left that space blank); a run of ' · '
+  // clauses reads as EFFECT PILLS, one effect per pill
   const lineH = T.compact ? 16 : 18;
-  ctx.font = bodyFont(T.compact ? 12 : 13, 650); ctx.fillStyle = UI.ink;
   const reserveT = (T.compact ? 13 : 14) + (T.sideDetail ? 3 : 1) * (T.compact ? 13 : 14) + (T.sideDetail ? 118 : 16);
-  const maxDescT = Math.max(2, Math.floor((T.reroll.y - 10 - y - reserveT) / lineH));
-  const descLines = wrapText(tierDesc(pk, ti), d.w - pad * 2).slice(0, maxDescT);
-  descLines.forEach((line, li) => ctx.fillText(line, d.x + pad, y + li * lineH, d.w - pad * 2));
-  y += descLines.length * lineH + (T.compact ? 5 : 10);
+  y += treeDetailDesc(tierDesc(pk, ti), d.x + pad, y, d.w - pad * 2, Math.max(2 * lineH, T.reroll.y - 10 - y - reserveT), T, P.color,
+    T.sideDetail ? 0 : (T.compact ? 13 : 14) * 2) + (T.compact ? 5 : 10);
+  ctx.textAlign = 'left'; ctx.textBaseline = 'top';
 
-  ctx.font = `800 ${T.compact ? 8.5 : 8}px Orbitron, sans-serif`; ctx.fillStyle = P.color;
-  ctx.fillText(G.mode === 'junkie' ? 'VISIBLE ON PILOT' : 'VISIBLE ON RIG', d.x + pad, y, d.w - pad * 2);
-  y += T.compact ? 13 : 14;
-  ctx.font = bodyFont(10.5, 650); ctx.fillStyle = UI.sub;
-  const visualLines = wrapText(tier.visual || P.tell, d.w - pad * 2).slice(0, T.sideDetail ? 3 : 1);
-  visualLines.forEach((line, li) => ctx.fillText(line, d.x + pad, y + li * (T.compact ? 13 : 14), d.w - pad * 2));
-  y += visualLines.length * (T.compact ? 13 : 14) + 7;
+  if (y + (T.compact ? 26 : 28) <= T.reroll.y - 4) { // the rig tell yields to the effects
+    ctx.font = `800 ${T.compact ? 8.5 : 8}px Orbitron, sans-serif`; ctx.fillStyle = P.color;
+    ctx.fillText(G.mode === 'junkie' ? 'VISIBLE ON PILOT' : 'VISIBLE ON RIG', d.x + pad, y, d.w - pad * 2);
+    y += T.compact ? 13 : 14;
+    ctx.font = bodyFont(10.5, 650); ctx.fillStyle = UI.sub;
+    const visualLines = wrapText(tier.visual || P.tell, d.w - pad * 2).slice(0, T.sideDetail ? 3 : 1);
+    visualLines.forEach((line, li) => ctx.fillText(line, d.x + pad, y + li * (T.compact ? 13 : 14), d.w - pad * 2));
+    y += visualLines.length * (T.compact ? 13 : 14) + 7;
+  }
 
   if (T.sideDetail && choice) {
     ctx.font = '800 7.5px Orbitron, sans-serif'; ctx.fillStyle = '#80d8ff';
@@ -11360,6 +11410,74 @@ function uiTextBlock(text, x, y, w, maxH, o = {}) {
   ctx.textAlign = pa;
   return used;
 }
+// EFFECT PILLS (2026-12-12, owner: "RAM PLATING · CHARGE BUILDS 35% FASTER
+// wraps to the next line — each effect could be in its own pill box"). An
+// upgrade's effect copy is a run of clauses joined with ' · '; wrapped as
+// prose, a clause broke mid-phrase across lines. Here every clause is ONE
+// pill on ONE line, flowed onto rows. The whole set shrinks together toward
+// the readable floor to fit its box; a clause too long for a full-width pill
+// even at the floor (rare) wraps INSIDE its own pill, never across pills.
+// A single-clause sentence is prose and keeps uiTextBlock. Render-only.
+function effectClauses(text) {
+  return String(text || '').split(/\s+·\s+/).map(s => s.trim()).filter(Boolean);
+}
+const PILL_FONT = "Verdana, 'Segoe UI', system-ui, sans-serif";
+function effectPillLayout(clauses, w, maxH, o = {}) {
+  const max = o.size || 10.5, min = Math.max(8, o.min || 8.5), gap = o.gap || 5;
+  for (let size = max; ; size = Math.max(min, size - 0.5)) {
+    ctx.font = `700 ${size}px ${PILL_FONT}`;
+    const ph = Math.round(size * 1.3 + 7), padX = Math.round(size * 0.75);
+    const lineH = Math.round(size * 1.25);
+    const pills = clauses.map(t => {
+      const tw = ctx.measureText(t).width;
+      if (tw + padX * 2 <= w) return { t, w: Math.ceil(tw + padX * 2), h: ph, two: false };
+      return { t, w, h: ph + lineH, two: true }; // wraps inside its own pill
+    });
+    const rows = [];
+    let row = null, rw = 0;
+    for (const p of pills) {
+      if (!row || rw + gap + p.w > w) { row = [p]; rows.push(row); rw = p.w; }
+      else { row.push(p); rw += gap + p.w; }
+    }
+    const h = rows.reduce((s, r) => s + Math.max(...r.map(p => p.h)), 0) + gap * (rows.length - 1);
+    if (h <= maxH || size <= min) return { size, rows, h, gap, ok: h <= maxH };
+  }
+}
+// draws the pills into the box {x,y,w,maxH}; returns the height used.
+// o: size, min, color (accent), ink, align ('left'|'center'), valign.
+function uiEffectPills(text, x, y, w, maxH, o = {}) {
+  const clauses = effectClauses(text);
+  const prose = { ...o, color: o.prose || '#d6deeb' };
+  if (clauses.length < 2 || w < 60) return uiTextBlock(text, x, y, w, maxH, prose);
+  const P = effectPillLayout(clauses, w, maxH, o);
+  if (!P.ok) return uiTextBlock(text, x, y, w, maxH, prose); // never clip a clause
+  const acc = o.color || UI.player;
+  const fill = fxCache['pillfill' + acc] || (fxCache['pillfill' + acc] = mixHex(acc.slice(0, 7), '#0b1024', 0.84));
+  let cy = y + (o.valign === 'middle' ? (maxH - P.h) / 2 : 0);
+  ctx.save();
+  for (const row of P.rows) {
+    const rw = row.reduce((s, p) => s + p.w, 0) + P.gap * (row.length - 1);
+    const rh = Math.max(...row.map(p => p.h));
+    let cx = o.align === 'center' ? x + (w - rw) / 2 : x;
+    for (const p of row) {
+      roundRect(cx, cy, p.w, p.h, Math.min(p.h / 2, 11));
+      ctx.fillStyle = fill; ctx.fill();
+      ctx.lineWidth = 1; ctx.strokeStyle = acc + '66'; ctx.stroke();
+      ctx.textBaseline = 'middle';
+      if (p.two) {
+        fitLabelWrap(p.t, cx + p.w / 2, cy + p.h / 2 - Math.round(P.size * 1.25) / 2,
+          { size: P.size, min: P.size, weight: 700, family: PILL_FONT, color: o.ink || UI.ink, maxW: p.w - 12, maxLines: 2 });
+      } else {
+        fitLabel(p.t, cx + p.w / 2, cy + p.h / 2 + 0.5,
+          { size: P.size, min: P.size, weight: 700, family: PILL_FONT, color: o.ink || UI.ink, maxW: p.w - 6 });
+      }
+      cx += p.w + P.gap;
+    }
+    cy += rh + P.gap;
+  }
+  ctx.restore();
+  return P.h;
+}
 // A numeral that counts up as the surface settles (presentation only).
 function uiCount(target, t, delay = 0.25, dur = 0.7) {
   const k = Math.max(0, Math.min(1, (t - delay) / dur));
@@ -11559,7 +11677,12 @@ function drawAttunementCard(c, r, i, a) {
   uiPanel(r.x, r.y, r.w, r.h, { accent: m.color, bar: row ? 'left' : 'top', sel, lift: sel || hov });
   uiSheen(r, UI.r);
   uiPressGlow(r, UI.r, cp);
-  if (sel) uiSelRing('draft-card', r, UI.r, m.color);
+  // the travelling selection ring is the CARD screen's — while the journal
+  // is open over the cards it must not run: tapping an offered node there
+  // moves draftSel, and the ring (flushed after every overlay) used to glide
+  // a box in the upgrade's colour up and down ACROSS the journal (owner,
+  // 2026-12-12: "an extra box that doesn't do any good")
+  if (sel && !upgradeTreeOpen) uiSelRing('draft-card', r, UI.r, m.color);
   ctx.globalAlpha = a * (draftSel != null && !sel ? 0.55 : 1);
   const badgeDisc = (x, y, br) => {
     ctx.beginPath(); ctx.arc(x, y, br + 6, 0, Math.PI * 2);
@@ -11578,7 +11701,7 @@ function drawAttunementCard(c, r, i, a) {
     if (r.h < 84) { // compact row (5-card hands on small phones): tag + name share
       // the first line so the effect sentence keeps two full lines
       fitLabel(m.name, tx + tagW + 8, y1, { size: 13, min: 9.5, weight: 900, color: UI.ink, align: 'left', maxW: tw - tagW - 8 - (sel ? 24 : 0) });
-      uiTextBlock(m.sentence, tx, r.y + 25, tw, r.h - 29, { size: 10, min: 8.5, color: body });
+      uiEffectPills(m.sentence, tx, r.y + 26, tw, r.h - 30, { size: 10, min: 8, color: m.color, ink: UI.ink });
       if (sel) uiStateIcon(r.x + r.w - 15, r.y + 15, 8, 'done', m.color);
       ctx.restore();
       return;
@@ -11588,7 +11711,7 @@ function drawAttunementCard(c, r, i, a) {
     fitLabel(m.name, tx, y2, { size: r.h >= 90 ? 15 : 13, min: 10, weight: 900, color: UI.ink, align: 'left', maxW: tw });
     const foot = r.h >= 80 && (m.delta || m.hint);
     const yB = r.y + r.h - 12;
-    uiTextBlock(m.sentence, tx, y2 + 10, tw, (foot ? yB - 8 : r.y + r.h - 6) - (y2 + 10), { size: r.h >= 112 ? 11.5 : 10.5, min: 9, color: body });
+    uiEffectPills(m.sentence, tx, y2 + 12, tw, (foot ? yB - 9 : r.y + r.h - 6) - (y2 + 12), { size: r.h >= 112 ? 11 : 10.5, min: 8.5, color: m.color, ink: UI.ink });
     if (foot) {
       // ONE readable line beats two cut-off fragments: the delta always gets
       // its full width; the synergy hint joins it only when both fit whole
@@ -11598,7 +11721,7 @@ function drawAttunementCard(c, r, i, a) {
       const hw = m.hint ? ctx.measureText(m.hint).width : 0;
       const both = !!(m.delta && m.hint) && W >= 560 && dw + hw + 14 <= tw;
       if (m.delta) fitLabel(m.delta, tx, yB, { size: 9.5, min: 8, weight: 900, color: m.color, align: 'left', maxW: both ? dw + 2 : tw });
-      if (m.hint && (both || !m.delta)) fitLabel(m.hint, both ? tx + tw : tx, yB, { size: 9, min: 8, weight: 700, color: UI.sub,
+      if (m.hint && (both || (!m.delta && labelFitsAt(m.hint, tw, 8, 700)))) fitLabel(m.hint, both ? tx + tw : tx, yB, { size: 9, min: 8, weight: 700, color: UI.sub,
         align: both ? 'right' : 'left', maxW: both ? hw + 2 : tw });
     }
   } else {
@@ -11627,10 +11750,12 @@ function drawAttunementCard(c, r, i, a) {
     const yHint = keyLine ? yKey - 17 : yKey;
     const yDelta = m.hint ? yHint - 15 : yHint;
     if (keyLine) fitLabel(sel ? '✓ SELECTED — ENTER INSTALLS' : 'PRESS ' + (i + 1), cx, yKey, { size: 8.5, min: 7, weight: 800, color: sel ? m.color : UI.mute, maxW: iw });
-    if (m.hint) fitLabel(m.hint, cx, yHint, { size: 8, min: 6.5, weight: 700, color: UI.mute, maxW: iw });
-    if (m.delta) fitLabel(m.delta, cx, yDelta, { size: 9, min: 7, weight: 900, color: m.color, maxW: iw });
+    // the synergy hint is secondary copy: it collapses rather than print as
+    // a cut-off fragment ("SYNERGY: MORE HITS BUILD SUR…" on landscape)
+    if (m.hint && labelFitsAt(m.hint, iw, 8, 700)) fitLabel(m.hint, cx, yHint, { size: 8.5, min: 8, weight: 700, color: UI.sub, maxW: iw });
+    if (m.delta) fitLabel(m.delta, cx, yDelta, { size: 9, min: 8, weight: 900, color: m.color, maxW: iw });
     const sTop = y + (compact ? 9 : 13), sBot = (m.delta ? yDelta : yHint) - (compact ? 9 : 13);
-    uiTextBlock(m.sentence, r.x + pad, sTop, iw, sBot - sTop, { size: compact ? 9.5 : 12, min: 8, color: body, align: 'center', valign: 'middle' });
+    uiEffectPills(m.sentence, r.x + pad, sTop, iw, sBot - sTop, { size: compact ? 9.5 : 11.5, min: 8, color: m.color, ink: UI.ink, align: 'center', valign: 'middle' });
   }
   if (sel) { // the selected card wears a check, top-right
     const kx = r.x + r.w - 15, ky = r.y + 15;
@@ -11769,6 +11894,101 @@ function drawForgeMenu(L, accent) {
     ctx.restore();
   }
 }
+// THE ROUTE PANEL (2026-12-12): the draft screen's spare room orients the
+// player in the web — for the FOCUSED offer (the inspected card, else the
+// hovered one, else the first), the next rank on its path and the nearest
+// transformation(s) it moves toward, each with exactly what is still
+// missing (webRouteFor, data.js — the real gates, judged as if the offer
+// were installed). It never installs and takes no taps; the rect comes from
+// upgradeLayout().route (phones: rows above the build strip; desktop: one
+// row of cells under the cards; short landscape: none). Badges speak the
+// tree's node language — never LIT (only a live offer is lit), a reachable
+// step steady, a locked one receding.
+function draftRouteIndex(L) {
+  const cs = G.upgradeChoices || [];
+  if (draftSel != null && cs[draftSel]) return draftSel;
+  if (!IS_TOUCH) for (let i = 0; i < cs.length; i++) if (inRect(mouseX, lastMouseY, L.card(i))) return i;
+  return 0;
+}
+function drawDraftRoute(L) {
+  const R = L.route, cs = G.upgradeChoices;
+  if (!R || !cs || !cs.length) return;
+  const c = cs[draftRouteIndex(L)];
+  const m = draftCardModel(c), route = webRouteFor(c);
+  if (!route) return;
+  ctx.save();
+  uiPanel(R.x, R.y, R.w, R.h, { r: 12, soft: true, accent: m.color, bar: 'left' });
+  ctx.textBaseline = 'middle';
+  const hy = R.y + 14;
+  const steps = route.steps.slice(0, R.cols ? 3 : R.rows);
+  const head = steps.length && route.note ? 'WHERE IT LEADS · ' + route.note : 'WHERE IT LEADS';
+  const lb = fitLabel(head, R.x + 14, hy, { size: 9, min: 8, weight: 800, color: UI.sub, align: 'left', maxW: R.w * 0.58 });
+  fitLabel(m.name, R.x + R.w - 12, hy, { size: 9.5, min: 8, weight: 900, color: m.color, align: 'right', maxW: Math.max(40, R.x + R.w - 24 - lb.x1) });
+  const top = R.y + 28;
+  if (!steps.length) {
+    fitLabelWrap(route.note || '', R.x + R.w / 2, top + (R.h - 28) / 2 - 6,
+      { size: 10, min: 8.5, weight: 700, color: UI.sub, maxW: R.w - 28, maxLines: 2 });
+    ctx.restore();
+    return;
+  }
+  const n = steps.length;
+  // rows share the panel's height: fewer steps get roomier rows (their
+  // requirement chips may then take a second line) instead of a blank tail
+  const rh = R.cols ? R.rowH : Math.max(R.rowH, Math.min(54, (R.h - 30) / n));
+  const cell = k => R.cols
+    ? { x: R.x + 8 + k * (R.w - 16) / n, y: top, w: (R.w - 16) / n, h: R.rowH }
+    : { x: R.x + 8, y: top + k * rh, w: R.w - 16, h: rh };
+  // the route line: one thread through the badges, from the offer onward
+  // (rows: a vertical thread down the badge column; cells: a chevron
+  // between neighbours — a horizontal thread would strike through text)
+  if (R.cols) {
+    for (let k = 1; k < n; k++) { const ck = cell(k); fitLabel('›', ck.x - 4, ck.y + ck.h / 2, { size: 16, min: 9, weight: 900, color: m.color + 'aa', maxW: 14 }); }
+  } else {
+    ctx.strokeStyle = m.color + '55'; ctx.lineWidth = 1.5;
+    const c0 = cell(0);
+    ctx.beginPath(); ctx.moveTo(c0.x + 14, R.y + 22); ctx.lineTo(c0.x + 14, cell(n - 1).y + rh / 2); ctx.stroke();
+  }
+  for (let k = 0; k < n; k++) drawRouteStep(steps[k], cell(k));
+  ctx.restore();
+}
+function drawRouteStep(s, C) {
+  const two = C.h >= 48; // a roomy row: requirement chips may take two lines
+  const bx = C.x + 14, by = C.y + (two ? 18 : C.h / 2);
+  ctx.beginPath(); ctx.arc(bx, by, 13, 0, Math.PI * 2); ctx.fillStyle = 'rgb(12,17,38)'; ctx.fill(); // sits over the thread
+  const b = iconBadge(s.icon, s.color, 11, 'dim');
+  const a0 = ctx.globalAlpha;
+  ctx.globalAlpha = a0 * (s.state === 'locked' ? 0.6 : 0.95);
+  ctx.drawImage(b, bx - b.width / 2, by - b.height / 2);
+  ctx.globalAlpha = a0;
+  const tx = C.x + 34, tw = C.w - 46, y1 = C.y + 10, y2 = C.y + 26;
+  const kb = fitLabel(s.label, tx, y1, { size: 8.5, min: 8, weight: 900, color: s.color === '#78909c' ? UI.sub : s.color, align: 'left', maxW: tw * 0.42 });
+  fitLabel(s.name, kb.x1 + 6, y1, { size: 11, min: 8.5, weight: 900, color: UI.ink, align: 'left', maxW: Math.max(30, tx + tw - kb.x1 - 6) });
+  if (!s.needs.length) {
+    const msg = s.kind === 'tier' ? (s.pk ? 'NEXT ON THE ' + skinPathName(s.pk) + ' PATH' : 'NEXT ON THIS PATH')
+      : s.kind === 'sat' ? 'OPENS · STACKS FOREVER' : 'READY AT THE NEXT FORGE';
+    fitLabel(msg, tx, y2, { size: 8.5, min: 8, weight: 800, color: s.kind === 'tier' ? UI.sub : UI.good, align: 'left', maxW: tw });
+    return;
+  }
+  // what is still missing, one chip per requirement, shown WHOLE (a chip
+  // never ellipsizes); what cannot fit is counted, never cut
+  const nb = fitLabel('NEEDS', tx, y2, { size: 8, min: 8, weight: 800, color: UI.mute, align: 'left', maxW: 60 });
+  const right = tx + tw;
+  let x = nb.x1 + 6, y = y2, line = 0;
+  for (let i = 0; i < s.needs.length; i++) {
+    ctx.font = '800 8.5px Orbitron, sans-serif';
+    const w = Math.ceil(ctx.measureText(s.needs[i]).width) + 12;
+    const rest = s.needs.length - i - 1;
+    if (x + w > right - (rest ? 34 : 0)) {
+      if (two && line === 0 && nb.x1 + 6 + w <= right - (rest ? 34 : 0)) { line = 1; x = nb.x1 + 6; y = y2 + 18; }
+      else {
+        const more = '+' + (s.needs.length - i) + ' MORE';
+        fitLabel(labelFitsAt(more, right - x, 8.5, 900) ? more : '+' + (s.needs.length - i), x, y, { size: 8.5, min: 8, weight: 900, color: '#ffab91', align: 'left', maxW: Math.max(24, right - x) });
+        break;
+      }
+    }
+    x += uiChip(x, y, s.needs[i], { size: 8.5, h: 15, pad: 6, color: '#ffab91' }) + 4;
+  }
+}
 // THE DRAFT SHEET (AFT-029): header (what this decision is + the bonus),
 // the journey map where there is room, the build strip, the cards (or the
 // Forge's action rows), and ONE action bar — REROLL/BACK · INSTALL ·
@@ -11842,7 +12062,8 @@ function drawDraftSheet() {
     promptY = L.map.y + L.map.h + 10;
   }
   const firstCard = L.card(0);
-  const promptRoom = Math.min(L.meta ? L.meta.y : firstCard.y, firstCard.y) - 8;
+  const promptRoom = Math.min(L.meta ? L.meta.y : firstCard.y, firstCard.y,
+    L.route && G.upgradeChoices && L.route.y < firstCard.y ? L.route.y : Infinity) - 8;
   if (prompt && promptY + 8 <= promptRoom) {
     ctx.save(); ctx.globalAlpha = fade * uiEnter(t - 0.15, 0.22).a;
     fitLabelWrap(prompt, L.head.x + L.head.w / 2, promptY, { size: 10.5, min: 9, weight: 800, color: bounty ? '#d780ff' : UI.sub,
@@ -11861,6 +12082,12 @@ function drawDraftSheet() {
     ctx.save();
     ctx.globalAlpha = a;
     drawBuildMetaRow(L);
+    if (L.route) { // where the focused offer leads (2026-12-12)
+      const e = uiEnter(G.stateT - 0.95, 0.22);
+      ctx.save(); ctx.globalAlpha = a * e.a; ctx.translate(0, e.dy);
+      drawDraftRoute(L);
+      ctx.restore();
+    }
     for (let i = 0; i < G.upgradeChoices.length; i++) {
       const e = uiEnter(G.stateT - 0.8 - i * 0.05, 0.22);
       ctx.save(); ctx.translate(0, e.dy);
@@ -11880,7 +12107,7 @@ function drawDraftSheet() {
     const selM = selC ? draftCardModel(selC) : null;
     uiButton(L.confirm, selM ? 'INSTALL' : 'PICK A CARD', { primary: true, accent: selM ? selM.color : UI.player, disabled: !selM,
       sub: selM ? (IS_TOUCH ? selM.name : selM.name + ' · ENTER') : (IS_TOUCH ? null : 'CLICK OR PRESS 1–' + G.upgradeChoices.length) });
-    uiButton(L.tree, W < 380 ? 'BUILD' : 'VIEW BUILD', { accent: UI.player, disabled: secretDraft,
+    uiButton(L.tree, labelFitsAt('VIEW BUILD', L.tree.w - 18, 11, 900) ? 'VIEW BUILD' : 'BUILD', { // never "VIEW BUIL…" accent: UI.player, disabled: secretDraft,
       sub: secretDraft ? 'SECRET ONLY' : IS_TOUCH ? null : 'JOURNAL · T' });
     ctx.restore();
     if (upgradeTreeOpen) drawFullUpgradeTree();
