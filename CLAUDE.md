@@ -702,6 +702,25 @@ phone — flag anything only verifiable there.
   `resumeRecoveryDraft` (never `buildLevel`, which would undo the AFT-023
   round resume) and it DROPS any armed reveal — **a draft freezes
   `update()`, so an entrance armed behind one can never finish.**
+- **THE VOYAGE sits between realms, after the Forge (2026-12-12).** Every
+  post-decision level advance goes through `enterNextStage()` (state.js):
+  build + serve exactly as before, then `beginVoyage()` holds the built
+  stage behind `G.state === 'voyage'` for ~3s (a tap / Space / Enter / Esc
+  skips it after a 0.3s dwell — the owner's choice). A NEW level-advance
+  site must call `enterNextStage()` after its `rushArmoryNext()` check,
+  never a bare `buildLevel` + `serve`. It is pure presentation over a stage
+  that is already built and checkpointed: `update()` returns on its first
+  line while it plays (no `G.time`, timers or `gameRand`; only `musicTick`,
+  so the new realm's song starts under the map), so checkpoint, RNG stream
+  and sim are bit-identical with and without it (suite-asserted). It plays
+  only on real AETHERFALL journeys entering stage 1 of realms 2–9 — never
+  in trials, dailies, BOSS RUSH, the Time Spiral, stage 27 (the ending owns
+  that) or the pokemon edition — and is DORMANT under the suite unless
+  `window.__SUITE_VOYAGE` is set. `drawVoyage`/`voyageLayout` (render.js)
+  use kit primitives and baked sprites only, run on `G.voyage.t` (the
+  screenshot freeze holds), reduce-flash draws one still arrived frame;
+  `'voyage'` is its own `uiSurfaceKey` (rank 6.5) and voyage → live uses
+  the doors transition.
 - **A finale knockout resumes at the furthest ROUND/BEAT/SEGMENT reached
   (AFT-023).** `G.finaleCkpt` records beat advances (`startFinaleBeat`)
   and raid segment resolutions; the knockout branch rebuilds, then
