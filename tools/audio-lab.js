@@ -129,7 +129,7 @@ const LAB = `(() => {
   const hold = () => { try { Object.defineProperty(document, 'hidden', { configurable: true, get: () => false }); } catch (e) {} };
   const keep = (buf, want) => { const st = stats(buf); if (want) window.__labWav = wav(buf); return st; };
   window.__lab = {
-    // spec: 'menu' | 'menuHeroic' | 'menuDark' | 'route:N' | 'boss:N'; from: 'top' | 'verse' | 'chorus'
+    // spec: a TITLE_SONGS key ('menu' | 'menuHeroic' | 'menuDark' | 'menuTide' | …) | 'route:N' | 'boss:N'; from: 'top' | 'verse' | 'chorus'
     async song(spec, secs, from, wantWav, lead) {
       hold();
       const sv = { music: SETTINGS.music, sfx: SETTINGS.sfx, on: MUSIC.on, paused, scene: window.currentMusicScene, heat: window.bossMusicHeat };
@@ -235,7 +235,7 @@ async function main() {
       const songs = [];
       for (let i = 0; i < 9; i++) songs.push('route:' + i);
       for (let i = 0; i < 9; i++) songs.push('boss:' + i);
-      songs.push('menu', 'menuHeroic', 'menuDark');
+      songs.push(...await ev('Array.from(TITLE_SONGS)')); // every title song the TITLE MUSIC setting offers
       for (const sp of arg('mix') === 'sfx' ? [] : arg('mix') === 'menu' ? songs.slice(18) : songs) {
         const v = await ev(`__lab.song(${JSON.stringify(sp)}, 20, 'verse', false)`), c = await ev(`__lab.song(${JSON.stringify(sp)}, 20, 'chorus', false)`);
         report.music[sp] = { title: v.title, bpm: v.bpm, loop: v.loop, verse: v, chorus: c };

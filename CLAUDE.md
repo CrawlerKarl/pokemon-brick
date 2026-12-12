@@ -371,11 +371,20 @@ phone — flag anything only verifiable there.
   registered control outside live combat, and input.js uses `uiSelect` /
   `uiOpen` / `uiClose` / `uiBack` / `uiToggle` / `uiDeny` / `uiLaunch` for
   navigation (`SFX.power` is kept for reward moments only). Shooting a shot
-  down plays the soft, rate-limited `SFX.intercept()`. The title song is
-  chosen by ONE constant, `MUSIC_MENU` (audio.js): `'menu'` (the orchestral
-  OVERTURE), `'menuHeroic'` (IGNITION) or `'menuDark'` (DEAD ORBIT) — the
-  two synth songs live outside `ADVENTURE_MUSIC`, which stays byte-identical
-  (the suite pins its hash). `node tools/audio-lab.js` renders previews
+  down plays the soft, rate-limited `SFX.intercept()`. **The title
+  song is a PLAYER SETTING** (owner: "change it up, depending on the mood
+  that I'm in"): `SETTINGS.menuSong` (storage-stable) holds a `TITLE_SONGS`
+  key, cycled by the TITLE MUSIC row on the GAME settings page — `'menu'`
+  (the orchestral OVERTURE), `'menuHeroic'` (IGNITION), `'menuDark'` (DEAD
+  ORBIT), and the mood series `'menuTide'` (AETHERTIDE, lydian wonder — the
+  one that sounds most like the game), `'menuRift'` (RIFTRUNNER, dorian
+  rush) and `'menuHearth'` (HEARTHLIGHT, a calm hearth). `MUSIC_MENU`
+  (audio.js) is now only the DEFAULT (DEAD ORBIT) and the fallback for an
+  unknown stored value (`titleSongKey()`); the song rides the title scene
+  key, so a change on the title screen restarts on the new song. Never
+  rename a song key; a new title song joins `TITLE_SONGS` and must pass the
+  suite's song checks. Every title song lives outside `ADVENTURE_MUSIC`,
+  which stays byte-identical (the suite pins its hash). `node tools/audio-lab.js` renders previews
   (`--song … --from chorus --secs 40 --out x.wav`, then `afconvert -f m4af
   -d aac`) and the full loudness table (`--mix`); musical changes go to the
   owner as recordings before they ship.

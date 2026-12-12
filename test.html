@@ -8277,14 +8277,19 @@ window.requestAnimationFrame = function () { return 0; };
     });
   });
 
-  test('title music: the two synth menu songs are whole songs, the default is unchanged, ADVENTURE_MUSIC is untouched', async () => {
+  test('title music: every title song is a whole song, the default is unchanged, ADVENTURE_MUSIC is untouched', async () => {
     // the nine-realm table is string-swapped by the dist builder: it must not move
     const fnv = str => { let x = 2166136261; for (let i = 0; i < str.length; i++) { x ^= str.charCodeAt(i); x = Math.imul(x, 16777619) >>> 0; } return x; };
     assert(fnv(JSON.stringify(ADVENTURE_MUSIC)) === 4046951836, 'ADVENTURE_MUSIC changed (hash ' + fnv(JSON.stringify(ADVENTURE_MUSIC)) + ')');
     assert(MUSIC_SONGS[MUSIC_MENU] && !Array.isArray(MUSIC_SONGS[MUSIC_MENU]), 'MUSIC_MENU names no title song: ' + MUSIC_MENU);
     const ORCH = ['strings', 'horn', 'flute', 'harp', 'brass'], out = [];
     const key = p => JSON.stringify(p.melody) + JSON.stringify(p.bass) + JSON.stringify(p.harp) + JSON.stringify(Array.from(p.kick));
-    for (const v of ['menuHeroic', 'menuDark']) {
+    // the title songs the TITLE MUSIC setting offers: every self-contained one
+    // (the synth pair and the 2026-12-12 mood series) passes the same checks
+    const SYNTH = ['menuHeroic', 'menuDark'];
+    assert(TITLE_SONGS.includes('menu') && SYNTH.every(k => TITLE_SONGS.includes(k)) && TITLE_SONGS.length >= 6, 'TITLE_SONGS lost a song: ' + TITLE_SONGS.join(','));
+    assert(new Set(TITLE_SONGS.map(titleSongName)).size === TITLE_SONGS.length, 'two title songs share a name');
+    for (const v of TITLE_SONGS.filter(k => k !== 'menu')) {
       const pat = buildMusicPattern(0, false, v), S = MUSIC_SONGS[v];
       assert(S && S.theme && pat.cfg.title === S.theme.title && pat.cfg.menu && !pat.cfg.boss, v + ' is not a self-contained title song');
       // the same structure checks every route and boss song passes
@@ -8297,17 +8302,24 @@ window.requestAnimationFrame = function () { return 0; };
       const mel = kind => { const ns = []; for (const sec of pat.sections) if (sec.kind === kind) for (let st = sec.bar * 16; st < (sec.bar + sec.bars) * 16; st++) if (pat.melody[st]) ns.push(pat.melody[st].n); return ns.reduce((a, b) => a + b, 0) / ns.length; };
       assert(mel('chorus') - mel('verse') >= 4, pat.cfg.title + ' chorus does not lift above the verse');
       assert(key(buildMusicPattern(0, false, v)) === key(pat), pat.cfg.title + ' is not deterministic');
-      // the game's own SYNTH palette: no orchestra patch on any melodic track
       for (const tr of ['melody', 'harm', 'counter', 'desc', 'harp']) for (const e of pat[tr]) {
-        if (e) assert(VOICE_PATCHES[e.i] && !ORCH.includes(e.i), pat.cfg.title + ' ' + tr + ' plays an orchestra or unknown patch: ' + e.i);
+        if (e) assert(VOICE_PATCHES[e.i], pat.cfg.title + ' ' + tr + ' plays an unknown patch: ' + e.i);
+        // the synth pair keeps the game's own SYNTH palette: no orchestra patch on any melodic track
+        if (e && SYNTH.includes(v)) assert(!ORCH.includes(e.i), pat.cfg.title + ' ' + tr + ' plays an orchestra patch: ' + e.i);
       }
-      assert(!ORCH.includes(S.octv || 'flute') || !S.oct, pat.cfg.title + ' doubles its chorus on an orchestra patch');
+      if (SYNTH.includes(v)) assert(!ORCH.includes(S.octv || 'flute') || !S.oct, pat.cfg.title + ' doubles its chorus on an orchestra patch');
       assert(!pat.timp.some(x => x), pat.cfg.title + ' still writes timpani');
       // original: its signature is not any realm's
       for (const a of ADVENTURE_MUSIC) for (const t of [a, a.boss]) {
         assert(t.motif.join(',') !== pat.cfg.motif.join(','), pat.cfg.title + ' reuses a realm motif');
       }
       out.push(pat.cfg.title + ' ' + pat.cfg.bpm + 'bpm ' + loopSecs.toFixed(0) + 's');
+    }
+    // a series, not variations: no two title songs share a tempo + scale + lead voice, or a motif
+    {
+      const sig = new Set(), mot = new Set();
+      for (const v of TITLE_SONGS) { const c = buildMusicPattern(0, false, v).cfg; sig.add([c.bpm, c.scale, c.voice].join('|')); mot.add(c.motif.join(',')); }
+      assert(sig.size === TITLE_SONGS.length && mot.size === TITLE_SONGS.length, 'two title songs are the same song in different clothes');
     }
     const h = buildMusicPattern(0, false, 'menuHeroic'), d = buildMusicPattern(0, false, 'menuDark');
     assert(h.cfg.bpm >= 120 && Array.from(h.kick).some(x => x) && Array.from(h.snare).some(x => x), 'the heroic title song has no driving beat');
@@ -8322,6 +8334,48 @@ window.requestAnimationFrame = function () { return 0; };
     // the interface family exists, and the interception tick is a named SFX
     for (const k of ['uiKey', 'uiSelect', 'uiOpen', 'uiClose', 'uiBack', 'uiDeny', 'uiToggle', 'uiLaunch', 'intercept']) assert(typeof SFX[k] === 'function', 'SFX.' + k + ' is missing');
     return out.join(' · ') + ' · title plays ' + MUSIC_MENU;
+  });
+
+  test('TITLE MUSIC setting: the row cycles every title song, round-trips through storage, falls back, and switches the playing song', async () => {
+    const sv = { song: SETTINGS.menuSong, state: G.state, adv: advOpen, page: settingsPage, music: SETTINGS.music, on: MUSIC.on, paused };
+    let prev = null, swapped = false; const hadHidden = Object.prototype.hasOwnProperty.call(document, 'hidden');
+    try {
+      // the default is the owner's pick, and an unknown stored value falls back to it
+      assert(MUSIC_MENU === 'menuDark' && TITLE_SONGS.includes(MUSIC_MENU), 'the default title song moved: ' + MUSIC_MENU);
+      for (const bad of [undefined, null, 'nope', 'route', 'boss', 7, {}]) { SETTINGS.menuSong = bad; assert(titleSongKey() === MUSIC_MENU, 'a stored ' + String(bad) + ' did not fall back'); }
+      // ONE row on the GAME page cycles SETTINGS.menuSong through every song, by name
+      G.state = 'menu'; advOpen = true; settingsPage = 0;
+      const A = advLayout(), ri = A.toggles.findIndex(t => t.key === 'menuSong');
+      assert(ri >= 0 && TOGGLES[ri].cycle === TITLE_SONGS, 'no TITLE MUSIC row on the GAME page');
+      assert(!ACCESS_TOGGLES.some(t => t.key === 'menuSong') && !TOUCH_TOGGLES.some(t => t.key === 'menuSong'), 'TITLE MUSIC leaked onto another page');
+      SETTINGS.menuSong = TITLE_SONGS[0];
+      const r = A.toggle(ri), seen = [];
+      for (let i = 0; i < TITLE_SONGS.length; i++) {
+        handleAdvancedPress(r.x + r.w / 2, r.y + r.h / 2);
+        seen.push(SETTINGS.menuSong);
+        assert(loadStore('pkbrk-settings', '{}').menuSong === SETTINGS.menuSong, 'the TITLE MUSIC choice was not saved');
+        assert(TOGGLES[ri].fmt(SETTINGS.menuSong) === titleSongName(SETTINGS.menuSong) && titleSongName(SETTINGS.menuSong) !== '?', 'the row does not name ' + SETTINGS.menuSong);
+      }
+      assert(new Set(seen).size === TITLE_SONGS.length && SETTINGS.menuSong === TITLE_SONGS[0], 'the row did not visit every song and wrap: ' + seen.join(','));
+      // the title scene follows the setting: a change restarts the music on the new song
+      Object.defineProperty(document, 'hidden', { configurable: true, get: () => false });
+      if (typeof OfflineAudioContext !== 'undefined') {
+        const ctx = new OfflineAudioContext(2, 22050, 22050); prev = audioUseContext(ctx); swapped = true;
+        SETTINGS.music = 0.8; MUSIC.on = true; paused = false;
+        for (const k of ['menuTide', 'menuDark', 'menuHearth']) {
+          SETTINGS.menuSong = k; musicTick();
+          assert(musicPat && musicPat.cfg.title === titleSongName(k) && MUSIC.scene === 'menu:' + k, 'the title screen did not switch to ' + k + ' (playing ' + (musicPat && musicPat.cfg.title) + ')');
+        }
+        SETTINGS.menuSong = 'gone'; musicTick();
+        assert(musicPat.cfg.title === titleSongName(MUSIC_MENU), 'an unknown title song did not fall back to the default');
+      }
+      return seen.map(titleSongName).join(' → ');
+    } finally {
+      if (swapped) audioUseContext(prev);
+      SETTINGS.menuSong = sv.song; SETTINGS.music = sv.music; MUSIC.on = sv.on; paused = sv.paused;
+      G.state = sv.state; advOpen = sv.adv; settingsPage = sv.page; saveSettings();
+      if (!hadHidden) delete document.hidden;
+    }
   });
 
   test('FLIGHTSCAPE: AETHERFALL flight only · stable seeded bake · 0 gameRand · painter-less realms unchanged', async () => {
