@@ -261,7 +261,8 @@ const SCENES = [
     expect: `G.state==='upgrade' && upgradeTreeOpen===true` },
   { name: 'resolve', js: `upgradeTreeOpen=false; DEV.launch({level:5,mode:'junkie',diff:'normal',seed:'SHOT'}); paused=false; G.freeze=0; for(let i=0;i<30;i++)update(1/60); G.objective=null; G.reinforce=0; G.powerups.length=0; const lv=G.bricks.filter(b=>!b.dead&&!b.crosser&&!b.friendly&&!b.barrier); lv.slice(4).forEach(b=>{b.dead=true;}); disperseSwarm(); for(let i=0;i<14;i++){paused=false;G.freeze=0;update(1/60);}`,
     expect: `G.state==='resolve' && G.enemyShots.length===0 && G.columnStrikes.length===0` },
-  { name: 'results', js: `upgradeTreeOpen=false; DEV.launch({level:5,mode:'junkie',diff:'normal',seed:'SHOT'}); paused=false; G.freeze=0; for(let i=0;i<10;i++)update(1/60); G.objective=null; G.reinforce=0; G.powerups.length=0; for(const b of G.bricks){if(!b.dead)b.dead=true;} for(let i=0;i<600 && G.state!=='results';i++){paused=false; G.freeze=0; update(1/60);} for(let i=0;i<45;i++){paused=false; G.freeze=0; update(1/60);} upgradeTreeOpen=false;`,
+  // (level 8: realms 1-2 merge the results into the stage hand — see 'early-clear')
+  { name: 'results', js: `upgradeTreeOpen=false; DEV.launch({level:8,mode:'junkie',diff:'normal',seed:'SHOT'}); paused=false; G.freeze=0; for(let i=0;i<10;i++)update(1/60); G.objective=null; G.reinforce=0; G.powerups.length=0; for(const b of G.bricks){if(!b.dead)b.dead=true;} for(let i=0;i<600 && G.state!=='results';i++){paused=false; G.freeze=0; update(1/60);} for(let i=0;i<45;i++){paused=false; G.freeze=0; update(1/60);} upgradeTreeOpen=false;`,
     expect: `G.state==='results' && !!G.results && G.stateT>0.5` },
   { name: 'trial-picker', js: `G.state='menu'; trialOpen=true; trialSel.region=0; trialSel.stage=2; trialSel.round=1; trialSel.phase=1;`,
     expect: `G.state==='menu' && trialOpen===true` },
@@ -287,6 +288,12 @@ const SCENES = [
   // by banked resonance (this scene captures the earned 5-card hand)
   { name: 'stage-dividend', js: `SETTINGS.leftHanded=false; upgradeTreeOpen=false; advOpen=false; DEV.launch({level:4,mode:'junkie',diff:'normal',seed:'SHOT'}); paused=false; G.freeze=0; for(let i=0;i<40;i++)update(1/60); G.clearedStage=0; G.upgradeChoices=null; G.attune.pending=2; dealStageDividend(); G.state='upgrade'; G.stateT=1.5; draftSel=0;`,
     expect: `G.state==='upgrade' && !!G.upgradeChoices && G.upgradeChoices.length===5` },
+  // PACING: THE QUICK PICK (two cards on an empty field between level 1's
+  // mini-rounds) and the merged early stage clear (results strip + hand)
+  { name: 'quick-pick', js: `SETTINGS.leftHanded=false; upgradeTreeOpen=false; advOpen=false; DEV.launch({level:1,mode:'junkie',diff:'normal',seed:'SHOT'}); paused=false; G.freeze=0; for(let i=0;i<20;i++)update(1/60); for(const b of G.bricks){if(!b.dead)b.dead=true;} G.powerups.length=0; for(let i=0;i<400 && G.state!=='upgrade';i++){paused=false; G.freeze=0; G.dramaticT=0; update(1/60);} for(let i=0;i<70;i++){paused=false; G.freeze=0; update(1/60);} draftSel=0;`,
+    expect: `G.state==='upgrade' && !!G.quickPick && G.upgradeChoices.length===2 && !G.bricks.some(b=>!b.dead) && G.enemyShots.length===0` },
+  { name: 'early-clear', js: `draftSel=null; upgradeTreeOpen=false; DEV.launch({level:2,mode:'junkie',diff:'normal',seed:'SHOT'}); paused=false; G.freeze=0; for(let i=0;i<10;i++)update(1/60); G.reinforce=0; G.powerups.length=0; for(const b of G.bricks){if(!b.dead)b.dead=true;} for(let i=0;i<600 && G.state!=='upgrade';i++){paused=false; G.freeze=0; G.dramaticT=0; update(1/60);} for(let i=0;i<70;i++){paused=false; G.freeze=0; update(1/60);}`,
+    expect: `G.state==='upgrade' && !!G.resultsStrip && !!G.upgradeChoices && !G.results` },
   // AFT-009R: the realm AETHER FORGE action menu
   { name: 'forge-menu', js: `DEV.launch({level:6,mode:'junkie',diff:'normal',seed:'SHOT',upg:'arsenal:2,impact:2'}); paused=false; G.freeze=0; G.starterLvl=2; for(let i=0;i<10;i++)update(1/60); G.reveal=null; G.state='upgrade'; G.stateT=1; G.clearedStage=2; G.upgradeChoices=null; G.forge={step:'menu'};`,
     expect: `G.state==='upgrade' && !!G.forge && forgeActions().length >= 1` },

@@ -2688,7 +2688,12 @@ window.requestAnimationFrame = function () { return 0; };
     G.shieldCharges = 0; G.shieldRegenT = 0.05; G.shieldRegenN = 0; G.regenLockT = 0;
     for (const b of G.bricks) b.dead = true; // an empty board = no threat
     G.enemyShots = [];
+    // (the introduction schedule moved this stage's bell objective out of
+    // the opening, so nothing holds an emptied board open any more — pin the
+    // clear block for the five frames this assertion needs)
+    G.dramaticT = 99;
     await runFrames(5);
+    G.dramaticT = 0;
     assert(G.shieldCharges === 0, 'a cleared board manufactures no shields');
     G.bricks.push({ bx: W / 2, by: 150, hx: W / 2, hy: 150, row: 0, col: 0, w: 40, h: 34,
       hp: 5, maxHp: 5, bare: true, poke: { id: 25, t: 'electric', n: 'T' }, flash: 0, wobble: 0 });
@@ -3659,7 +3664,7 @@ window.requestAnimationFrame = function () { return 0; };
       'junkie Kanto challenge should field ≥2 shell-armored tutors');
     // region 2+: ROCK TOMB barriers drift as cover — and never hold a wave
     // hostage (killing every real enemy still clears the stage)
-    resetRun(5, true);
+    resetRun(11, true); // (introduction schedule: cover stands from level 10)
     G.lives = 99;
     const bars = G.bricks.filter(b => b.barrier);
     assert(bars.length >= 1, 'region-2 junkie challenge should have a ROCK TOMB barrier');
@@ -4728,8 +4733,13 @@ window.requestAnimationFrame = function () { return 0; };
     const oldPreset = SETTINGS.preset;
     try {
       SETTINGS.mode = 'junkie'; SETTINGS.preset = 'normal';
-      // ---- ARRIVAL: the director's first beat is the harmless bonus flock
+      // ---- ARRIVAL: the director's first beat is the harmless bonus flock.
+      // INTRODUCTION SCHEDULE: the flight game's opening stage scripts NO
+      // beat at all (the flock is introduced at level 16, its next authored
+      // home), so the mechanism is tested there.
       resetRun(1, true, { seed: 'beats-arrival' });
+      assert(G.director && G.director.beats.length === 0, 'the opening stage scripted a director beat');
+      resetRun(16, true, { seed: 'beats-arrival' });
       paused = false; G.freeze = 0;
       assert(G.director && G.director.beats[0] && G.director.beats[0].type === 'bonusFlock',
         'Kanto arrival director did not script the bonus-flock beat');
@@ -4747,7 +4757,7 @@ window.requestAnimationFrame = function () { return 0; };
       await runFrames(700, () => G.bricks.some(b => b.crosser && !b.dead) ? undefined : false);
       assert(!G.bricks.some(b => b.crosser && !b.dead), 'ignored crossers did not escape off-screen');
       // crossers never hold a wave hostage: clear with one mid-flight
-      resetRun(1, true, { seed: 'beats-clear' });
+      resetRun(16, true, { seed: 'beats-clear' });
       paused = false; G.freeze = 0;
       const t2 = G.bricks.filter(b => !b.dead && !b.barrier);
       for (let i = 0; i < Math.ceil(t2.length * 0.6); i++)
@@ -4764,10 +4774,15 @@ window.requestAnimationFrame = function () { return 0; };
       assert(G.state === 'results', 'a live crosser blocked the stage clear');
       skipResults();
       // ---- CHALLENGE: raid escalation then the recovery breather (2 beats)
+      // (introduction schedule: the raid is introduced at level 5 — level 2
+      // teaches armour and nothing else; level 5's final push waits for L14)
       resetRun(2, true, { seed: 'beats-challenge' });
+      assert(G.director && G.director.beats.length === 0 && !G.modifier && !G.objective,
+        'level 2 is no longer the plain armour lesson');
+      resetRun(5, true, { seed: 'beats-challenge' });
       paused = false; G.freeze = 0;
-      assert(G.director && G.director.beats.map(b => b.type).join(',') === 'raid,recovery',
-        'Kanto challenge director did not script raid → recovery');
+      assert(G.director && G.director.beats.map(b => b.type).join(',') === 'raid,recovery' && !G.modifier,
+        'the realm-2 challenge director did not script raid → recovery');
       await runFrames(300); // squads settle into their slots
       const t3 = G.bricks.filter(b => !b.dead && !b.barrier);
       for (let i = 0; i < Math.ceil(t3.length * 0.55); i++)
@@ -4796,8 +4811,11 @@ window.requestAnimationFrame = function () { return 0; };
       assert(encounterScript(5).map(b => b.type).join(',') === 'raid,recovery,finalPush',
         'Johto challenge is not the raid → recovery → final-push arc');
       assert(encounterScript(8).length > 0, 'a later region fell back to an EMPTY challenge script');
-      // JOHTO arrival SURGE: a speed maneuver + a raised threat budget
+      // the arrival SURGE: a speed maneuver + a raised threat budget (the
+      // introduction schedule opens the surge beat at level 13)
       resetRun(4, true, { seed: 'dir-johto' });
+      assert(G.director.beats.length === 0 && !G.objective, 'level 4 is no longer a plain arrival');
+      resetRun(13, true, { seed: 'dir-johto' });
       paused = false; G.freeze = 0;
       await runFrames(260); // settle
       const jt = G.bricks.filter(b => !b.dead && !b.barrier);
@@ -5898,7 +5916,8 @@ window.requestAnimationFrame = function () { return 0; };
       paused = false; G.freeze = 0; G.megaT = 0;
       jumpToGauntletRound(2, 3);
       myth = G.bricks.find(b => b.isBoss && !b.dead && b.mythic);
-      assert(myth.phase === 3 && Math.abs(myth.hp / myth.maxHp - 1 / 6) < 0.03, 'mythic phase-3 band wrong (' + (myth.hp / myth.maxHp).toFixed(3) + ')');
+      assert(myth.phase === 3 && Math.abs(myth.hp / myth.maxHp - 1 / 6) < 0.06, // ±0.06: the trimmed realm-1 bar rounds coarsely (pacing step 3)
+        'mythic phase-3 band wrong (' + (myth.hp / myth.maxHp).toFixed(3) + ')');
       assert(bossMusicHeat() === 2, 'mythic phase 3 (last stand) should read heat 2');
       // --- CLAMP (dev path parity): requesting phase 9 pins to phaseCount ---
       resetRun(3, true, { seed: 'phase-clamp' });
@@ -6710,7 +6729,7 @@ window.requestAnimationFrame = function () { return 0; };
 
   test('AFT-022 F6: notice hygiene — docked tutor, deduped pickup + reinforcement banners', async () => {
     SETTINGS.mode = 'junkie'; SETTINGS.preset = 'normal'; SETTINGS.starter = 'none';
-    resetRun(1, true, { seed: 'AFT022-F6' });
+    resetRun(4, true, { seed: 'AFT022-F6' }); // (level 4: where the reinforcement strip is introduced)
     G.state = 'play'; G.lives = G.livesMax = 99; G.invuln = 999; G.playT = 1;
     const pending = () => (G.announce ? 1 : 0) + G.announceQueue.length;
     // 1) pickup banners announce ONCE per stage per power+element; repeats
@@ -8211,6 +8230,181 @@ window.requestAnimationFrame = function () { return 0; };
     return [RUN_RNG_STATE, G.level, G.state, +G.time.toFixed(4), G.bricks.length, h, G.score].join('|');
   }
 
+  // ── PACING (2026-12-12): the quick pick, the merged early results, the
+  // introduction schedule. The quick pick and the merge are DORMANT under the
+  // suite (older fixtures clear early stages by hand); these tests opt in.
+  test('QUICK PICK: two cards on an empty field between the mini-rounds — never mid-fight, waits, same stage resumes', async () => {
+    const killAll = () => { for (const b of G.bricks) if (!b.dead && !b.crosser) damageBrick(b, 9999, 0, 0, null, { ignorePhaseGate: true }); };
+    const hostile = () => G.bricks.some(b => !b.dead);
+    try {
+      window.__SUITE_QUICK = true;
+      SETTINGS.mode = 'junkie'; SETTINGS.preset = 'normal'; SETTINGS.starter = 'none';
+      assert(QUICK_PICK_LEVELS.join(',') === '1,4', 'the quick pick has exactly two authored points');
+      // 1) a FULL bank still cannot open a draft while anything is alive
+      resetRun(1, true, { seed: 'QP-1' });
+      G.state = 'play'; G.lives = G.livesMax = 99;
+      assert(quickPickLevel(1) && !quickPickLevel(2) && !quickPickLevel(7), 'quick pick levels wrong');
+      G.attune.pending = 3;
+      await runFrames(420, () => { assert(G.state !== 'upgrade', 'a draft opened during live combat'); });
+      assert(G.attune.pending === 3, 'a quick pick may never spend a banked level');
+      // 2) the last rider falls with a shot in the air and a crosser still
+      // on the field: the hand must wait for ALL of them
+      killAll();
+      G.dramaticT = 0;
+      G.bricks.push({ bx: W / 2, by: 120, hx: W / 2, hy: 120, row: 0, col: 0, w: 40, h: 34, hp: 5, maxHp: 5,
+        bare: true, crosser: { vx: 0, bobPh: 0 }, poke: { id: 25, t: 'electric', n: 'T' }, flash: 0, wobble: 0 });
+      const cross = G.bricks[G.bricks.length - 1];
+      G.enemyShots.push({ x: W / 2, y: 60, vx: 0, vy: 1, r: 6, age: 0 });
+      await runFrames(180, () => { G.dramaticT = 0; cross.bx = W / 2; cross.dead = false; assert(G.state === 'play', 'the hand opened with a hostile on screen'); });
+      assert(G.enemyShots.length === 0 && G.telegraphs.length === 0, 'the empty-field beat did not dissolve hostile fire');
+      assert(!G.bricks.some(b => b.reinf), 'the second mini-round arrived before the pick');
+      cross.dead = true;
+      let opened = -1;
+      await runFrames(240, f => { G.dramaticT = 0; if (G.state === 'upgrade') { opened = f; return false; } });
+      assert(opened >= 0 && G.quickPick && G.quickPick.lvl === 1, 'the quick pick did not open on the empty field');
+      assert(!hostile() && !G.enemyShots.length && !G.telegraphs.length && !G.columnStrikes.length,
+        'the quick pick opened with something live on the field');
+      assert(G.upgradeChoices && G.upgradeChoices.length === 2, 'the quick pick is exactly two cards');
+      assert(G.upgradeChoices.map(c => c.pathKey).join(',') === 'impact,bond', 'the first quick pick is not the authored visible pair');
+      assert(G.upgradeChoices.every(c => draftCardModel(c).tag === 'NEW'), 'quick pick cards do not ride the shared card model');
+      assert(G.attune.presented === 1 && G.attune.pending === 3 && G.level === 1, 'the quick pick mispriced the attunement arc');
+      // 3) it WAITS (the AFT-026 lesson) and cannot be rerolled
+      const hand0 = G.upgradeChoices.map(c => c.pathKey).join(','), focus0 = G.focus;
+      await runFrames(300);
+      assert(G.state === 'upgrade' && G.quickPick && G.upgradeChoices.map(c => c.pathKey).join(',') === hand0,
+        'idling on the quick pick auto-advanced it');
+      rerollDraft();
+      assert(G.focus === focus0 && G.upgradeChoices.map(c => c.pathKey).join(',') === hand0, 'the quick pick was rerolled');
+      { const L = upgradeLayout(); assert(L.n === 2 && !L.route, 'the first quick pick is two cards and no route panel'); }
+      // 4) the pick resumes the SAME stage; the second mini-round arms after it
+      pickUpgrade(0);
+      assert(G.state === 'play' && !G.quickPick && G.level === 1 && pathLvl('impact') === 1, 'the pick did not resume the stage');
+      assert(G.qpTaken[1] && !quickPickDue(), 'the quick pick can be taken twice');
+      await runFrames(4, () => { G.dramaticT = 0; });
+      assert(G.bricks.some(b => b.reinf && !b.dead), 'the second mini-round did not arrive after the pick');
+      // …and its clear is an ordinary stage clear with the SUPPORT trio next
+      killAll();
+      await runFrames(400, () => { G.dramaticT = 0; G.powerups = []; return (G.state === 'play' || G.state === 'resolve') ? undefined : false; });
+      assert(G.state === 'results' && G.level === 2, 'the second mini-round did not clear the stage');
+      skipResults(true);
+      assert(G.state === 'upgrade' && !G.quickPick && G.upgradeChoices.map(c => c.pathKey).join(',') === 'arsenal,bond,aegis',
+        'the stage hand after a quick pick must offer the unowned weapon ranks + the first shield');
+      pickUpgrade(0); G.attune.presented = 2; G.upgradeChoices = null; dealStageDividend();
+      assert(G.upgradeChoices.map(c => c.pathKey).join(',') === 'prism,aegis,surge', 'the support trio must follow');
+      // 5) a knockout retry never deals a second quick pick
+      resetRun(1, true, { seed: 'QP-KO' });
+      G.qpTaken[1] = true; buildLevel(1);
+      assert(!quickPickDue(), 'a rebuilt stage re-armed its quick pick');
+      // 6) determinism across the break: same seed, same stream
+      const through = async seed => {
+        resetRun(4, true, { seed });
+        G.state = 'play'; G.lives = G.livesMax = 99;
+        await runFrames(120);
+        killAll();
+        await runFrames(400, () => { G.dramaticT = 0; G.powerups = []; return G.state === 'upgrade' ? false : undefined; });
+        assert(G.state === 'upgrade' && G.quickPick && G.upgradeChoices.length === 2, 'the realm-2 quick pick did not open');
+        const hand = G.upgradeChoices.map(c => c.pathKey || (c.web && c.web.key) || (c.stack && c.stack.key)).join(',');
+        pickUpgrade(0);
+        await runFrames(90, () => { G.dramaticT = 0; });
+        return hand + '|' + G.bricks.filter(b => !b.dead).map(b => b.poke.id + ':' + Math.round(b.bx) + ':' + Math.round(b.by)).join(',') + '|' + gameRand().toFixed(8);
+      };
+      const a = await through('QP-DET'), b = await through('QP-DET');
+      assert(a === b, 'the same seed diverged across the quick-pick break');
+      // 7) never outside the flight game's two points
+      SETTINGS.mode = 'classic'; resetRun(1, true, { seed: 'QP-C' });
+      assert(!quickPickLevel(1), 'BREAKER grew a quick pick');
+      SETTINGS.mode = 'blaster'; resetRun(4, true, { seed: 'QP-B' });
+      assert(!quickPickLevel(4), 'BLASTER grew a quick pick');
+      return 'full bank never opens · waits for shots/crossers · 2 fixed cards (impact, bond) · idles 5s · no reroll · same stage resumes · once per stage · seed-identical · flight only';
+    } finally { window.__SUITE_QUICK = false; SETTINGS.mode = 'classic'; SETTINGS.starter = 'none'; }
+  });
+
+  test('FASTER START: realms 1-2 merge results into the hand (and wait); a one-action Forge opens its hand', async () => {
+    const clearStage = async () => {
+      G.state = 'play'; G.lives = G.livesMax = 99;
+      await runFrames(500, () => {
+        G.dramaticT = 0; G.reinforce = 0; G.powerups = [];
+        for (const b of G.bricks) if (!b.dead && !b.crosser) damageBrick(b, 9999, 0, 0, null, { ignorePhaseGate: true });
+        return (G.state === 'play' || G.state === 'resolve') ? undefined : false;
+      });
+    };
+    try {
+      window.__SUITE_MERGE = true;
+      SETTINGS.mode = 'junkie'; SETTINGS.preset = 'normal'; SETTINGS.starter = 'none';
+      resetRun(2, true, { seed: 'MERGE-2' });
+      await clearStage();
+      assert(G.state === 'upgrade' && G.resultsStrip && G.upgradeChoices && !G.results, 'a realm-1 clear still showed two screens');
+      assert(/DEFEATED/.test(resultsStripLine(G.resultsStrip)) && /MASTERY \d\/\d/.test(resultsStripLine(G.resultsStrip)), 'the results strip lost its ledger');
+      await runFrames(300);
+      assert(G.state === 'upgrade' && G.upgradeChoices && G.level === 3, 'the merged hand auto-advanced');
+      pickUpgrade(0);
+      assert(G.level === 3 && !G.resultsStrip && (G.state === 'play' || G.state === 'serve'), 'the merged hand did not enter the next stage');
+      // a finale and a later realm keep the full results screen
+      resetRun(7, true, { seed: 'MERGE-7' });
+      await clearStage();
+      assert(G.state === 'results' && !G.resultsStrip, 'realm 3 lost its results screen');
+      window.__SUITE_MERGE = false;
+      // a Forge with exactly one possible action skips its one-row menu
+      resetRun(4, true, { seed: 'FORGE-1' });
+      G.forge = { step: 'menu' }; G.upgradeChoices = null; G.reforgeUsed = true; G.state = 'results'; G.stateT = 1; G.ceremony = null;
+      assert(forgeActions().length === 1, 'fixture: expected a refine-only Forge');
+      afterResultsDestination();
+      assert(G.state === 'upgrade' && G.forge && G.forge.step === 'hand' && G.upgradeChoices, 'the one-action Forge still showed its menu');
+      await runFrames(300);
+      assert(G.state === 'upgrade' && G.forge && G.upgradeChoices, 'the directly-opened Forge hand auto-advanced');
+      G.forge = null; G.upgradeChoices = null;
+      // the realm-1/2 Sovereigns carry 25% less work in the flight game only
+      SETTINGS.mode = 'junkie'; resetRun(3, true, { seed: 'W' }); const j0 = sovereignHp(0, 0), j2 = sovereignHp(2, 0);
+      SETTINGS.mode = 'classic'; resetRun(3, true, { seed: 'W' });
+      assert(FINALE_WORK_MODE.junkie[0] === 0.75 && FINALE_WORK_MODE.junkie[1] === 0.75 && FINALE_WORK_MODE.junkie.slice(2).every(v => v === 1),
+        'only the first two flight Sovereigns are trimmed');
+      assert(j0 > 0 && j2 > 0, 'sovereign pools must stay positive');
+      return 'realm 1-2 clear → one screen (strip + hand), waits · realm 3 + finales keep results · one-action Forge → hand · flight L3/L6 work ×0.75';
+    } finally { window.__SUITE_MERGE = false; SETTINGS.mode = 'classic'; SETTINGS.starter = 'none'; }
+  });
+
+  test('INTRODUCTION SCHEDULE: a plain opening, at most one new mechanic and one new pickup per stage, flight only', async () => {
+    try {
+      SETTINGS.mode = 'junkie'; SETTINGS.preset = 'normal'; SETTINGS.starter = 'none';
+      const MECH = ['coachCharge', 'armor', 'barriers', 'raid', 'veil', 'objective', 'condition', 'surge', 'finalPush', 'bonusFlock'];
+      for (let lvl = 1; lvl <= 27; lvl++) {
+        const fresh = introNewAt(lvl);
+        // (armor + its charge coaching are one lesson; the raid arrives with its breather)
+        const mech = fresh.filter(k => MECH.includes(k) && k !== 'coachCharge');
+        const drops = fresh.filter(k => k.startsWith('drop:'));
+        assert(mech.length <= 1, 'level ' + lvl + ' introduces ' + mech.join(' + '));
+        assert(lvl === 1 || drops.length <= 1, 'level ' + lvl + ' introduces pickups ' + drops.join(' + '));
+      }
+      assert(Math.max(...Object.values(INTRO_SCHEDULE)) <= 16, 'the on-ramp must be complete by realm 6');
+      const at = lvl => { resetRun(lvl, true, { seed: 'INTRO-' + lvl }); return G; };
+      at(1); assert(G.director.beats.length === 0 && !G.modifier && !G.objective && !G.divers && !G.bricks.some(b => b.barrier || b.shellArmor),
+        'level 1 is not a plain fight');
+      at(2); assert(G.bricks.filter(b => b.shellArmor).length === 3 && G.divers && !G.modifier && !G.objective && G.director.beats.length === 0,
+        'level 2 must teach armour and nothing else');
+      at(4); assert(!G.bricks.some(b => b.barrier) && !G.objective && !G.modifier && G.director.beats.length === 0, 'level 4 must stay a plain two-round arrival');
+      at(5); assert(G.director.beats.map(b => b.type).join(',') === 'raid,recovery' && !G.modifier && !G.bricks.some(b => b.barrier), 'level 5 must add the raid only');
+      at(8); assert(G.objective && !G.modifier, 'level 8 must add the first objective, no condition yet');
+      at(10); assert(G.bricks.some(b => b.barrier), 'ROCK TOMB cover must be live from level 10');
+      at(11); assert(G.modifier, 'the realm condition must be live from level 11');
+      at(14); assert(G.director.beats.some(b => b.type === 'finalPush'), 'the full beat grammar must be live by level 14');
+      assert(!introOpen('drop:fire', 1) && introOpen('drop:heal', 1) && introOpen('drop:shield', 1) && !introOpen('orbs', 7) && introOpen('orbs', 8),
+        'pickup kinds do not follow the table');
+      // the Rift waits for a returning player (flight game, real journeys)
+      resetRun(1, false, { seed: 'INTRO-RIFT' });
+      assert(G.riftOpen === true && secretEligible(), 'the suite must keep the Rift open');
+      G.riftOpen = false; assert(!secretEligible(), 'a first-time flight journey still opened the Rift');
+      // the same seed builds the same stage (gates never move a draw)
+      const sig = () => G.bricks.map(b => b.poke.id + ':' + b.hp + ':' + Math.round(b.hx)).join(',') + '|' + gameRand().toFixed(8);
+      at(5); const s1 = sig(); at(5); assert(sig() === s1, 'a gated stage is not seed-stable');
+      // BREAKER and BLASTER are untouched
+      SETTINGS.mode = 'classic'; resetRun(2, true, { seed: 'INTRO-C' });
+      assert(introOpen('condition', 2) && G.modifier && G.objective, 'the schedule leaked into BREAKER');
+      SETTINGS.mode = 'blaster'; resetRun(2, true, { seed: 'INTRO-B' });
+      assert(G.modifier, 'the schedule leaked into BLASTER');
+      return 'L1 plain · L2 armour · L4 plain · L5 raid · L8 objective · L10 cover · L11 condition · L13/14/16 beats · pickups by table · Rift for returning players · seed-stable · flight only';
+    } finally { SETTINGS.mode = 'classic'; SETTINGS.starter = 'none'; }
+  });
+
   test('VOYAGE: finale → results → Forge → voyage → realm 2; auto-advance, tap/key skip, checkpoint + RNG identical', async () => {
     const e0 = ERR.length;
     return voyageSandbox(() => {
@@ -8714,7 +8908,11 @@ window.requestAnimationFrame = function () { return 0; };
       assert(/\|fs/.test(bgPlateKey), 'rung 3 freezes the flightscape into the background plate');
       // 4) a realm WITHOUT a painter renders exactly as before (pixel hash vs the system stubbed out)
       assert(typeof FLIGHTSCAPES[1] !== 'function', 'fixture assumes realm 2 has no painter yet');
-      const a = frame('aetherfall', 'junkie', 4), b = stubbed(() => frame('aetherfall', 'junkie', 4));
+      let a = frame('aetherfall', 'junkie', 4), b = stubbed(() => frame('aetherfall', 'junkie', 4));
+      // (a realm-2 sprite that finishes loading BETWEEN the two frames changes the
+      // wash's baked silhouette once — seen 2 runs in 4 on a busy machine; a
+      // second pair settles it, a real difference fails both)
+      if (a !== b) { await tick(); a = frame('aetherfall', 'junkie', 4); b = stubbed(() => frame('aetherfall', 'junkie', 4)); }
       assert(a === b, 'a painter-less realm must render unchanged (' + a + ' vs ' + b + ')');
       const pa = frame('pokemon', 'junkie', 1), pb = stubbed(() => frame('pokemon', 'junkie', 1));
       assert(pa === pb, 'the pokemon skin must render unchanged');

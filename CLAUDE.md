@@ -767,12 +767,82 @@ phone — flag anything only verifiable there.
   `presentAttunementLevel`, `resumeFromAttunement`, `G.attuneLive` and the
   AFT-023 pacing clocks were all removed with it. **Never re-introduce a
   draft that opens during live combat** — that was the defect this
-  replaced, and the suite asserts a full bank cannot open one. A finale
+  replaced, and the suite asserts a full bank cannot open one. **THE ONE
+  EXCEPTION is THE QUICK PICK (pacing step 4, owner-approved 2026-12-12):
+  two fixed points in the whole game — the break between the two
+  mini-rounds of stage 1 of realms 1 and 2 in the flight game
+  (`QUICK_PICK_LEVELS = [1, 4]`, junkie only).** When the opening formation
+  falls and a reinforcement flight is still owed, the clear block runs
+  `advanceQuickPick` (update.js): hostile shots, telegraphs and lane strikes
+  dissolve and a held charge disarms on the first frame, and after 0.55s of
+  EMPTY field (no live brick of any kind — a bonus crosser must have left —
+  no shot, no telegraph; a falling pickup holds it up to 3s) a TWO-card hand
+  opens through the ordinary draft sheet (`G.quickPick`, `draftCardModel`,
+  effect pills, the route panel from the second one on). It is a fixed sim
+  point, never a resonance event (a full bank still cannot open a draft); it
+  is never widened, never rerolled (`rerollDraft` refuses), spends no banked
+  level, and counts as a presented hand — the curated opening continues
+  from it (`G.qpFirst`, `rollAttunementHand`: quick pick = IMPACT + RELIC
+  first ranks, stage-1 hand = the unowned weapon ranks + the first shield,
+  stage-2 hand = support trio, then deepen-or-branch — keep VOLLEY in a
+  curated hand: without it the measured builds were weaker). The pick resumes the SAME stage
+  (`resumeQuickPick` — never `buildLevel`), proves itself (`beginProve`), and
+  only then does the second mini-round spawn (a draft freezes `update()`, so
+  nothing may be mid-entrance behind it). Once per stage per run
+  (`G.qpTaken` — a knockout retry never deals another, so dying cannot farm
+  it); nothing about it is saved (the realm checkpoint is written at stage
+  entry, before it — schema v5 untouched); never in BREAKER, BLASTER, the
+  daily or BOSS RUSH. It is in the AFT-026 breather guard and DORMANT under
+  the suite unless `window.__SUITE_QUICK` (older fixtures clear level 1 by
+  hand). **Do not add a third point, and do not let resonance, a timer or a
+  kill count open one** — the late-game rounds (next task) are a breath, not
+  a decision; `stageRounds()`/`quickPickLevel()` (state.js) are the hooks.
+  A campaign in the flight game is therefore 28-29 decisions (26-27 + 2). A finale
   KNOCKOUT deals a RECOVERY HAND (banked resonance cashed in, capped 2
   per stage) over the already-built retry: it installs via
   `resumeRecoveryDraft` (never `buildLevel`, which would undo the AFT-023
   round resume) and it DROPS any armed reveal — **a draft freezes
   `update()`, so an entrance armed behind one can never finish.**
+- **THE OPENING IS FAST AND PLAIN (pacing steps 3-4 + THE INTRODUCTION
+  SCHEDULE, owner 2026-12-12: "fewer things interrupting the game and coming
+  on screen as explanations towards the beginning… a lot of people will just
+  be playing it for the first time").** Four rules. (1) **One table owns the
+  on-ramp:** `INTRO_SCHEDULE` (data.js) gives the absolute level at which
+  each mechanic, director beat and pickup kind may FIRST appear in the flight
+  game; `introOpen(key, lvl)` is the only gate and `introNewAt(lvl)` lists a
+  stage's lesson (the Field Guide may read it). Level 1 is fly + fire and a
+  quick pick; level 2 adds SHELL ARMOR + the charged shot and nothing else
+  (no condition, no ward objective, no raid card); level 5 the raid; 7 the
+  veil; 8 the first objective; 10 ROCK TOMB cover; 11 the realm condition;
+  13/14/16 the surge, final push and bonus flock — at most ONE new mechanic
+  and one new pickup kind per stage (suite-asserted), full variety by realm
+  5. Retune by editing the numbers, never by adding an `if (lvl …)` at a
+  call site. (2) **The schedule belongs to the STAGE, not the player:**
+  trials, checkpoints and the journey meet the same level, so seeds stay
+  comparable; BOSS RUSH plays only finales (nothing there is gated) and the
+  Time Spiral is past every entry. It gates the flight game ONLY — BREAKER,
+  BLASTER and the daily are untouched. **A gate never moves a `gameRand()`
+  draw:** gated code spends the draws it always did, then declines to act
+  (the condition roll, the drop roll, the orb's position). The ONE
+  player-keyed gate is the secret Rift: `G.riftOpen` (fixed in `resetRun`,
+  open under the suite) keeps shards and the courier away from a brand-new
+  player's first realm (`pilotFreshSession()`). (3) **The first two realms
+  are short:** level 1 is two matched mini-rounds (the second flight is
+  `EARLY_FLIGHT` — a short flight of unevolved rank and file, also on level
+  2), the first two flight Sovereigns carry 25% less work
+  (`FINALE_WORK_MODE.junkie`; BREAKER/BLASTER rows untouched), an ordinary
+  clear in realms 1-2 goes STRAIGHT to its hand with the results as one
+  header strip (`earlyResultsMerge`, `G.resultsStrip`, `resultsStripLine` —
+  the results are still built, medals included; dormant under the suite
+  unless `__SUITE_MERGE`), and a Forge with exactly one possible action
+  opens its hand directly (`afterResultsDestination`). (4) **Measure the
+  opening in PLAY seconds:** every pick stamps `L.pickAt` (`statsUpgradePick`)
+  and `?pace` draws the readout (seconds since the last upgrade, count,
+  first-upgrade time, picks in the first 3:00; `PACELOG.table()` in the
+  console) — ask the owner for it before retuning the first five minutes;
+  bot times are not human times. Early stages swing ±50% by seed for the
+  autopilot: probe with `BASE_SEEDX=-b|-c|-d BASE_ONLY=A-sweep-J0…` at BOTH
+  1280×900 and 412×775 before moving a number.
 - **THE VOYAGE sits between realms, after the Forge (2026-12-12).** Every
   post-decision level advance goes through `enterNextStage()` (state.js):
   build + serve exactly as before, then `beginVoyage()` holds the built
