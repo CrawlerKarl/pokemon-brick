@@ -7918,6 +7918,53 @@ window.requestAnimationFrame = function () { return 0; };
   // LIGHT CUES (2026-12-12): routine combat feedback is light, colour and
   // shape — never words. Instructions, objectives, score, combo tiers and
   // true warnings stay text; an upgrade proc names itself ONCE per run.
+  // MATCHUP MARKS + THE TOAST (owner, 2026-12-12): a super-effective or
+  // resisted hit marks the creature itself; the words teach once a realm;
+  // the in-game card docks left and slides; drops bake their depth. All of
+  // it is presentation — no gameRand anywhere in it.
+  test('matchup marks + toast + relic depth: shapes on the creature, words once a realm, 0 gameRand', async () => {
+    await resetBetween();
+    const m0 = SETTINGS.mode;
+    const gr0 = gameRand;
+    let draws = 0;
+    try {
+      SETTINGS.mode = 'junkie';
+      resetRun(2, true, { seed: 'EFF-MARKS' });
+      G.state = 'play'; paused = false; G.freeze = 0;
+      const b = G.bricks.find(x => !x.dead && !x.isBoss && Object.keys(EFFECTIVE).some(e => (EFFECTIVE[e] || []).includes(x.poke.t))
+        && Object.keys(RESIST).some(e => (RESIST[e] || []).includes(x.poke.t)));
+      assert(b, 'no creature with both a weakness and a resistance on the board');
+      const sup = Object.keys(EFFECTIVE).find(e => (EFFECTIVE[e] || []).includes(b.poke.t));
+      const res = Object.keys(RESIST).find(e => (RESIST[e] || []).includes(b.poke.t));
+      b.hp = b.maxHp = 9999;
+      gameRand = () => { draws++; return gr0(); };
+      G.seCD = 0; G.combatNotice = null; G.effTaught = {};
+      damageBrick(b, 1, b.bx + G.fx, b.by + G.fy, sup, {});
+      assert(b.effFxK === 'super', 'a super-effective hit left no mark');
+      assert(G.combatNotice && /SUPER EFFECTIVE/.test(G.combatNotice.text), 'the first super hit of a realm should teach');
+      G.seCD = 0; G.combatNotice = null; G.time += 0.5;
+      damageBrick(b, 1, b.bx + G.fx, b.by + G.fy, sup, {});
+      assert(!G.combatNotice, 'the super notice taught twice in one realm');
+      G.seCD = 0; G.time += 0.5;
+      damageBrick(b, 1, b.bx + G.fx, b.by + G.fy, res, {});
+      assert(b.effFxK === 'weak', 'a resisted hit left no mark');
+      draws = 0; // damageBrick may draw from the sim stream; the DRAWING may not
+      render(); // marks, toast and relics draw
+      setAnnounce('shield', '#4dd0e1', 'SHELL ARMOR!', 'NORMAL BOLTS BOUNCE OFF THE ARMORED ONES', 2.4);
+      G.powerups.push({ x: W / 2, y: H / 2, vy: 110, p: POWERS[Object.keys(POWERS).find(k => POWERS[k].icon)], rot: 1 });
+      render();
+      assert(draws === 0, 'matchup marks / toast / relic depth drew from gameRand (' + draws + ')');
+      const strip = (surfaceLog || []).find(s => s.name === 'announceStrip');
+      assert(strip && strip.x < W * 0.1 && strip.w <= W * 0.86 + 1, 'the in-game card should dock left, not span the screen');
+      // a new realm teaches again
+      G.level = 4; G.seCD = 0; G.combatNotice = null; G.time += 0.5;
+      gameRand = gr0;
+      damageBrick(b, 1, b.bx + G.fx, b.by + G.fy, sup, {});
+      assert(G.combatNotice && /SUPER EFFECTIVE/.test(G.combatNotice.text), 'a new realm should teach the matchup again');
+    } finally { gameRand = gr0; SETTINGS.mode = m0; G.powerups = []; G.announce = null; G.announceQueue = []; G.combatNotice = null; }
+    return 'super + weak marks · taught once a realm · docked toast · 0 gameRand';
+  });
+
   test('light cues: routine feedback is light, procs name themselves once, instructions still print, sim untouched', async () => {
     await resetBetween();
     const ROUTINE = ['HIT!', 'WEAK!', 'RESISTED', 'DEFLECTED', 'SHIELDED', 'SHIELD!', 'CHARGED', 'PHASED THROUGH!',

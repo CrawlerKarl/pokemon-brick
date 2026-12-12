@@ -5,6 +5,14 @@ decisions. Newest entries first. Roadmap: `FULL_GAME_ROADMAP.md`.
 
 ---
 
+## 2026-12-12 — MATCHUP MARKS, THE TOAST, RELIC DEPTH
+
+Owner, after the 60 FPS fix ("It's better"): make super-effective / weak hits more obvious, make the falling objects less flat, and find a less intrusive, more informative way for the pop-up info boxes.
+
+- **Matchups:** effectiveness used to show only as a text pill above the ship ("SUPER EFFECTIVE · 2× DAMAGE"), rate-limited to one every 0.45s, and nothing on the creature at all. `effMark` (state.js) now marks the struck creature on every matchup hit (per-creature 0.14s gate); `drawEffMarks` (render.js) draws gold up-chevrons + an impact star for SUPER, a grey shield hexagon + a down-chevron for WEAK. The notice text teaches once per realm (`effTeach`). Light cues now win the colour of the hit flash they ride (before, the white hit flash hid the cue at the moment of impact).
+- **Toast:** the in-play announcement strip spanned the screen (W−12) over the flock. It is now left-docked, ≤80% of a phone's width, with a medallion, ≤3 wrapped lines, a drain line, a slide from the edge, and pointer rings under the card + a dotted leader for cards about field subjects. Serve-state cards use it too; hero cards stay centred. The combat notice moved from above the ship to the same slot on touch. The slide is dormant wherever `uiMotionLive()` is false — the first gate run went red on label containment because a scene caught a card mid-slide.
+- **Relics:** baked bevel (lit brass, chamfer, dark-cored glass so the rune always reads — the first try lit the centre and washed the runes out), a tilt that shows a brass edge (two edge draws + the face), a baked shadow and a light trail. Element orbs bake to a glass sphere (and drop a per-frame shadowBlur 16 under relicDrops).
+
 ## 2026-12-12 — THE TYPE SYSTEM, and fewer words
 
 **Owner** (after the readability pass went live): "I think that the text is

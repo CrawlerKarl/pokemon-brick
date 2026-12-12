@@ -887,6 +887,24 @@ phone — flag anything only verifiable there.
   gradients or sets shadowBlur. The suite's "light cues" test asserts no
   routine word reaches `G.floaters` and the sim is identical with floaters
   stubbed. A new routine call-out picks a cue, not a word.
+- **Matchups show ON THE CREATURE; in-game cards DOCK; drops have DEPTH
+  (owner, 2026-12-12).** Every super-effective / resisted / lens-pierced
+  hit calls `effMark(br, kind, …)` (state.js): SUPER flashes the creature
+  gold and floats two gold up-chevrons + an impact star, WEAK snaps a grey
+  shield hexagon + one down-chevron (`drawEffMarks`, render.js — strokes
+  over dark under-strokes, no gradients/blur, per-creature 0.14s gate).
+  The matchup WORDS teach once a realm (`effTeach`). A cue now owns the
+  colour of the hit flash it rides. In play AND serve every non-hero card
+  is the TOAST (`drawAnnounceStrip`): left-docked under the HUD, ≤80% of
+  a phone's width, medallion + name + ≤3 wrapped lines + a drain line,
+  sliding from the edge (`toastSlide` — settled wherever `uiMotionLive()`
+  is false, or gate scenes fail containment); `TOAST_MARKS` (keyed by card
+  name) rings the card's subjects UNDER it and leads a dotted line to the
+  nearest. The combat notice is a one-line toast in the same slot. Relic
+  drops are baked bevelled medallions (`relicPlateSprite`, rune dark-cored
+  so it always reads) that tilt to show a brass edge (`drawRelicTilted`)
+  over a baked shadow + light trail (`dropDepthUnder`). Suite: 'matchup
+  marks + toast + relic depth'.
 - **The screen flash carries meaning by COLOUR (AFT-027).** Always
   `flashFx(t, 'r,g,b')` — never write `G.flashT` raw. Red (`FLASH_HURT`) is
   reserved for the player being hurt; a boss phase flashes in the boss's
