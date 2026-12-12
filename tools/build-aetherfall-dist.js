@@ -29,6 +29,25 @@ const { execFileSync } = require('child_process');
 const root = path.join(__dirname, '..');
 const out = path.join(root, 'dist-aetherfall');
 
+// ONE BUILD AT A TIME (2026-12-11). This tool wipes and rewrites `out`, and
+// the end-of-turn gate runs it too: two overlapping builds each delete the
+// folder the other is writing. That once produced a dist with no art, which
+// was then committed and pushed. A second build now fails fast and leaves
+// the first alone; a lock older than three minutes is treated as stale.
+const LOCK = path.join(root, '.dist-build.lock');
+(function takeBuildLock() {
+  try {
+    if (Date.now() - fs.statSync(LOCK).mtimeMs < 180000) {
+      console.error('build-aetherfall-dist: another build is running (' + path.basename(LOCK) + '). Wait for it to finish, then run again.');
+      process.exit(3);
+    }
+    fs.rmSync(LOCK, { force: true });
+  } catch (e) { /* no lock: the normal case */ }
+  try { fs.writeFileSync(LOCK, String(process.pid), { flag: 'wx' }); }
+  catch (e) { console.error('build-aetherfall-dist: another build just started. Run again when it finishes.'); process.exit(3); }
+  process.on('exit', () => { try { fs.rmSync(LOCK, { force: true }); } catch (e) { /* best effort */ } });
+})();
+
 // pokemon-term detector for the comment scrub + the final report
 const TERM = /\bpok[eé]|pikachu|raichu|mewtwo|\bmew\b|kanto|johto|hoenn|sinnoh|unova|kalos|alola|galar|paldea|nintendo|game\s?freak|charizard|charmander|togepi|porygon|dratini|machop|gastly|magnemite|lumiose/i;
 // residue report: only STRONG franchise terms (identifiers like br.poke and

@@ -1154,7 +1154,13 @@ phone — flag anything only verifiable there.
   `CrawlerKarl/aetherfall` and is GENERATED — never hand-edited — by
   `npm run build-dist` → `dist-aetherfall/` (gitignored here). To release:
   build, copy into a checkout of the aetherfall repo, commit, push, and the
-  Pages build serves it. Every gameplay change is made HERE first, gated by
+  Pages build serves it. **One build at a time, and check it before you
+  commit it (2026-12-11):** the end-of-turn gate hook runs `build-dist` too,
+  and two overlapping builds each wipe the folder the other is writing — a
+  release once shipped without its 628 art files that way. The tool now
+  takes `.dist-build.lock` (a second build exits 3). Never pipe the build
+  through a filter and chain the commit after it: confirm exit 0 and that
+  `git status` inside `dist-aetherfall/` shows no deletions first. Every gameplay change is made HERE first, gated by
   the suite, then re-built + shipped.
 - **What the dist does**: pokeworld.js → an engine-defaults stub; skin.js
   loses the pokemon registry entry (the `[POKEMON-SKIN-START/END]` markers —

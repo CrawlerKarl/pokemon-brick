@@ -5,3 +5,4 @@ dist-aetherfall/
 .gate-report.json
 .gate-shots/
 .profile-boss.json
+.dist-build.lock
