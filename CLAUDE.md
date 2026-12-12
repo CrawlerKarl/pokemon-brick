@@ -887,6 +887,33 @@ phone — flag anything only verifiable there.
   gradients or sets shadowBlur. The suite's "light cues" test asserts no
   routine word reaches `G.floaters` and the sim is identical with floaters
   stubbed. A new routine call-out picks a cue, not a word.
+- **THE FIELD GUIDE teaches by PAUSING, once ever (owner, 2026-12-12:
+  tips "too long, too small, too brief… pause the game and let the user
+  click through… default the tutorial, because no one will have played
+  this game before").** `SETTINGS.tips` (default ON; ACCESS page row; the
+  page's TURN TIPS OFF button) — the first time a non-hero, non-boss,
+  non-trial card with a sentence would show in play/serve, `fieldGuideFrame`
+  (state.js, called at the TOP of update(), before `G.time` ticks) opens a
+  page instead: the frame freezes like a pause, the screen dims round a
+  SPOTLIGHT on the card's subjects (`TOAST_MARKS`, or a lesson's
+  `subject`), and a large card (`drawTipCard`/`tipLayout`, render.js —
+  shared rects with `tipPress`, input.js) waits for a tap (0.35s dwell).
+  Each lesson shows once ever (`storeKey('tips')`; switching the setting
+  back on replays them); event cards in `TIP_SKIP` never pause; the
+  matchup lessons ride `fieldTip('super'|'weak', …)`. DORMANT under the
+  suite (unless `window.__SUITE_TIPS`), `?dev` (unless `?tips`) and
+  `navigator.webdriver` — gate scenes, seeded runs and the baseline never
+  meet a page. Every in-game card also holds for a READING TIME
+  (`readHold`: 1.6s + 0.3s/word, ≤7s, applied when it first shows in play;
+  hero/boss/trial keep authored timing) and the toast type is 16/13px on a
+  phone. Suite: 'field guide'.
+- **A boss is never under the HUD on a tall phone (owner, 2026-12-12).**
+  `combatSafeRect().bossY0` = the old ceiling + 80 on tall portrait
+  (W<560, H>1.5W, shooter modes — geometry, never the input device, so the
+  desktop matrix is untouched) and the clamp in update.js holds the DRAWN
+  body (`max(w·1.15, h·1.9)·0.4`), not the hitbox, below it. In a live boss
+  fight the toast is ONE line (its name) in the lane between the HUD row
+  and that ceiling — never over the Sovereign.
 - **Matchups show ON THE CREATURE; in-game cards DOCK; drops have DEPTH
   (owner, 2026-12-12).** Every super-effective / resisted / lens-pierced
   hit calls `effMark(br, kind, …)` (state.js): SUPER flashes the creature

@@ -6051,6 +6051,7 @@ function drawAnnounce() {
   // AFT-002: the reveal scene owns the frame — its panel IS the boss card;
   // the strip would just bleed through the scrim underneath it.
   if (G.reveal) return;
+  if (G.tip) return; // a Field Guide page owns the frame; the card waits its turn
   // AFT-009R P1: the draft/Forge is a full-screen decision — a stale TRIAL
   // or region card ghosting through the three-card stack is pure noise.
   // The card's timer keeps draining in update, so nothing is hoarded.
@@ -6214,22 +6215,27 @@ function toastSlide(t, max, w, x0) {
 function drawAnnounceStrip(a) {
   const phone = W < 560;
   const x0 = SAFE_L + (phone ? 8 : 14);
-  const medR = phone ? 15 : 17, pad = 10;
+  const medR = phone ? 17 : 18, pad = 10;
   const textX0 = pad + medR * 2 + 10;           // text column, relative to the card
   const maxW = Math.min(W - x0 - SAFE_R - 8, phone ? W * 0.8 : 430); // the right side stays open sky
   const textMaxW = maxW - textX0 - pad - 4;
-  const tSize = phone ? 14 : 15;
+  const tSize = phone ? 16 : 16.5; // 2026-12-12: bigger — "too small"
   ctx.save();
   ctx.textBaseline = 'middle';
   ctx.font = `900 ${tSize}px Orbitron, sans-serif`;
   const nameW = Math.min(textMaxW, ctx.measureText(a.name).width);
-  ctx.font = bodyFont(11.5, 700);
-  let lines = a.desc ? wrapText(a.desc, textMaxW) : [];
+  ctx.font = bodyFont(13, 700);
+  // IN A LIVE BOSS FIGHT the card is ONE line (its name) in the lane above
+  // the boss — the tall-phone boss ceiling (combatSafeRect().bossY0) sits
+  // at its lower edge, so it never covers the Sovereign (owner, 2026-12-12).
+  // The full sentence was read the first time, on the Field Guide page.
+  const bossFight = G.mode !== 'classic' && G.state === 'play' && !!activeCombatActor();
+  let lines = a.desc && !bossFight ? wrapText(a.desc, textMaxW) : [];
   if (lines.length > 3) lines = lines.slice(0, 3);
   let descW = 0;
   for (const l of lines) descW = Math.max(descW, Math.min(textMaxW, ctx.measureText(l).width));
   const w = Math.min(maxW, textX0 + Math.max(nameW, descW) + pad + 8);
-  const h = lines.length ? 30 + lines.length * 15 : 36;
+  const h = lines.length ? 34 + lines.length * 17 : 40;
   const top = toastTop(h);
   const S = toastSlide(a.t, a.max, w, x0);
   const x = x0 + S.dx;
@@ -6315,19 +6321,152 @@ function drawAnnounceStrip(a) {
   }
   // the words
   const tx = x + textX0;
-  const nameY = lines.length ? top + 15 : top + h / 2;
+  const nameY = lines.length ? top + 17 : top + h / 2;
   fitLabel(a.name, tx, nameY, { size: tSize, min: 9, weight: 900, color: a.color, maxW: textMaxW, align: 'left', clamp: false });
   if (lines.length) {
-    ctx.font = bodyFont(11.5, 700);
+    ctx.font = bodyFont(13, 700);
     ctx.fillStyle = UI.ink;
     ctx.textAlign = 'left';
     lines.forEach((l, i) => {
       if (i === 2 && a.desc && wrapText(a.desc, textMaxW).length > 3) {
-        fitLabel(l + '…', tx, top + 32 + i * 15, { size: 11.5, min: 9, weight: 700, color: UI.ink, maxW: textMaxW,
+        fitLabel(l + '…', tx, top + 36 + i * 17, { size: 13, min: 9, weight: 700, color: UI.ink, maxW: textMaxW,
           align: 'left', clamp: false, family: "Verdana, 'Segoe UI', system-ui, sans-serif" });
-      } else ctx.fillText(l, tx, top + 32 + i * 15, textMaxW);
+      } else ctx.fillText(l, tx, top + 36 + i * 17, textMaxW);
     });
   }
+  ctx.restore();
+}
+
+// ── THE FIELD GUIDE PAGE (state.js openTip) ────────────────────────────────
+// The game is frozen behind it. The screen dims, with a SPOTLIGHT cut round
+// whatever the page is about (its creature, or every subject TOAST_MARKS
+// names), and a large card explains it in big type: a lit medallion, the
+// name, the lesson, the hint, one GOT IT key and a quiet TURN TIPS OFF.
+// The card sits in the half of the screen the spotlight is NOT in. Render
+// and hit-testing share tipLayout(); presentation only.
+function tipSpots(t) {
+  const out = [];
+  const add = b => {
+    if (!b || b.dead) return;
+    const r = Math.max(26, Math.max(b.w || 30, b.h || 30) * 0.75);
+    out.push({ x: b.bx + G.fx, y: b.by + G.fy, r });
+  };
+  if (t.subject) add(t.subject);
+  const pred = t.mark && TOAST_MARKS[t.mark];
+  if (pred) for (const b of G.bricks) { if (out.length >= 8) break; if (!b.dead && pred(b) && b !== t.subject) add(b); }
+  return out;
+}
+function tipLayout() {
+  const t = G.tip;
+  if (!t) return null;
+  const phone = W < 560;
+  const w = Math.min(W - 24, 460);
+  const x = W / 2 - w / 2;
+  const padX = 22, textW = w - padX * 2;
+  const tSize = phone ? 22 : 26, dSize = phone ? 15.5 : 16.5, sSize = phone ? 13 : 14;
+  ctx.save();
+  ctx.font = bodyFont(dSize, 700);
+  const lines = wrapText(t.desc || '', textW).slice(0, 4);
+  ctx.font = bodyFont(sSize, 600);
+  const subLines = t.sub ? wrapText(t.sub, textW).slice(0, 3) : [];
+  ctx.restore();
+  const medR = phone ? 24 : 27;
+  const dLH = dSize * 1.38, sLH = sSize * 1.4;
+  const h = 22 + medR * 2 + 12 + tSize + 14 + lines.length * dLH + (subLines.length ? 10 + subLines.length * sLH : 0) + 22 + 48 + 12 + 30 + 12;
+  const spots = tipSpots(t);
+  let y;
+  const topLimit = SAFE_T + 70, botLimit = H - (IS_TOUCH ? 16 : 24);
+  if (!spots.length) y = Math.max(topLimit, H * 0.42 - h / 2);
+  else {
+    const minY = Math.min(...spots.map(s => s.y - s.r)), maxY = Math.max(...spots.map(s => s.y + s.r));
+    const below = maxY + 24, above = minY - 24 - h;
+    y = (botLimit - below >= h) ? below : (above >= topLimit ? above : (minY + maxY) / 2 < H / 2 ? botLimit - h : topLimit);
+  }
+  y = Math.max(topLimit, Math.min(botLimit - h, y));
+  const btnW = Math.min(w - padX * 2, 240);
+  const ok = { x: W / 2 - btnW / 2, y: y + h - 12 - 30 - 12 - 48, w: btnW, h: 48 };
+  const off = { x: W / 2 - 90, y: y + h - 12 - 30, w: 180, h: 30 };
+  return { x, y, w, h, padX, textW, tSize, dSize, sSize, dLH, sLH, lines, subLines, medR, spots, ok, off };
+}
+function drawTipCard() {
+  const t = G.tip, L = tipLayout();
+  if (!t || !L) return;
+  const live = uiMotionLive();
+  const k = live ? Math.min(1, t.age / 0.24) : 1, e = 1 - Math.pow(1 - k, 3);
+  const pulse = 0.5 + 0.5 * Math.sin(performance.now() / 260);
+  ctx.save();
+  // the dim, with the spotlight cut through it
+  ctx.beginPath();
+  ctx.rect(0, 0, W, H);
+  for (const s of L.spots) { ctx.moveTo(s.x + s.r, s.y); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2, true); }
+  ctx.fillStyle = `rgba(3,6,16,${0.74 * e})`;
+  ctx.fill('evenodd');
+  for (const s of L.spots) {
+    ctx.globalAlpha = e * (0.65 + 0.35 * pulse);
+    ctx.strokeStyle = 'rgba(3,6,16,0.8)'; ctx.lineWidth = 6;
+    ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = t.color; ctx.lineWidth = 2.6;
+    ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.stroke();
+  }
+  // a leader from the card to the nearest spot
+  if (L.spots.length) {
+    const cy = L.spots[0].y < L.y ? L.y : L.y + L.h;
+    let best = L.spots[0], bd = 1e9;
+    for (const s of L.spots) { const d = Math.hypot(s.x - W / 2, s.y - cy); if (d < bd) { bd = d; best = s; } }
+    const ux = (best.x - W / 2) / bd, uy = (best.y - cy) / bd;
+    if (bd > best.r + 10) {
+      ctx.globalAlpha = 0.8 * e;
+      ctx.setLineDash([4, 6]); ctx.lineDashOffset = -performance.now() / 40;
+      ctx.strokeStyle = t.color; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(W / 2, cy); ctx.lineTo(best.x - ux * best.r, best.y - uy * best.r); ctx.stroke();
+      ctx.setLineDash([]);
+    }
+  }
+  // the card rises into place
+  ctx.globalAlpha = e;
+  const rise = (1 - e) * 18;
+  ctx.translate(0, rise);
+  uiPanel(L.x, L.y, L.w, L.h, { r: 18, accent: t.color, bar: 'top', lift: true });
+  // FIELD GUIDE tag
+  ctx.textBaseline = 'middle';
+  fitLabel('FIELD GUIDE', L.x + 18, L.y + 18, { size: 11, min: 9, weight: 800, color: UI.mute, maxW: 140, align: 'left', clamp: false });
+  // medallion
+  const mx = W / 2, my = L.y + 22 + L.medR;
+  ctx.beginPath(); ctx.arc(mx, my + 2, L.medR, 0, Math.PI * 2); ctx.fillStyle = UI_LIP; ctx.fill();
+  ctx.beginPath(); ctx.arc(mx, my, L.medR, 0, Math.PI * 2); ctx.fillStyle = 'rgba(10,15,32,0.98)'; ctx.fill();
+  ctx.lineWidth = 2.6; ctx.strokeStyle = t.color; ctx.stroke();
+  ctx.globalAlpha = e * 0.35; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.4;
+  ctx.beginPath(); ctx.arc(mx, my, L.medR - 3.5, Math.PI * 1.1, Math.PI * 1.6); ctx.stroke();
+  ctx.globalAlpha = e;
+  let drewArt = false;
+  if (t.spriteId) {
+    const spr = getSprite(t.spriteId, t.spriteShiny);
+    if (spr.complete && spr.naturalWidth) {
+      ctx.save(); ctx.beginPath(); ctx.arc(mx, my, L.medR - 2.5, 0, Math.PI * 2); ctx.clip();
+      ctx.drawImage(spr, mx - L.medR, my - L.medR, L.medR * 2, L.medR * 2); ctx.restore(); drewArt = true;
+    }
+  }
+  if (!drewArt) {
+    if (t.icon && /^[a-z]+$/.test(t.icon)) drawGlyph(ctx, t.icon, mx, my, L.medR * 0.58, t.color);
+    else if (t.icon) { ctx.textAlign = 'center'; ctx.fillStyle = t.color; ctx.font = `900 ${Math.round(L.medR)}px Orbitron, sans-serif`; ctx.fillText(t.icon, mx, my + 1); }
+  }
+  // the words — big, centred, ink on the card
+  let yy = my + L.medR + 12 + L.tSize / 2;
+  fitLabel(t.name, W / 2, yy, { size: L.tSize, min: 13, weight: 900, color: t.color, maxW: L.textW });
+  yy += L.tSize / 2 + 14;
+  ctx.textAlign = 'center';
+  ctx.font = bodyFont(L.dSize, 700); ctx.fillStyle = UI.ink;
+  for (const l of L.lines) { ctx.fillText(l, W / 2, yy + L.dLH / 2, L.textW); yy += L.dLH; }
+  if (L.subLines.length) {
+    yy += 10;
+    ctx.font = bodyFont(L.sSize, 600); ctx.fillStyle = UI.sub;
+    for (const l of L.subLines) { ctx.fillText(l, W / 2, yy + L.sLH / 2, L.textW); yy += L.sLH; }
+  }
+  // GOT IT + TURN TIPS OFF (ready after a short dwell)
+  const ready = t.age >= 0.35;
+  uiButton(L.ok, 'GOT IT', { primary: true, accent: t.color, disabled: !ready });
+  ctx.globalAlpha = e * (ready ? 1 : 0.5);
+  fitLabel('TURN TIPS OFF', W / 2, L.off.y + L.off.h / 2, { size: 12, min: 9, weight: 700, color: UI.mute, maxW: L.off.w });
   ctx.restore();
 }
 
@@ -6339,7 +6478,7 @@ function drawAnnounceStrip(a) {
 function drawShootHint() {
   // Stage, trial, power-up, and evolution announcements own the centre lane.
   // Tutorials wait their turn instead of stacking a second banner over them.
-  if (G.announce) return;
+  if (G.announce || G.tip) return;
   // the STARFIGHTER first-flight coach teaches these same controls one step
   // at a time — while it runs, the generic hint stays out of the way
   if (G.jCoach) return;
@@ -7655,6 +7794,16 @@ function combatSafeRect() {
   const goalBand = (G.state === 'play' || G.state === 'serve') ? HUD_ROW_H : 0;
   const y0 = SAFE_T + HUD_BAR_H + goalBand;
   const r = { x0: SAFE_L + 10, y0, x1: W - SAFE_R - 10, y1: FLOOR() - 6, controls: [] };
+  // BOSS CEILING on a tall phone (owner, 2026-12-12: "on the first bosses,
+  // when they hover near the top of the screen, all the stuff at the top and
+  // the notifications … obscure the boss and make it difficult to aim").
+  // A tall portrait screen has a band of empty sky mid-screen, so a boss's
+  // DRAWN body (not just its hitbox) settles below the HUD rows AND the card
+  // lane under them. Geometry only (never the input device), and desktop /
+  // landscape keep the old ceiling, so the desktop balance matrix is moved
+  // by nothing.
+  r.tall = W < 560 && H > 1.5 * W && G.mode !== 'classic';
+  r.bossY0 = r.tall ? y0 + 80 : y0; // = the one-line boss-fight card's lower edge (drawAnnounceStrip)
   if (IS_TOUCH && (G.state === 'play' || G.state === 'serve')) {
     const B = touchButtons();
     for (const b of [B.fire, B.mega, B.pause]) {
@@ -12193,6 +12342,7 @@ function drawOverlays() {
   } else if (G.state === 'gameover') {
     drawGameOverSummary();
   }
+  if (G.tip && !paused) drawTipCard(); // THE FIELD GUIDE: over the frozen arena, under the pause sheet
   if (paused) uiSheet('pause', drawPauseSheet);
   if (G.flashT > 0) {
     ctx.fillStyle = `rgba(${G.flashCol || FLASH_HURT},${G.flashT * (SETTINGS.reduceFlash ? 0.18 : 0.6)})`;

@@ -41,7 +41,9 @@ const SETTINGS = Object.assign(
     // instead of holding; easyCharge shortens the charge arc and widens the
     // resonant window; visualCues mirrors key audio cues as HUD pips.
     textScale: 1, bgDim: 0, hcStrength: 1, cbSafe: false,
-    toggleCharge: false, easyCharge: false, visualCues: false },
+    toggleCharge: false, easyCharge: false, visualCues: false,
+    // 2026-12-12 THE FIELD GUIDE: first-sight lessons pause the game (state.js)
+    tips: true },
   STORED_SETTINGS);
 if (!PRESETS[SETTINGS.preset]) SETTINGS.preset = 'easy';
 // AUTO-FIRE STARTS OFF ON EVERY VISIT (owner, 2026-12-12: "When I began the
@@ -199,6 +201,7 @@ const ACCESS_TOGGLES = [
   { key: 'toggleCharge', label: 'TAP-TOGGLE CHARGE' },
   { key: 'easyCharge', label: 'EASIER CHARGE TIMING' },
   { key: 'visualCues', label: 'VISUAL SOUND CUES' },
+  { key: 'tips', label: 'FIELD GUIDE (PAUSE + EXPLAIN)' },
 ];
 // The old STARTERS literal lived here only because config parses before
 // data.js. It is GONE: the setup grid derives at runtime from the active

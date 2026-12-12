@@ -7918,6 +7918,54 @@ window.requestAnimationFrame = function () { return 0; };
   // LIGHT CUES (2026-12-12): routine combat feedback is light, colour and
   // shape — never words. Instructions, objectives, score, combo tiers and
   // true warnings stay text; an upgrade proc names itself ONCE per run.
+  // THE FIELD GUIDE (owner, 2026-12-12): a first-sight lesson FREEZES the
+  // frame until the player taps; each lesson once ever; TIPS OFF and the
+  // dormancy rules hold; a card's hold is a real reading time.
+  test('field guide: a first-sight lesson freezes play, shows once, taps through, and stays dormant when off', async () => {
+    await resetBetween();
+    const m0 = SETTINGS.mode, tips0 = SETTINGS.tips;
+    try {
+      SETTINGS.mode = 'junkie'; SETTINGS.tips = true;
+      window.__SUITE_TIPS = true;
+      resetRun(2, true, { seed: 'FIELD-GUIDE' });
+      G.state = 'play'; paused = false; G.freeze = 0;
+      G.announce = null; G.announceQueue = [];
+      resetTipsSeen();
+      SETTINGS.tips = false;
+      setAnnounce('shield', '#4dd0e1', 'READ ME', 'A SENTENCE THAT TEACHES ONE THING', 1.0);
+      update(1 / 60);
+      assert(G.announce && G.announce.max >= 2.6, 'an in-game card should hold for a real reading time');
+      G.announce = null; G.announceQueue = []; SETTINGS.tips = true;
+      setAnnounce('shield', '#4dd0e1', 'TEST LESSON', 'A SENTENCE THAT TEACHES ONE THING', 2.0);
+      update(1 / 60);
+      assert(G.tip && G.tip.name === 'TEST LESSON', 'the first sighting did not open a Field Guide page');
+      const t0 = G.time, hp0 = G.bricks.map(b => b.hp + ',' + b.bx).join('|');
+      for (let i = 0; i < 120; i++) update(1 / 60);
+      assert(G.time === t0, 'the sim clock ran behind a Field Guide page');
+      assert(G.bricks.map(b => b.hp + ',' + b.bx).join('|') === hp0, 'the field moved behind a Field Guide page');
+      render();
+      tipPress(W / 2, H / 2);
+      assert(!G.tip, 'a tap after the dwell should turn the page');
+      setAnnounce('shield', '#4dd0e1', 'TEST LESSON', 'A SENTENCE THAT TEACHES ONE THING', 2.0);
+      update(1 / 60);
+      assert(!G.tip, 'a lesson opened twice');
+      // TIPS OFF: nothing pauses
+      SETTINGS.tips = false;
+      setAnnounce('alert', '#ffd54f', 'ANOTHER LESSON', 'SHOULD SLIDE, NOT PAUSE', 2.0);
+      update(1 / 60);
+      assert(!G.tip, 'the guide paused the game with tips off');
+      // the suite itself never meets a page it did not ask for
+      SETTINGS.tips = true; window.__SUITE_TIPS = false;
+      setAnnounce('alert', '#ffd54f', 'THIRD LESSON', 'DORMANT UNDER THE SUITE', 2.0);
+      update(1 / 60); update(1 / 60);
+      assert(!G.tip, 'the guide woke under the suite');
+    } finally {
+      window.__SUITE_TIPS = false; SETTINGS.mode = m0; SETTINGS.tips = tips0;
+      G.tip = null; G.tipQueue = []; G.announce = null; G.announceQueue = []; resetTipsSeen();
+    }
+    return 'freeze · once ever · tap through · off = slide · dormant under the suite · reading-time hold';
+  });
+
   // MATCHUP MARKS + THE TOAST (owner, 2026-12-12): a super-effective or
   // resisted hit marks the creature itself; the words teach once a realm;
   // the in-game card docks left and slides; drops bake their depth. All of
