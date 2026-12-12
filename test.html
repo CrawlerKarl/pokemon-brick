@@ -7908,6 +7908,50 @@ window.requestAnimationFrame = function () { return 0; };
     } finally { SETTINGS.textScale = ts0; forceViewport(w0, h0); }
   });
 
+  test('title music: the two synth menu songs are whole songs, the default is unchanged, ADVENTURE_MUSIC is untouched', async () => {
+    // the nine-realm table is string-swapped by the dist builder: it must not move
+    const fnv = str => { let x = 2166136261; for (let i = 0; i < str.length; i++) { x ^= str.charCodeAt(i); x = Math.imul(x, 16777619) >>> 0; } return x; };
+    assert(fnv(JSON.stringify(ADVENTURE_MUSIC)) === 4046951836, 'ADVENTURE_MUSIC changed (hash ' + fnv(JSON.stringify(ADVENTURE_MUSIC)) + ')');
+    assert(MUSIC_SONGS[MUSIC_MENU] && !Array.isArray(MUSIC_SONGS[MUSIC_MENU]), 'MUSIC_MENU names no title song: ' + MUSIC_MENU);
+    const ORCH = ['strings', 'horn', 'flute', 'harp', 'brass'], out = [];
+    const key = p => JSON.stringify(p.melody) + JSON.stringify(p.bass) + JSON.stringify(p.harp) + JSON.stringify(Array.from(p.kick));
+    for (const v of ['menuHeroic', 'menuDark']) {
+      const pat = buildMusicPattern(0, false, v), S = MUSIC_SONGS[v];
+      assert(S && S.theme && pat.cfg.title === S.theme.title && pat.cfg.menu && !pat.cfg.boss, v + ' is not a self-contained title song');
+      // the same structure checks every route and boss song passes
+      const kinds = new Set(pat.sections.map(x => x.kind)), stepDur = 60 / pat.cfg.bpm / 4;
+      const loopSecs = (pat.steps - pat.loopStart) * stepDur;
+      assert(['intro', 'verse', 'chorus', 'bridge'].every(k => kinds.has(k)), pat.cfg.title + ' is missing a section: ' + [...kinds].join(','));
+      assert(loopSecs >= 60 && loopSecs <= 90, pat.cfg.title + ' loop is ' + loopSecs.toFixed(1) + 's (want 60–90s)');
+      assert(pat.loopStart === pat.sections[1].bar * 16 && pat.loopStart > 0, pat.cfg.title + ' loop must return to the first verse, past the intro');
+      assert(pat.melody.filter(n => n != null).length >= 40, pat.cfg.title + ' is too sparse to carry a theme');
+      const mel = kind => { const ns = []; for (const sec of pat.sections) if (sec.kind === kind) for (let st = sec.bar * 16; st < (sec.bar + sec.bars) * 16; st++) if (pat.melody[st]) ns.push(pat.melody[st].n); return ns.reduce((a, b) => a + b, 0) / ns.length; };
+      assert(mel('chorus') - mel('verse') >= 4, pat.cfg.title + ' chorus does not lift above the verse');
+      assert(key(buildMusicPattern(0, false, v)) === key(pat), pat.cfg.title + ' is not deterministic');
+      // the game's own SYNTH palette: no orchestra patch on any melodic track
+      for (const tr of ['melody', 'harm', 'counter', 'desc', 'harp']) for (const e of pat[tr]) {
+        if (e) assert(VOICE_PATCHES[e.i] && !ORCH.includes(e.i), pat.cfg.title + ' ' + tr + ' plays an orchestra or unknown patch: ' + e.i);
+      }
+      assert(!ORCH.includes(S.octv || 'flute') || !S.oct, pat.cfg.title + ' doubles its chorus on an orchestra patch');
+      assert(!pat.timp.some(x => x), pat.cfg.title + ' still writes timpani');
+      // original: its signature is not any realm's
+      for (const a of ADVENTURE_MUSIC) for (const t of [a, a.boss]) {
+        assert(t.motif.join(',') !== pat.cfg.motif.join(','), pat.cfg.title + ' reuses a realm motif');
+      }
+      out.push(pat.cfg.title + ' ' + pat.cfg.bpm + 'bpm ' + loopSecs.toFixed(0) + 's');
+    }
+    const h = buildMusicPattern(0, false, 'menuHeroic'), d = buildMusicPattern(0, false, 'menuDark');
+    assert(h.cfg.bpm >= 120 && Array.from(h.kick).some(x => x) && Array.from(h.snare).some(x => x), 'the heroic title song has no driving beat');
+    assert(d.cfg.bpm <= 84 && !Array.from(d.snare).some(x => x) && !Array.from(d.hat).some(x => x) && Array.from(d.kick).some(x => x), 'the dark title song must be slow: a heartbeat, no kit');
+    // the arranger options are inert at their defaults: the overture and a route song still use the orchestra
+    const ov = buildMusicPattern(0, false, 'menu');
+    assert(ov.cfg.title === 'OVERTURE' && ov.harp.some(e => e && e.i === 'harp') && ov.timp.some(x => x), 'the OVERTURE changed');
+    assert(buildMusicPattern(2, false).harp.some(e => e && e.i === 'harp'), 'a route song lost its harp bed');
+    // the interface family exists, and the interception tick is a named SFX
+    for (const k of ['uiKey', 'uiSelect', 'uiOpen', 'uiClose', 'uiBack', 'uiDeny', 'uiToggle', 'uiLaunch', 'intercept']) assert(typeof SFX[k] === 'function', 'SFX.' + k + ' is missing');
+    return out.join(' · ') + ' · title plays ' + MUSIC_MENU;
+  });
+
   // ---- runner -------------------------------------------------------------
   async function main() {
     await tick();

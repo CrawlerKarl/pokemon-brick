@@ -379,6 +379,9 @@ function uiPressAt(x, y) {
   }
   UIM.press = f < 0 ? { x: 0, y: 0, w: 0, h: 0, r: 0, px: x, py: y, t: now, up: 0, down: true }
     : { x: h[f], y: h[f + 1], w: h[f + 2], h: h[f + 3], r: h[f + 4], px: x, py: y, t: now, up: 0, down: true };
+  // the key's own sound: a registered control went down on a menu, a sheet or
+  // the pause screen (never in live combat — the pads there are weapons)
+  if (f >= 0 && typeof SFX !== 'undefined' && SFX.uiKey && (paused || (G.state !== 'play' && G.state !== 'serve'))) SFX.uiKey();
 }
 function uiRelease() {
   const p = UIM.press;
