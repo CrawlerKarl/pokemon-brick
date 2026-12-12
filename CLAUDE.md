@@ -902,6 +902,54 @@ phone — flag anything only verifiable there.
   card's travelling selection ring (`uiSelRing('draft-card')`) is suppressed
   while the journal is open — it used to glide a box in the upgrade's colour
   across the journal whenever an offered node was tapped. Suite-locked.
+- **An upgrade is SEEN four times: on the card, at install, in play, on the
+  results (UPGRADE VISIBILITY, pacing step 1, owner 2026-12-12: "not obvious
+  enough what upgrade you have and what it's doing").** All of it is
+  presentation in ONE store outside G — `BUILD_FX` (state.js) — stamped on
+  the wall clock, read only by render, never `gameRand`/score/meters/damage
+  (suite: a seeded fight is bit-identical with `buildPulse`/`surgeMote`
+  stubbed). (1) **THE BUILD STRIP** (`drawBuildStrip`, render.js) is the
+  build's one fixed home: the band directly under the status row,
+  RIGHT-aligned beneath the HP component — off the steering thumb, above
+  the tall-phone boss ceiling, one band above the left-docked toast, clear
+  of the dock. One icon per owned path with four rank pips, one per
+  bridge/fusion/apex, one counted icon for mastery stacks; it replaced the
+  status row's `BUILD n · m PATHS` chip (don't bring that back). An icon
+  POPS (scale + baked aura + ring in its colour) when its upgrade ACTS:
+  call `buildPulse(key, gapMs)` beside the mechanic (`procName` and
+  `gainMega(…, src)` already forward to it via `PROC_UPG`/`SURGE_UPG`).
+  It counts every trigger and rate-limits the pop per icon, so a per-hit
+  passive is a heartbeat, never a strobe; the first three triggers after an
+  install pop harder (the teaching window) and a new icon wears a NEW pip
+  until its first stage is won. **A new upgrade or proc must call
+  `buildPulse`** — a silent rank is a bug. Off the tall-phone lane a
+  toast/notice that would land in the strip's band drops beneath it
+  (`clearOfBuildStrip`); the strip is the fixed surface. `BUILD_FX.hold`
+  pins its clock to photograph a pop (stub `buildPulse` in the same `--js`
+  — the page's own loop keeps stamping). (2) **THE PROVING SHOT**
+  (`G.prove`, `beginProve` from `enterNextStage`/`endVoyage`, `drawProve`):
+  after a pick the built stage is HELD ~2.1s while the vessel performs the
+  upgrade once against ghost targets, the badge flies to its strip slot and
+  one card names it. It is the voyage's contract exactly — `update()`
+  returns on its second line, so checkpoint, RNG stream and sim are
+  identical with and without it (suite-asserted) — a tap/Space/Enter/Esc
+  skips it after a 0.3s dwell and NEVER reaches the weapon, the boss reveal
+  and the announce card wait behind it, and it is dormant under the suite
+  (`__SUITE_PROVE`), `?dev` (unless `?prove`), automation and reduce-flash,
+  where the old install badge plays. Recovery drafts and reforges never
+  prove. Showcases key on `o.show` (path) × `tierIdx`; a new tier/web node
+  gets one or falls to the badge-crown form. (3) **WHAT YOU WILL SEE**:
+  `draftCardModel().see` (`upgradeSeeLine`, data.js — a tier's `see`, else
+  its rig `visual`; a web node's `proc`) is the footer of every NEW/EVOLVE
+  card, wrapped, never ellipsized; it takes the phone footer's one slot.
+  (4) **No first rank is silent**: COOLANT's bolts trail cool blue and the
+  heat ring/gauge wear a teal reserve band; ATTUNE rings the vessel with
+  the pickup's draining band (its last third, past a tick, is the bonus);
+  MOMENTUM sends a gold mote to the Surge meter per charging hit (≤8,
+  rate-limited). Strokes only — no gradients, no blur. (5) **ONE LINE OF
+  PROOF** on results (`upgradeProof`, state.js) for the newest install: a
+  ledger share where the ledger attributes one, otherwise the COUNT of
+  triggers (`BUILD_FX.n`), otherwise no line — never an invented number.
 - **The upgrade web owns a real camera.** `treeZoom` starts at 1.15 desktop /
   1.30 touch and clamps to 0.65–1.85. Drag anywhere on the map to pan; wheel or
   two-finger pinch zooms around the pointer/midpoint. The − / + / FIT / FOCUS

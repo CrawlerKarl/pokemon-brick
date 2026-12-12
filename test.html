@@ -8327,6 +8327,196 @@ window.requestAnimationFrame = function () { return 0; };
     });
   });
 
+  // ---- UPGRADE VISIBILITY (pacing step 1, 2026-12-12) --------------------
+  // The build strip, the proving shot, the "what you will see" line, the
+  // three riders and the results proof line are PRESENTATION: a seeded run
+  // must be bit-identical with all of it stubbed, and the proving shot must
+  // hand the built stage back exactly as it found it.
+  function visClearToDraft(seed) {
+    resetRun(1, false, { seed });
+    G.time = 0; G.reveal = null;
+    for (let f = 0; f < 90; f++) { paused = false; G.freeze = 0; G.lives = 99; update(1 / 60); }
+    voyageForceClear();
+    assert(G.state === 'results', 'stage 1 did not reach results (state ' + G.state + ')');
+    const proof = G.results && G.results.proof;
+    G.stateT = 1; advanceResults();
+    if (G.state === 'ceremony') { if (G.ceremony) G.ceremony.t = 99; advanceCeremony(); }
+    assert(G.state === 'upgrade' && G.upgradeChoices && G.upgradeChoices.length, 'no stage hand after the clear (state ' + G.state + ')');
+    return proof;
+  }
+  test('VISIBILITY: the proving shot holds a built stage — frozen sim, auto ~2s, tap/key skip, RNG + stream identical', async () => {
+    const e0 = ERR.length;
+    return voyageSandbox(() => {
+      try {
+        // 0) warm-up (codex-new catches), then the control run: no proving shot
+        window.__SUITE_PROVE = false;
+        visClearToDraft('PROVE-A'); pickUpgrade(0);
+        visClearToDraft('PROVE-A');
+        const picked = draftCardModel(G.upgradeChoices[0]).name;
+        pickUpgrade(0);
+        assert(!G.prove && (G.state === 'play' || G.state === 'serve'), 'dormant: the pick must land in play (state ' + G.state + ')');
+        assert(BUILD_FX.last && BUILD_FX.last.name === picked && BUILD_FX.isNew[BUILD_FX.last.key], 'the install was not reported to the build strip');
+        const afterOff = voyageFingerprint();
+        for (let f = 0; f < 150; f++) { paused = false; G.freeze = 0; update(1 / 60); }
+        const runOff = voyageFingerprint();
+        // 1) WITH the proving shot — same seed, same taps
+        window.__SUITE_PROVE = true;
+        visClearToDraft('PROVE-A'); pickUpgrade(0);
+        assert(G.prove && G.prove.o.name === picked && (G.state === 'play' || G.state === 'serve'), 'the pick did not open the proving shot');
+        assert(voyageFingerprint() === afterOff, 'the stage behind the proving shot differs from the control');
+        surfaceLog = []; render();
+        assert(surfaceLog.some(s => s.name === 'proveCard') && surfaceLog.some(s => s.name === 'buildStrip'), 'the proving shot did not draw its card + the strip');
+        surfaceLog = null;
+        for (let f = 0; f < 114; f++) { paused = false; G.freeze = 0; update(1 / 60); if (f % 20 === 0) render(); }
+        assert(G.prove, 'the proving shot ended before ~2s');
+        assert(voyageFingerprint() === afterOff, 'the sim moved during the proving shot');
+        let extra = 0;
+        while (G.prove && extra < 40) { paused = false; G.freeze = 0; update(1 / 60); extra++; }
+        assert(!G.prove && extra <= 16, 'the proving shot did not auto-advance (~2.1s) — +' + extra + ' frames');
+        assert(voyageFingerprint() === afterOff, 'the stage handed back differs');
+        for (let f = 0; f < 150; f++) { paused = false; G.freeze = 0; update(1 / 60); }
+        assert(voyageFingerprint() === runOff, 'the RNG stream / sim diverged after the proving shot: ' + runOff + ' vs ' + voyageFingerprint());
+        // 2) one tap skips it — after the dwell, and the tap never fires a shot
+        visClearToDraft('PROVE-B'); pickUpgrade(0);
+        assert(G.prove, 'second journey: no proving shot');
+        const shots0 = G.shotsFired, lasers0 = G.lasers.length;
+        onPress(W / 2, H / 2);
+        assert(G.prove, 'the tap that landed with the install skipped the proving shot unseen');
+        for (let f = 0; f < 22; f++) { paused = false; G.freeze = 0; update(1 / 60); }
+        onPress(W / 2, H / 2);
+        assert(!G.prove, 'one tap did not skip the proving shot');
+        assert(G.shotsFired === shots0 && G.lasers.length === lasers0, 'the skip tap reached the weapon');
+        for (const code of ['Escape', 'Enter', 'Space']) {
+          BUILD_FX.last.proved = false;
+          assert(beginProve() && G.prove, 'could not re-enter the proving shot for ' + code);
+          for (let f = 0; f < 22; f++) { paused = false; G.freeze = 0; update(1 / 60); }
+          window.dispatchEvent(new KeyboardEvent('keydown', { code }));
+          assert(!G.prove, code + ' did not skip the proving shot');
+        }
+        // 3) every showcase draws (each path × rank, a bridge, a fusion, a stack) on the frozen frame
+        const shows = [];
+        for (const pk of PATH_KEYS) for (let ti = 0; ti < 4; ti++) shows.push({ key: PATHS[pk].tiers[ti].key, kind: 'tier', pathKey: pk, tierIdx: ti, name: 'X', icon: PATHS[pk].tiers[ti].icon, color: PATHS[pk].color, see: PATHS[pk].tiers[ti].visual, show: pk });
+        shows.push({ key: 'calibrated', kind: 'bridge', name: 'B', icon: 'target', color: '#ffcc80', paths: ['arsenal', 'impact'], show: 'web' },
+          { key: 'meteor', kind: 'fusion', name: 'F', icon: 'multi', color: '#40c4ff', paths: ['arsenal', 'impact'], show: 'web', big: true },
+          { key: 'stack:x', kind: 'stack', name: 'S', icon: 'star', color: '#b0bec5', show: 'web' });
+        for (const o of shows) for (const t of [0.1, 0.7, 1.3, 1.9]) { G.prove = { t, o }; render(); }
+        G.prove = null;
+        // 4) reduce-flash: no hold at all (the old install badge plays)
+        SETTINGS.reduceFlash = true;
+        visClearToDraft('PROVE-C'); pickUpgrade(0);
+        assert(!G.prove, 'reduce-flash must not hold the stage for a proving shot');
+        SETTINGS.reduceFlash = false;
+        assert(ERR.length === e0, 'proving shot threw: ' + ERR.slice(e0).join(' | '));
+        return 'pick → proving shot over a built stage · frozen sim · auto 2.1s · tap (0.3s dwell) + Esc/Enter/Space, never fires · 27 showcases draw · RNG + stream identical · reduce-flash skips it';
+      } finally { window.__SUITE_PROVE = false; G.prove = null; surfaceLog = null; }
+    });
+  });
+
+  test('VISIBILITY: build strip reacts without touching the sim; NEW cards say what you will see; results carry one proof line', async () => {
+    const e0 = ERR.length;
+    return voyageSandbox(() => {
+      const bp0 = buildPulse, sm0 = surgeMote;
+      try {
+        // 1) the strip and its hooks are presentation: a seeded fight is identical with them stubbed
+        const fight = () => {
+          resetRun(14, true, { seed: 'VIS-STRIP', upg: null });
+          for (const pk of PATH_KEYS) G.path[pk] = 2;
+          for (const pk of PATH_KEYS) for (let t = 0; t < 2; t++) G.upg[PATHS[pk].tiers[t].key] = 1;
+          G.time = 0; G.reveal = null;
+          for (let f = 0; f < 420; f++) {
+            paused = false; G.freeze = 0; G.lives = 99;
+            mouseX = W / 2 + Math.sin(f / 40) * W * 0.3;
+            if (f % 9 === 0) fireAction(true);
+            update(1 / 60);
+            if (f % 60 === 0) render();
+          }
+          return voyageFingerprint() + '|' + G.mega.toFixed(6) + '|' + G.heat.toFixed(6);
+        };
+        const live = fight();
+        const acted = Object.keys(BUILD_FX.n).length;
+        assert(acted >= 1, 'no upgrade reported acting over a 420-frame fight with twelve ranks');
+        buildPulse = function () {}; surgeMote = function () {};
+        const stubbed = fight();
+        buildPulse = bp0; surgeMote = sm0;
+        assert(live === stubbed, 'the sim differs with the strip hooks stubbed: ' + live + ' vs ' + stubbed);
+        // 2) buildPulse: counts every trigger, pops at most once per gap, strong inside the teaching window
+        resetRun(5, true, { seed: 'VIS-PULSE' });
+        assert(!BUILD_FX.last && !Object.keys(BUILD_FX.at).length, 'resetRun must clear the build strip store');
+        noteInstall({ key: 'heavy', kind: 'tier', pathKey: 'impact', tierIdx: 0, name: 'HEAVY', icon: 'shell', color: '#ff8a65', show: 'impact' });
+        buildPulse('heavy'); const a1 = BUILD_FX.at.heavy; buildPulse('heavy'); buildPulse('heavy');
+        assert(BUILD_FX.n.heavy === 3 && BUILD_FX.at.heavy === a1, 'buildPulse must count every trigger and rate-limit the pop');
+        assert(BUILD_FX.big.heavy === true && BUILD_FX.fresh.heavy === 2, 'the first triggers after an install must pop strong');
+        assert(BUILD_FX.isNew.heavy, 'a fresh install carries the NEW pip');
+        // 3) the strip claims ONE fixed surface clear of the toast, the status row and the pads — four viewports
+        for (const pk of PATH_KEYS) G.path[pk] = 0;
+        for (const k of Object.keys(G.upg)) G.upg[k] = 0;
+        for (const k of Object.keys(G.stacks)) G.stacks[k] = 0;
+        G.path.impact = 1; G.upg.heavy = 1; G.path.aegis = 2; G.upg.guard = 1; G.upg.bulwark = 1; G.upg.calibrated = 1; G.stacks.ice = 2;
+        G.state = 'play'; G.reveal = null;
+        setAnnounce('star', '#ffd54f', 'A TEST CARD', 'ONE LINE OF DETAIL THAT WRAPS ONTO A SECOND ROW ON A PHONE', 3);
+        surfaceLog = []; actorLabelLog = [];
+        render();
+        const strip = surfaceLog.find(s => s.name === 'buildStrip');
+        assert(strip, 'the build strip did not draw in live play');
+        assert(strip.x >= 0 && strip.x + strip.w <= W + 0.5 && strip.y >= SAFE_T + HUD_BAR_H + HUD_ROW_H, 'the build strip left its band');
+        for (const o of surfaceLog) {
+          if (o === strip || o.bg) continue;
+          const hit = o.x < strip.x + strip.w && o.x + o.w > strip.x && o.y < strip.y + strip.h && o.y + o.h > strip.y;
+          assert(!hit, 'the build strip overlaps ' + o.name);
+        }
+        assert(buildStripCells().length === 4, 'strip cells: two paths + a bridge + the stack count (got ' + buildStripCells().length + ')');
+        assert(!surfaceLog.some(s => s.name === 'buildLine'), 'the old BUILD chip still draws beside the strip');
+        surfaceLog = null; actorLabelLog = null;
+        buildFxStageEnd();
+        assert(!BUILD_FX.isNew.heavy, 'a won stage must retire the NEW pip');
+        // 4) WHAT YOU WILL SEE: every first rank and every web node has a line; the three quiet ranks name their rider
+        for (const pk of PATH_KEYS) {
+          const m = draftCardModel({ pathKey: pk, tierIdx: 0, tier: PATHS[pk].tiers[0], path: PATHS[pk] });
+          assert(m.tag === 'NEW' && m.see && m.see.length > 8, pk + ' rank 1 has no "what you will see" line');
+          const m2 = draftCardModel({ pathKey: pk, tierIdx: 1, tier: PATHS[pk].tiers[1], path: PATHS[pk] });
+          assert(!m2.see, 'only NEW cards carry the see line');
+        }
+        for (const k of ['coolant', 'attune', 'momentum']) {
+          const pk = PATH_KEYS.find(p => PATHS[p].tiers[0].key === k);
+          assert(PATHS[pk].tiers[0].see, k + ' has no rider line');
+        }
+        for (const w of [...WEB_BRIDGES, ...WEB_FUSIONS, ...WEB_APEXES]) assert(upgradeSeeLine({ web: w }), w.key + ' has no see line');
+        // 5) the riders draw (coolant trail + reserve, attune band, momentum motes) and motes stay capped
+        G.upg.coolant = 1; G.upg.attune = 1; G.upg.momentum = 1; G.heat = 0.5;
+        G.ballElement = 'fire'; G.ballElementT = 25;
+        G.lasers.push({ x: W / 2, y: H / 2, basic: true, powerMul: 1, element: null });
+        BUILD_FX.moteAt = 0; BUILD_FX.motes.length = 0;
+        for (let i = 0; i < 40; i++) { BUILD_FX.moteAt = 0; surgeMote(100 + i, 200); }
+        assert(BUILD_FX.motes.length === 8, 'surge motes must cap at eight (got ' + BUILD_FX.motes.length + ')');
+        render();
+        // 6) the proof line is read off the ledger — a share where one exists, a count otherwise, else nothing
+        const L = { lv: 5, dmgN: 600, dmgC: 0, dmgBall: 0, dmgSplash: 0, dmgOther: 0, dmgRelic: 400, absorbs: 2, shotsN: 80, overheats: 0, surgeBy: { momentum: 0.37 }, shieldBy: {} };
+        const P = k => { BUILD_FX.last = { key: k, kind: 'tier', name: 'N', icon: 'star', color: '#ffffff' }; return upgradeProof(L); };
+        assert(P('magnetize').text === '40% OF YOUR DAMAGE', 'relic proof: ' + JSON.stringify(P('magnetize')));
+        assert(P('guard').text === 'BLOCKED 2 HITS', 'guard proof');
+        assert(/NO OVERHEATS/.test(P('coolant').text), 'coolant proof');
+        assert(/\+37%/.test(P('momentum').text), 'momentum proof');
+        assert(P('wide') === null, 'an upgrade with nothing measured must print no proof line');
+        BUILD_FX.L = L; BUILD_FX.n = { pulse: 7 };
+        assert(P('pulse').text === '7 PIERCING VOLLEYS', 'a count where no share exists');
+        // …and a real clear carries it onto the results screen
+        window.__SUITE_PROVE = false;
+        visClearToDraft('VIS-PROOF'); pickUpgrade(0);
+        const lastName = BUILD_FX.last.name;
+        for (let f = 0; f < 200; f++) { paused = false; G.freeze = 0; G.lives = 99; if (f % 7 === 0) fireAction(true); update(1 / 60); }
+        voyageForceClear();
+        assert(G.state === 'results', 'stage 2 did not reach results');
+        if (G.results.proof) {
+          assert(G.results.proof.name === lastName && resultsLayout().rects.proof, 'the proof line is not laid out on results');
+        }
+        render();
+        assert(ERR.length === e0, 'visibility threw: ' + ERR.slice(e0).join(' | '));
+        return acted + ' upgrades reported acting · sim identical with the hooks stubbed · strip clear of every surface · 6 NEW + 23 web see-lines · riders draw · proof line from the ledger';
+      } finally { buildPulse = bp0; surgeMote = sm0; surfaceLog = null; actorLabelLog = null; window.__SUITE_PROVE = false; buildFxReset(); }
+    });
+  });
+
+
   test('title music: every title song is a whole song, the default is unchanged, ADVENTURE_MUSIC is untouched', async () => {
     // the nine-realm table is string-swapped by the dist builder: it must not move
     const fnv = str => { let x = 2166136261; for (let i = 0; i < str.length; i++) { x ^= str.charCodeAt(i); x = Math.imul(x, 16777619) >>> 0; } return x; };
