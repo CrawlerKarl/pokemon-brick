@@ -1224,6 +1224,17 @@ phone — flag anything only verifiable there.
   controls, and **simulation must stay bit-identical at every level** — which
   means nothing gated by `effectsLevel()` may sit in front of a `gameRand()`
   call, and cosmetic spawns stay on `Math.random()`.
+- **60 FPS on high-refresh screens (owner, 2026-12-12: "way too much lag
+  … not playing smoothly on my Pixel 9 XL").** A 120 Hz phone asks for a
+  frame every 8.3 ms; a 10–14 ms frame then lands on uneven 8/17 ms beats
+  (stutter) and the effects ladder, tuned around 60 FPS, never sees a slow
+  cadence. `paceSkip` (main.js) measures the display beat over the first
+  40 callbacks (the 15th-percentile interval — a busy boot frame spans two
+  beats) and above 100 Hz renders every second beat: an even 60 FPS at 120
+  Hz, 72 at 144 Hz, 90 Hz and below untouched. The sim steps by real
+  elapsed time, so speed is unchanged. `?fps120` opts out; `?fps` draws a
+  readout (FPS · work ms · effects rung · 60 CAP) — ask the owner for it
+  before guessing at phone performance.
 - **OVERDRAW is a budgeted resource (AFT-025): the storm ledger counts
   PAINTED SCREENS per frame** (drawImage dest px / W·H — machine-portable,
   like the gradient/blur counts) and the gate enforces full ≤ 6.5 / lean ≤
