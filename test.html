@@ -7908,6 +7908,92 @@ window.requestAnimationFrame = function () { return 0; };
     } finally { SETTINGS.textScale = ts0; forceViewport(w0, h0); }
   });
 
+  // LIGHT CUES (2026-12-12): routine combat feedback is light, colour and
+  // shape — never words. Instructions, objectives, score, combo tiers and
+  // true warnings stay text; an upgrade proc names itself ONCE per run.
+  test('light cues: routine feedback is light, procs name themselves once, instructions still print, sim untouched', async () => {
+    await resetBetween();
+    const ROUTINE = ['HIT!', 'WEAK!', 'RESISTED', 'DEFLECTED', 'SHIELDED', 'SHIELD!', 'CHARGED', 'PHASED THROUGH!',
+      'KINDLED!', 'DRAINED', 'SNAGGED!', 'SHELL CRACKED!', 'ARMOR BROKEN!', 'ROCK TOMB BROKEN!', 'OPENING!',
+      'CALIBRATED!', 'SUPER SHIELD +1', '+15% MEGA', '+15% SURGE'];
+    const ROUTINE_RE = /^(ARMOR \d\/3|GUARDIAN \d\/8|SEED \d\/3|FACET STORED|DRONES ON STATION)/;
+    const isRoutine = t => ROUTINE.includes(String(t)) || ROUTINE_RE.test(String(t));
+    const af0 = addFloater;
+    const m0 = SETTINGS.mode, a0 = SETTINGS.autoFire, st0 = SETTINGS.starter, vc0 = SETTINGS.visualCues;
+    let log = [];
+    const fight = (seed) => {
+      resetRun(14, true, { seed });
+      G.state = 'play'; paused = false; G.freeze = 0;
+      lastMouseY = H * 0.8;
+      for (let i = 0; i < 600; i++) {
+        mouseX = W / 2 + Math.sin(i / 37) * W * 0.32;
+        if (G.state === 'serve') G.state = 'play';
+        update(1 / 60);
+        for (const f of G.floaters) if (isRoutine(f.text)) throw new Error('routine text in G.floaters: ' + f.text);
+      }
+      let hash = 0;
+      for (const b of G.bricks) if (!b.dead) hash = (hash * 31 + ((b.hp * 10 + b.bx * 7 + b.by * 13) | 0)) | 0;
+      return { score: G.score, lives: G.lives, hash };
+    };
+    let cues = 0;
+    try {
+      SETTINGS.mode = 'junkie'; SETTINGS.autoFire = true; SETTINGS.starter = 'fire'; SETTINGS.visualCues = true;
+      // 1) a seeded fight with the real floaters, spied
+      addFloater = (x, y, text, color, size) => { log.push(String(text)); return af0(x, y, text, color, size); };
+      const real = fight('LIGHT-CUES');
+      cues = G.bricks.filter(b => b.cueT != null || b.litT != null).length;
+      const routineSeen = log.filter(isRoutine);
+      assert(!routineSeen.length, 'routine feedback still printed words: ' + routineSeen.slice(0, 5).join(', '));
+      // 2) the same seed with floaters stubbed out entirely: identical sim.
+      // (Compared run-after-run: the FIRST launch after another test can
+      // inherit page history that is not this feature's to fix.)
+      addFloater = () => ({});
+      const stub = fight('LIGHT-CUES');
+      addFloater = (x, y, text, color, size) => { log.push(String(text)); return af0(x, y, text, color, size); };
+      const real2 = fight('LIGHT-CUES');
+      assert(real2.score === stub.score && real2.lives === stub.lives && real2.hash === stub.hash,
+        'floaters changed the sim: ' + JSON.stringify(real2) + ' vs ' + JSON.stringify(stub) + ' (first launch ' + JSON.stringify(real) + ')');
+      // 3) forced routine events + a proc twice + an instruction, logged
+      addFloater = (x, y, text, color, size) => { log.push(String(text)); return af0(x, y, text, color, size); };
+      log = [];
+      resetRun(14, true, { seed: 'LIGHT-CUES-2' });
+      G.state = 'play'; paused = false; G.freeze = 0;
+      for (let i = 0; i < 30; i++) update(1 / 60);
+      G.shieldCharges = 2; absorbHit(G.paddle.x, shipY()); // was 'SHIELD!'
+      G.upg.revive = 1;
+      crownRelease(); crownRelease(); crownRelease(); // RELIC CROWN: named once, then only the fan
+      const crowns = log.filter(t => t.startsWith('RELIC CROWN')).length;
+      assert(crowns === 1, 'an upgrade proc must name itself exactly once per run (saw ' + crowns + ')');
+      // an armoured target: a basic bolt cracks the casing silently, the HOW-TO still prints
+      const br = G.bricks.find(b => !b.dead && !b.isBoss && !b.friendly && !b.crosser && !(b.phaseT > 0) && !b.barrier);
+      assert(br, 'no target for the armour probe');
+      br.shellArmor = true; br.shellHits = 0; G.chargeHintCD = 0;
+      G.lasers.length = 0;
+      G.lasers.push({ x: br.bx + G.fx, y: br.by + G.fy + 6, basic: true, powerMul: 1, element: null });
+      // pin the target for the probe frame so the bolt is guaranteed to meet it
+      const bx0 = br.bx, by0 = br.by;
+      for (let k = 0; k < 3 && !br.shellHits; k++) {
+        br.bx = bx0; br.by = by0;
+        if (!G.lasers.length) G.lasers.push({ x: br.bx + G.fx, y: br.by + G.fy + 6, basic: true, powerMul: 1, element: null });
+        update(1 / 60);
+      }
+      assert(br.shellHits >= 1, 'the probe bolt never met the casing');
+      assert(br.crackT != null, 'the armour hit left no crack cue');
+      assert(!log.some(t => /^ARMOR \d\/3/.test(t)), 'the armour tick still prints a counter');
+      assert(log.some(t => /HOLD (FIRE|RIGHT-CLICK)/.test(t)), 'the charge instruction must still print as text');
+      assert(!log.some(isRoutine), 'routine text printed on a forced event: ' + log.filter(isRoutine).join(', '));
+      // 4) a new run forgets: the proc names itself again
+      log = [];
+      resetRun(14, true, { seed: 'LIGHT-CUES-3' });
+      G.upg.revive = 1; crownRelease();
+      assert(log.filter(t => t.startsWith('RELIC CROWN')).length === 1, 'resetRun must reset the first-time names');
+    } finally {
+      addFloater = af0;
+      SETTINGS.mode = m0; SETTINGS.autoFire = a0; SETTINGS.starter = st0; SETTINGS.visualCues = vc0;
+    }
+    return '0 routine words over a 600-frame seeded fight · ' + cues + ' cue-lit actors · proc named once per run · instruction kept · sim identical with floaters stubbed';
+  });
+
   // ---- runner -------------------------------------------------------------
   async function main() {
     await tick();
