@@ -8,7 +8,9 @@
 //
 //   node tools/audio-lab.js --mix                 print the mix table:
 //        every SFX entry (peak / RMS over its sounding span / length) and
-//        20 s of every route, boss and title song (verse and chorus RMS)
+//        20 s of every route, boss and title song (verse and chorus RMS,
+//        plus HARSHNESS: hf = energy above 3.5 kHz vs the whole, bite =
+//        that band's peak over its RMS — high hf/bite = piercing)
 //        (--mix sfx | --mix music | --mix menu run one part of it)
 //   node tools/audio-lab.js --json out.json --mix  …and save the numbers
 //   node tools/audio-lab.js --song menuHeroic --secs 40 --out a.wav
@@ -113,7 +115,19 @@ const LAB = `(() => {
     for (let i = 0; i < N; i++) { let a = 0; for (let c = 0; c < C; c++) { const x = ch[c][i]; if (!isFinite(x)) bad++; a = Math.max(a, Math.abs(x)); } if (a > peak) peak = a; if (a > 0.0015) { if (first < 0) first = i; last = i; } }
     let s2 = 0, n2 = 0;
     for (let c = 0; c < C; c++) for (let i = 0; i < N; i++) { const x = ch[c][i]; sum += x * x; n++; if (i >= first && i <= last) { s2 += x * x; n2++; } }
-    return { peak: db(peak), rms: db(Math.sqrt(sum / Math.max(1, n))), rmsActive: db(Math.sqrt(s2 / Math.max(1, n2))), len: first < 0 ? 0 : (last - first) / buf.sampleRate, bad };
+    // HARSHNESS (2026-12-12, the owner: AETHERTIDE was "piercing"): the
+    // energy above 3.5 kHz relative to the whole signal (hf, dB — more
+    // negative = darker), and the loudest moment of that band over the
+    // whole signal's RMS (bite, dB — how far the brightest transient pokes
+    // out of the music; noisy run to run, the drums' noise is random).
+    // RBJ highpass, Q 0.707.
+    const w0 = 2 * Math.PI * 3500 / buf.sampleRate, al = Math.sin(w0) / (2 * Math.SQRT1_2), cw = Math.cos(w0), a0 = 1 + al;
+    const b0 = (1 + cw) / 2 / a0, b1 = -(1 + cw) / a0, b2 = b0, a1 = -2 * cw / a0, a2 = (1 - al) / a0;
+    let hs = 0, hn = 0, hp = 0;
+    for (let c = 0; c < C; c++) { let x1 = 0, x2 = 0, y1 = 0, y2 = 0; const d = ch[c]; for (let i = 0; i < N; i++) { const x = d[i], y = b0 * x + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2; x2 = x1; x1 = x; y2 = y1; y1 = y; if (i >= first && i <= last) { hs += y * y; hn++; if (Math.abs(y) > hp) hp = Math.abs(y); } } }
+    const hrms = Math.sqrt(hs / Math.max(1, hn));
+    return { peak: db(peak), rms: db(Math.sqrt(sum / Math.max(1, n))), rmsActive: db(Math.sqrt(s2 / Math.max(1, n2))), len: first < 0 ? 0 : (last - first) / buf.sampleRate, bad,
+      hf: db(hrms) - db(Math.sqrt(s2 / Math.max(1, n2))), bite: db(hp) - db(Math.sqrt(s2 / Math.max(1, n2))) };
   };
   const wav = buf => {
     const N = buf.length, C = buf.numberOfChannels, out = new DataView(new ArrayBuffer(44 + N * C * 2));
@@ -213,7 +227,7 @@ async function main() {
     if (arg('song')) {
       const st = await ev(`__lab.song(${JSON.stringify(arg('song'))}, ${+arg('secs', 40)}, ${JSON.stringify(arg('from', 'top'))}, true, ${+arg('lead', 0) || 0})`);
       if (out && out !== true) await pullWav(out, 1.5);
-      console.log(`${arg('song')} "${st.title}" ${st.bpm} bpm · loop ${st.loop.toFixed(1)}s · ${st.sections}\n  peak ${f1(st.peak)} dBFS · RMS ${f1(st.rms)} dBFS${st.bad ? ' · BAD SAMPLES ' + st.bad : ''}${out && out !== true ? ' → ' + out : ''}`);
+      console.log(`${arg('song')} "${st.title}" ${st.bpm} bpm · loop ${st.loop.toFixed(1)}s · ${st.sections}\n  peak ${f1(st.peak)} dBFS · RMS ${f1(st.rms)} dBFS · hf ${f1(st.hf)} dB · bite ${f1(st.bite)} dB${st.bad ? ' · BAD SAMPLES ' + st.bad : ''}${out && out !== true ? ' → ' + out : ''}`);
     }
     if (arg('sfx')) {
       const st = await ev(`__lab.sfx(${JSON.stringify(arg('sfx'))}, true)`);
@@ -224,14 +238,14 @@ async function main() {
       const keys = ['_oldIntercept'].concat(await ev('__lab.sfxKeys()'));
       report.sfx = {}; report.music = {};
       console.log('SFX (SFX volume 1.0)        peak dBFS   RMS dBFS   length s');
-      for (const k of arg('mix') === 'music' ? [] : keys) {
+      for (const k of arg('mix') === 'music' || arg('mix') === 'menu' ? [] : keys) {
         // three takes: the detune/noise jitter is random — report the loudest
         let best = null;
         for (let i = 0; i < 3; i++) { const st = await ev(`__lab.sfx(${JSON.stringify(k)}, false)`); if (!best || st.peak > best.peak) best = st; }
         report.sfx[k] = best;
         console.log(`  ${k.padEnd(24)} ${f1(best.peak)}     ${f1(best.rmsActive)}     ${best.len.toFixed(2)}`);
       }
-      console.log('\nMUSIC (music volume 0.8, 20 s)          verse RMS  verse peak  chorus RMS  chorus peak   bpm  loop s');
+      console.log('\nMUSIC (music volume 0.8, 20 s)          verse RMS  verse peak  chorus RMS  chorus peak   bpm  loop s   hf v/c dB   bite v/c dB');
       const songs = [];
       for (let i = 0; i < 9; i++) songs.push('route:' + i);
       for (let i = 0; i < 9; i++) songs.push('boss:' + i);
@@ -239,7 +253,7 @@ async function main() {
       for (const sp of arg('mix') === 'sfx' ? [] : arg('mix') === 'menu' ? songs.slice(18) : songs) {
         const v = await ev(`__lab.song(${JSON.stringify(sp)}, 20, 'verse', false)`), c = await ev(`__lab.song(${JSON.stringify(sp)}, 20, 'chorus', false)`);
         report.music[sp] = { title: v.title, bpm: v.bpm, loop: v.loop, verse: v, chorus: c };
-        console.log(`  ${(sp + ' ' + v.title).padEnd(36)} ${f1(v.rms)}     ${f1(v.peak)}      ${f1(c.rms)}      ${f1(c.peak)}    ${String(v.bpm).padStart(3)}  ${v.loop.toFixed(1)}${v.bad || c.bad ? '  BAD SAMPLES' : ''}`);
+        console.log(`  ${(sp + ' ' + v.title).padEnd(36)} ${f1(v.rms)}     ${f1(v.peak)}      ${f1(c.rms)}      ${f1(c.peak)}    ${String(v.bpm).padStart(3)}  ${v.loop.toFixed(1).padStart(5)}  ${f1(v.hf)} ${f1(c.hf)}  ${f1(v.bite)} ${f1(c.bite)}${v.bad || c.bad ? '  BAD SAMPLES' : ''}`);
       }
     }
     if (arg('json') && arg('json') !== true) fs.writeFileSync(arg('json'), JSON.stringify(report, null, 1));

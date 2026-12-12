@@ -8358,18 +8358,48 @@ window.requestAnimationFrame = function () { return 0; };
         if (e && SYNTH.includes(v)) assert(!ORCH.includes(e.i), pat.cfg.title + ' ' + tr + ' plays an orchestra patch: ' + e.i);
       }
       if (SYNTH.includes(v)) assert(!ORCH.includes(S.octv || 'flute') || !S.oct, pat.cfg.title + ' doubles its chorus on an orchestra patch');
-      assert(!pat.timp.some(x => x), pat.cfg.title + ' still writes timpani');
+      if (S.timp === false) assert(!pat.timp.some(x => x), pat.cfg.title + ' still writes timpani'); // only SKYHALL (cinematic) keeps them
       // original: its signature is not any realm's
       for (const a of ADVENTURE_MUSIC) for (const t of [a, a.boss]) {
         assert(t.motif.join(',') !== pat.cfg.motif.join(','), pat.cfg.title + ' reuses a realm motif');
       }
       out.push(pat.cfg.title + ' ' + pat.cfg.bpm + 'bpm ' + loopSecs.toFixed(0) + 's');
     }
-    // a series, not variations: no two title songs share a tempo + scale + lead voice, or a motif
+    // a series, not variations: no two title songs share a tempo + scale + lead voice, or a motif —
+    // except a declared warm RE-VOICING (`revises`), which keeps its parent's tune on purpose so the
+    // owner can A/B them, and must then actually change the voices
     {
-      const sig = new Set(), mot = new Set();
-      for (const v of TITLE_SONGS) { const c = buildMusicPattern(0, false, v).cfg; sig.add([c.bpm, c.scale, c.voice].join('|')); mot.add(c.motif.join(',')); }
-      assert(sig.size === TITLE_SONGS.length && mot.size === TITLE_SONGS.length, 'two title songs are the same song in different clothes');
+      const sig = new Set(), mot = new Map();
+      for (const v of TITLE_SONGS) {
+        const c = buildMusicPattern(0, false, v).cfg, S = MUSIC_SONGS[v];
+        sig.add([c.bpm, c.scale, c.voice].join('|'));
+        const m = c.motif.join(','), twin = mot.get(m);
+        if (twin) {
+          assert(S.revises === twin || MUSIC_SONGS[twin].revises === v, titleSongName(v) + ' reuses the tune of ' + titleSongName(twin) + ' without declaring it a revision');
+          const P = MUSIC_SONGS[S.revises === twin ? twin : v], R = S.revises === twin ? S : MUSIC_SONGS[twin];
+          assert(R.theme.voice !== P.theme.voice && R.hero !== P.hero, titleSongName(v) + ' is a revision that changed no voice');
+        } else mot.set(m, v);
+      }
+      assert(sig.size === TITLE_SONGS.length, 'two title songs are the same song in different clothes');
+    }
+    // the WARM options (owner: HEARTHLIGHT "plinky", AETHERTIDE "piercing"): no struck or FM-bright
+    // patch carries a melody, no chimes double the chorus peak, a darker roll-off, the felt kit,
+    // and the chorus summit stays under A5
+    {
+      const WARM = ['menuTideWarm', 'menuHearthSong', 'menuEmber', 'menuLantern', 'menuSkyhall'], PLINK = ['bell', 'marimba', 'pluck', 'clock', 'glass', 'harp', 'guitar'];
+      for (const v of WARM) {
+        assert(TITLE_SONGS.includes(v), v + ' is not selectable');
+        const pat = buildMusicPattern(0, false, v), S = MUSIC_SONGS[v];
+        for (const tr of ['melody', 'harm', 'counter', 'desc', 'harp', 'glock']) for (const e of pat[tr]) if (e) assert(!PLINK.includes(e.i), pat.cfg.title + ' ' + tr + ' plays a plinky/piercing patch: ' + e.i);
+        assert(!pat.glock.some(x => x), pat.cfg.title + ' still doubles its chorus peak with chimes');
+        assert(pat.cfg.tone && pat.cfg.tone <= 5000 && pat.cfg.kit === 9, pat.cfg.title + ' is not on the warm roll-off + felt kit');
+        assert(!S.oct || ['choir', 'flute'].includes(S.octv), pat.cfg.title + ' doubles its chorus on a bright patch');
+        const top = Math.max(...pat.melody.filter(Boolean).map(e => e.n));
+        assert(top <= 81, pat.cfg.title + ' melody climbs to MIDI ' + top + ' (piercing register)');
+      }
+      // the warm additions are inert elsewhere: every earlier song still writes its chimes
+      for (const v of ['menuTide', 'menuHearth']) assert(buildMusicPattern(0, false, v).glock.some(e => e && e.i === 'bell'), v + ' lost its chimes');
+      assert(MUSIC_KITS.length === 10 && ADVENTURE_MUSIC.every((a, i) => musicTheme(i).kit == null), 'a realm theme picked up the felt kit');
     }
     const h = buildMusicPattern(0, false, 'menuHeroic'), d = buildMusicPattern(0, false, 'menuDark');
     assert(h.cfg.bpm >= 120 && Array.from(h.kick).some(x => x) && Array.from(h.snare).some(x => x), 'the heroic title song has no driving beat');

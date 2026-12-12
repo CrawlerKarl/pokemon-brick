@@ -398,7 +398,21 @@ phone — flag anything only verifiable there.
   (the orchestral OVERTURE), `'menuHeroic'` (IGNITION), `'menuDark'` (DEAD
   ORBIT), and the mood series `'menuTide'` (AETHERTIDE, lydian wonder — the
   one that sounds most like the game), `'menuRift'` (RIFTRUNNER, dorian
-  rush) and `'menuHearth'` (HEARTHLIGHT, a calm hearth). `MUSIC_MENU`
+  rush) and `'menuHearth'` (HEARTHLIGHT, a calm hearth). The owner liked
+  HEARTHLIGHT's sound ("not so plinky, more musical") and AETHERTIDE's
+  drive ("not how piercing it is") and called the answer "the basis for the
+  overhaul of the soundtrack" — so five WARM options followed:
+  `'menuTideWarm'` (WARM TIDE) and `'menuHearthSong'` (HEARTHSONG) are
+  re-voicings of those two (`revises` — same tune for a fair A/B),
+  `'menuEmber'` (EMBERWAKE), `'menuLantern'` (LANTERN ROAD) and
+  `'menuSkyhall'` (SKYHALL) are new. The warm rules the suite enforces on
+  them: melodies sung by the WARM patch family (`epiano`/`clarinet`/
+  `cello`/`softhorn`/`choir`/`softarp`) never bell/marimba/pluck/glass,
+  `glock: false` (no chimes on the chorus peak), `theme.tone` (a darker
+  melodic roll-off, ≤5 kHz), the FELT kit (`MUSIC_KITS[9]`: quieter round
+  kick, no beater click, dark soft hats, half crash), and a melody summit
+  ≤ A5. All of these options are additive and inert for every realm song.
+  `audio-lab --mix` prints HARSHNESS too (hf = energy above 3.5 kHz). `MUSIC_MENU`
   (audio.js) is now only the DEFAULT (DEAD ORBIT) and the fallback for an
   unknown stored value (`titleSongKey()`); the song rides the title scene
   key, so a change on the title screen restarts on the new song. Never
