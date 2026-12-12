@@ -449,6 +449,27 @@ baseline -- --label <step>-phone`. Frames judged with
 - Ask the owner to play the first two realms with `?pace` on. Human times are
   the one number this whole plan lacks.
 
+> **STEPS 1 + 2 — DONE (2026-12-12), built together as "upgrade visibility".**
+> What shipped, and where it differs from the text below:
+> - **Build strip** — under the status row, right-aligned beneath HP (not in
+>   the row itself: the row yields its left items to the goal pill and the
+>   boss lane, so a build living there vanished in exactly the fights that
+>   matter). It replaced the `BUILD n · m PATHS` chip. Icons pop on
+>   `buildPulse`; NEW pip; three strong pops after an install (§5.5).
+> - **Proving shot** — a 2.1s held frame (`G.prove`) before the stage runs,
+>   one showcase per path × rank plus a badge-crown form for web nodes and
+>   stacks; tap skips after 0.3s. Not played on recovery drafts, reforges,
+>   reduce-flash, or under `?dev` (use `?prove`).
+> - **"What you will see"** on every NEW and EVOLVE card (eye mark + line).
+> - **Riders** for COOLANT, ATTUNE, MOMENTUM.
+> - **Results proof line** from the ledger (share, else trigger count, else
+>   nothing).
+> - **Not done here:** the card head naming WEAPON · SHIELD · SURGE (§5.1),
+>   the first-hands re-curation (that changes what the bot picks — step 3),
+>   tap-an-icon-while-paused (§5.3), and the written 50-node audit table
+>   (§5.4). Still open.
+> Rules for future work are in CLAUDE.md ("An upgrade is SEEN four times").
+
 **Step 1 — Visibility I.** Build strip with reactions; NEW-card visual line
 and "what it changes" head; visible riders for the three quiet first ranks;
 the 50-node visibility audit. Presentation only.
