@@ -168,7 +168,7 @@ preview pane sometimes lays out at 0×0 — call `resize()` and bail if `!W`.
   bright/dark backdrops with honest hitR overlays — check it after any
   projectile art change (readability is a design invariant).
 - **Automated invariants:** `npm test` (preferred) or open `/test.html`
-  fronted (slow — legacy path). 149 checks; `window.TEST_RESULTS` at
+  fronted (slow — legacy path). 150 checks; `window.TEST_RESULTS` at
   completion. Keep it green. New defect fixtures start as `xtest`
   (expected-fail) and are PROMOTED to `test` with the fix — an `xtest` left
   at completion is a red flag, never a resting state. Two overlap invariants:
@@ -949,6 +949,28 @@ phone — flag anything only verifiable there.
   stays `junkie`, the pokemon edition and all docs/tests keep STARFIGHTER
   as the mode's working name. Any new player-facing string that names the
   mode must pass through `lex()` or a lexicon-walked table.
+- **Readable on a phone, and never under the thumb (owner, 2026-12-12).**
+  "So much of the text is too small, light, gray and difficult to read…
+  things that appear in the middle of the screen, your finger is on top
+  of." Four rules came out of it. (1) **Phone text baseline:**
+  `textBaseScale()` (setup.js) lifts every UI font 15% on a portrait phone
+  and 8% on a landscape phone through the SAME single font interception as
+  TEXT SIZE (the slider multiplies on top; desktop is 1×). Scaling is
+  exact — the old "skip a string that matches a previous output" guard is
+  gone (10px → 11.5px, and 11.5px is itself a standard size), so **never
+  read `ctx.font` back**: use `ctx.save()/restore()`. (2) **A floor:**
+  `fitLabel` never shrinks below 8 (≈9px on a phone) — it ellipsizes; if
+  must-read copy then truncates, give it room or wrap it, don't lower the
+  floor. (3) **Readable greys:** `UI.sub`/`UI.mute` and the old hand-picked
+  greys were lifted so secondary and tertiary text clear 4.5:1 on the
+  lightest panel (suite-asserted) — don't introduce a dimmer text colour.
+  (4) **The top lane:** on a tall touch screen everything that must be READ
+  during play — the announce strip, hero cards, the coach, hint pills —
+  sits in `uiTopLaneY()` right under the HUD (hero cards in the upper
+  third). A steering hand covers the middle and lower screen; the old
+  "low band between the formation and the ship" was exactly under it.
+  Mouse play and short landscape keep their old placements. The system's
+  reduce-motion setting also switches the UI transitions off.
 - **STARFIGHTER flies over a deep stage (AFT-029).** In junkie the scene
   wash is near-opaque with the realm accent in its lower third, landmarks
   take off (`flightLift()`), and the star field streams OVER the wash. All

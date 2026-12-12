@@ -7853,6 +7853,44 @@ window.requestAnimationFrame = function () { return 0; };
     return 'one surface key · dormant under the suite · press travels and settles · shared shade · 0 gameRand';
   });
 
+  test('readability: phone text baseline, exact scaling, readable greys, banners out from under the thumb', async () => {
+    const w0 = W, h0 = H, ts0 = SETTINGS.textScale;
+    try {
+      SETTINGS.textScale = 1;
+      // 1) the baseline follows the SCREEN: desktop untouched, phones lifted
+      forceViewport(1280, 800);
+      assert(textBaseScale() === 1, 'desktop text must be unchanged');
+      ctx.font = '800 10px Orbitron, sans-serif';
+      assert(/\b10px/.test(ctx.font), 'desktop default must stay a pure passthrough (got ' + ctx.font + ')');
+      forceViewport(667, 375);
+      assert(textBaseScale() === 1.08, 'a landscape phone gets the smaller lift');
+      forceViewport(412, 775);
+      assert(textBaseScale() === 1.15, 'a portrait phone gets the 15% readability lift');
+      // 2) scaling is EXACT: 10px → 11.5px, and 11.5px (the standard label
+      // size, equal to that output) must itself still scale — the old
+      // "seen this output before" skip swallowed it
+      ctx.font = '800 10px Orbitron, sans-serif';
+      assert(/11\.5px/.test(ctx.font), '10px must become 11.5px on a phone (got ' + ctx.font + ')');
+      ctx.font = '800 11.5px Orbitron, sans-serif';
+      assert(/13\.2px/.test(ctx.font), '11.5px must become 13.2px, not be skipped (got ' + ctx.font + ')');
+      SETTINGS.textScale = 1.2; // the player's TEXT SIZE multiplies on top
+      ctx.font = '800 10px Orbitron, sans-serif';
+      assert(/13\.8px/.test(ctx.font), 'TEXT SIZE must multiply the baseline (got ' + ctx.font + ')');
+      SETTINGS.textScale = 1;
+      // 3) no fitted label shrinks below the readable floor — it ellipsizes
+      const b = fitLabel('AN IMPOSSIBLY LONG LABEL THAT CANNOT FIT HERE', 200, 100, { size: 12, min: 6, maxW: 60 });
+      assert(b.size >= 8 && /…$/.test(b.text) && b.w <= 61, 'a label under the floor must ellipsize, not shrink to ' + b.size.toFixed(1) + 'px');
+      // 4) secondary and tertiary text clear WCAG AA (4.5:1) on a panel
+      const lum = hex => { const n = parseInt(hex.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255].map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }).reduce((a, v, i) => a + v * [0.2126, 0.7152, 0.0722][i], 0); };
+      const ratio = (a, b2) => { const x = lum(a), y = lum(b2); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+      const panel = '#212a4a'; // the LIGHTEST panel fill (panelLift) — the hardest case
+      for (const k of ['ink', 'sub', 'mute']) assert(ratio(UI[k], panel) >= 4.5, 'UI.' + k + ' is ' + ratio(UI[k], panel).toFixed(2) + ':1 on a lifted panel');
+      // 5) mouse play keeps its banner placement; the touch lane is opt-in by device
+      assert(IS_TOUCH || uiTopLaneY() === null, 'the top lane must not move banners for mouse play');
+      return 'desktop 1× · landscape 1.08× · portrait 1.15× · exact scaling · floor 8 · sub ' + ratio(UI.sub, panel).toFixed(1) + ':1 · mute ' + ratio(UI.mute, panel).toFixed(1) + ':1';
+    } finally { SETTINGS.textScale = ts0; forceViewport(w0, h0); }
+  });
+
   // ---- runner -------------------------------------------------------------
   async function main() {
     await tick();

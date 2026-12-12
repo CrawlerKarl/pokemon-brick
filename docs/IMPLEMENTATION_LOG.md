@@ -5,6 +5,53 @@ decisions. Newest entries first. Roadmap: `FULL_GAME_ROADMAP.md`.
 
 ---
 
+## 2026-12-12 — READABILITY: phone text baseline, readable greys, banners out from under the thumb
+
+**Owner.** "So much of the text is too small, light, gray and difficult to
+read. The banners. When you get things that appear in the middle of the
+screen, your finger is on top of. Think about this from the user
+perspective and fix these and other accessibility issues."
+
+**Audit.** render.js asked for text as small as 6–8px (`min:` 7 ×15, 7.5
+×31, 8 ×49) and sized most labels at 8.5–10.5px — desktop numbers on a
+412px phone. `UI.mute` (#6b7c96) was used 49 times at about 4:1 on a panel.
+The in-play strip rode "the low band between the formation floor and the
+ship's lane" in the shooter modes — directly above the ship, which is where
+a steering thumb sits; the coach pill was anchored beside the FIRE pad.
+
+**Fixes.**
+1. `textBaseScale()` — +15% portrait phone, +8% landscape phone, desktop 1×,
+   through the existing single font interception (TEXT SIZE multiplies on
+   top). This exposed a real flaw in that interception: it skipped any
+   string equal to a previous OUTPUT (a read-back guard), and at 1.15 the
+   output of 10px is 11.5px — the standard label size — so those labels
+   silently stayed small. The guard is removed, the one read-back
+   (`menuLayout`) now uses save/restore, and the scale-change cache reset
+   happens before the fast path.
+2. `fitLabel` floor of 8 (size and min), so nothing shrinks into the 6–7px
+   range; it ellipsizes instead.
+3. Tokens: ink #f2f6ff, sub #c6d2e4 (9.2:1 on the lightest panel), mute
+   #9aa9c0 (5.9:1); five legacy greys lifted in step.
+4. `uiTopLaneY()` — on tall touch screens the announce strip, the coach and
+   the classic hint pill sit under the HUD; hero cards cap at the upper
+   third. Strip type 15.5/11 (was 14.5/10) on a taller plate; the centre
+   card is a near-opaque plate with 13.5/11.5 type.
+5. Draft row cards: the footer shows the delta whole, and the synergy hint
+   only when both fit — it used to print two ellipsized fragments.
+6. Oath cards up to 112px tall so the oath's sentence fits; UNSWORN's
+   sub-label is FOR NOW (SWEAR LATER no longer fit).
+7. `prefers-reduced-motion` switches the UI transitions off.
+
+**Checked.** Suite 150/150 (new test: baseline by viewport, exact scaling
+incl. the 11.5px case, the floor, contrast ratios, mouse placement
+unchanged). Gate green — the 68 scenes' fitted-label containment and
+surface-overlap contracts hold with the larger type and the top lane.
+Looked at, phone portrait: a banner in live play, a draft, results,
+challenge/oath, settings ACCESS. **Not checked:** a real phone; landscape
+and desktop by eye after the change.
+
+---
+
 ## 2026-12-11 — THE HOME SCREEN IS ONE GAME: a hero card for the flight game, the other two in THE VAULT
 
 **Owner.** "I want to do away with the other two games for the moment.
