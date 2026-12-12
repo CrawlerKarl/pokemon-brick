@@ -839,6 +839,22 @@ phone — flag anything only verifiable there.
   presentation: floaters/rings/SFX/`G.freeze` hit-stop are wall-clock and
   sim-neutral — keep new juice on that side of the line (no `gameRand`, no
   sim-time, no score or meter changes) or the baseline moves.
+- **Routine combat feedback is LIGHT, never words (2026-12-12).** Text is
+  for instructions, objectives, score (`addScoreFloater`), combo tiers and
+  true warnings only. The vocabulary lives in state.js: `glanceFx` (a
+  resisted/deflected shot glances off grey-white), `shimmerFx` (ward and
+  shield events hug the ship), `cueActor` (a type effect flashes the
+  creature's own silhouette in its colour through the hit-flash path and
+  AetherLife's flash/tint), `crackFx` + persistent casing cracks, `tickFx`
+  (a step toward a proc) and `br.litT` (a charged bolt lights what it
+  passes). Upgrade procs go through `procName(key, …)`: named ONCE per run
+  (`G.procSeen`, reset in `resetRun` — the owner's choice), then a glint in
+  the proc's colour; never `addFloater` a proc name directly. All of it is
+  presentation: `br.cueT/cueC/cueD/litT/crackT` are written in update and
+  read only by render, cosmetics use `Math.random`, nothing allocates
+  gradients or sets shadowBlur. The suite's "light cues" test asserts no
+  routine word reaches `G.floaters` and the sim is identical with floaters
+  stubbed. A new routine call-out picks a cue, not a word.
 - **The screen flash carries meaning by COLOUR (AFT-027).** Always
   `flashFx(t, 'r,g,b')` — never write `G.flashT` raw. Red (`FLASH_HURT`) is
   reserved for the player being hurt; a boss phase flashes in the boss's
