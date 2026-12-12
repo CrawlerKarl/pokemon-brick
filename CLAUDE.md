@@ -340,6 +340,26 @@ phone — flag anything only verifiable there.
   render-only multipliers in `ENEMY_SHOT_DRAW_SCALE`. Caterpie-family `stinger`
   and electric `needle` silhouettes must retain their white spine and outline.
   Never grow `hitR` merely to match visibility art.
+- **AETHERFALL enemy fire is LIT, not stamped (owner, 2026-12-12: "the fire
+  from the enemies looks very 2d").** Under `livingArtOn()` the
+  `drawProjectiles` enemy loop draws `drawLitEnemyShot` instead of the relic
+  PNGs (those stay the PLAYER's bolts — the two families no longer share art).
+  Each shot is a baked volume in the house light (key light top-left in
+  SCREEN space): white-hot core, form shade, energy fresnel + key-light rim,
+  specular glint, soft down-right drop shadow, baked halo; blades (needle/
+  stinger/lance/crystal/leaf) are two lit facets with the white spine + near-
+  black outline on top; heavies/massives get a bigger halo, plasma swirl,
+  molten core and a breathing glow (dropped at rung ≥2 / reduce-flash). The
+  trail is ONE baked tapered streak per colour (`litTrailSprite`: dark under-
+  band + element glow + hot thread) stretched along the velocity. Because the
+  light must not turn with the shot, `litShotSprite` bakes each (kind, colour,
+  radius, class) at `LIT_SHOT_BUCKETS` (16) rotations and draws the residual
+  turn — silhouette angle exact, light within ±11°; the Map is flushed past
+  `LIT_SHOT_PX_CAP`. Per shot per frame: 2–3 drawImages, never a gradient or
+  shadowBlur. Silhouettes come from `litShotPath` (the engine's shapes; only
+  ember/comet/droplet lead with the round head). Render-only: hitR/r/update
+  untouched. The pokemon skin keeps `enemyShotSprite` bit-identical. Check
+  `gallery.html?skin=aetherfall` after any change here.
 - **CLASSIC takes no enemy fire at all (2026-07-20 calm redesign).** The
   paddle is never shot at — the whole enemy-fire director is skipped in classic
   and `spawnEnemyShot` no-ops (see the classic-mode bullet up top for the full
