@@ -17,7 +17,8 @@
 //        render a title song from the top (intro included) to a WAV
 //   node tools/audio-lab.js --song route:3 --from chorus --lead 4 --out b.wav
 //        a realm's route song (route:N / boss:N), from 4 bars before its
-//        first chorus (--from top | verse | chorus; song WAVs fade out)
+//        first chorus (--from top | verse | chorus; song WAVs fade out);
+//        --heat 1|2 plays a boss song with its phase layers (bossMusicHeat)
 //   node tools/audio-lab.js --sfx uiLaunch --out c.wav
 //
 // The score sits around -34 dBFS RMS by design (under the SFX). Add
@@ -144,7 +145,7 @@ const LAB = `(() => {
   const keep = (buf, want) => { const st = stats(buf); if (want) window.__labWav = wav(buf); return st; };
   window.__lab = {
     // spec: a TITLE_SONGS key ('menu' | 'menuHeroic' | 'menuDark' | 'menuTide' | …) | 'route:N' | 'boss:N'; from: 'top' | 'verse' | 'chorus'
-    async song(spec, secs, from, wantWav, lead) {
+    async song(spec, secs, from, wantWav, lead, heat) {
       hold();
       const sv = { music: SETTINGS.music, sfx: SETTINGS.sfx, on: MUSIC.on, paused, scene: window.currentMusicScene, heat: window.bossMusicHeat };
       const ctx = new OfflineAudioContext(2, Math.ceil(secs * SR), SR), prev = audioUseContext(ctx);
@@ -152,7 +153,7 @@ const LAB = `(() => {
         const m = /^(route|boss):(\\d+)$/.exec(spec), gi = m ? +m[2] : 0, boss = !!m && m[1] === 'boss';
         SETTINGS.music = 0.8; MUSIC.on = true; paused = false;
         window.currentMusicScene = () => ({ genIdx: gi, boss, key: 'lab' });
-        window.bossMusicHeat = () => 0;
+        window.bossMusicHeat = () => heat | 0; // --heat N: a boss song at phase heat 1 or 2
         musicPat = buildMusicPattern(gi, boss, m ? undefined : spec); MUSIC.scene = 'lab';
         musicApplyScene(musicGraph(ctx), musicPat.cfg, gi, 0);
         const sec = from === 'chorus' ? musicPat.sections.find(x => x.kind === 'chorus') : from === 'verse' ? musicPat.sections[1] : musicPat.sections[0];
@@ -225,7 +226,7 @@ async function main() {
     const out = arg('out'), report = {};
     if (arg('js')) console.log(JSON.stringify(await ev(arg('js'))));
     if (arg('song')) {
-      const st = await ev(`__lab.song(${JSON.stringify(arg('song'))}, ${+arg('secs', 40)}, ${JSON.stringify(arg('from', 'top'))}, true, ${+arg('lead', 0) || 0})`);
+      const st = await ev(`__lab.song(${JSON.stringify(arg('song'))}, ${+arg('secs', 40)}, ${JSON.stringify(arg('from', 'top'))}, true, ${+arg('lead', 0) || 0}, ${+arg('heat', 0) || 0})`);
       if (out && out !== true) await pullWav(out, 1.5);
       console.log(`${arg('song')} "${st.title}" ${st.bpm} bpm · loop ${st.loop.toFixed(1)}s · ${st.sections}\n  peak ${f1(st.peak)} dBFS · RMS ${f1(st.rms)} dBFS · hf ${f1(st.hf)} dB · bite ${f1(st.bite)} dB${st.bad ? ' · BAD SAMPLES ' + st.bad : ''}${out && out !== true ? ' → ' + out : ''}`);
     }

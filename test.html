@@ -8604,7 +8604,7 @@ window.requestAnimationFrame = function () { return 0; };
       }
       // the warm additions are inert elsewhere: every earlier song still writes its chimes
       for (const v of ['menuTide', 'menuHearth']) assert(buildMusicPattern(0, false, v).glock.some(e => e && e.i === 'bell'), v + ' lost its chimes');
-      assert(MUSIC_KITS.length === 10 && ADVENTURE_MUSIC.every((a, i) => musicTheme(i).kit == null), 'a realm theme picked up the felt kit');
+      assert(MUSIC_KITS.length >= 10 && ADVENTURE_MUSIC.every((a, i) => musicTheme(i).kit == null), 'a realm theme picked up the felt kit');
     }
     const h = buildMusicPattern(0, false, 'menuHeroic'), d = buildMusicPattern(0, false, 'menuDark');
     assert(h.cfg.bpm >= 120 && Array.from(h.kick).some(x => x) && Array.from(h.snare).some(x => x), 'the heroic title song has no driving beat');
@@ -8621,17 +8621,69 @@ window.requestAnimationFrame = function () { return 0; };
     return out.join(' · ') + ' · title plays ' + MUSIC_MENU;
   });
 
+  test('the WARM SCORE: AETHERFALL re-voices all 18 realm songs in the EMBERWAKE family; the pokemon edition is bit-identical', async () => {
+    const realSkin = SKIN, out = [];
+    const fnv = str => { let x = 2166136261; for (let i = 0; i < str.length; i++) { x ^= str.charCodeAt(i); x = Math.imul(x, 16777619) >>> 0; } return x; };
+    const TR = ['melody', 'harm', 'counter', 'desc', 'glock', 'harp', 'bass', 'stab', 'pad'], AR = ['kick', 'snare', 'hat', 'tom', 'timp', 'timpV', 'roll', 'swell', 'crash'];
+    const key = p => JSON.stringify([p.cfg.voice, p.cfg.bpm, p.cfg.kit == null ? null : p.cfg.kit, p.cfg.tone || null, p.chord, p.steps, p.loopStart, p.leadBase].concat(TR.map(t => p[t])).concat(AR.map(t => Array.from(p[t]))).concat(['lead', 'pad', 'drums', 'bass', 'harp'].map(k => Array.from(p.lv[k]))));
+    const all = () => { let h = 0; for (let i = 0; i < 9; i++) for (const boss of [false, true]) h = fnv(h + ':' + fnv(key(buildMusicPattern(i, boss)))); return h; };
+    try {
+      // 1) the pokemon edition plays its authored score note-for-note (hash taken before the overlay existed)
+      SKIN = SKINS.pokemon || { id: 'pokemon' };
+      assert(!aetherScoreOn() && all() === 3281482912, 'the pokemon edition score changed (hash ' + all() + ')');
+      // 2) AETHERFALL: the warm family everywhere, nine featured voices, bosses that still escalate
+      SKIN = SKINS.aetherfall;
+      assert(aetherScoreOn(), 'the warm score is off in AETHERFALL');
+      const featured = new Set(), sigs = new Set();
+      for (let i = 0; i < 9; i++) for (const boss of [false, true]) {
+        const p = buildMusicPattern(i, boss), c = p.cfg, nm = (boss ? 'boss ' : 'realm ') + (i + 1);
+        assert(AETHER_WARM.includes(c.voice), nm + ' features a bright voice: ' + c.voice);
+        for (const tr of ['melody', 'harm', 'counter', 'desc', 'harp', 'stab', 'glock']) for (const e of p[tr]) if (e) assert(AETHER_WARM.includes(e.i), nm + ' ' + tr + ' plays ' + e.i + ' (not the warm family)');
+        assert(!p.glock.some(x => x), nm + ' still chimes on its chorus peak');
+        assert(!boss || (AETHER_WARM.includes(c.heatLayer) && AETHER_WARM.includes(c.heatVoice)), nm + ' heat layers are not warm');
+        assert(boss ? c.kit === 10 && c.toneHeat && c.toneHeat[0] < c.toneHeat[1] && c.toneHeat[1] < c.toneHeat[2] && c.toneHeat[2] <= 7000 : c.kit === 9 && c.tone <= 5000, nm + ' is off the dark roll-off / felt kit');
+        const top = Math.max(...p.melody.filter(Boolean).map(e => e.n));
+        assert(top <= 81, nm + ' melody climbs to MIDI ' + top);
+        // the song checks every theme passes, again under the overlay
+        const kinds = new Set(p.sections.map(x => x.kind)), loop = (p.steps - p.loopStart) * 60 / c.bpm / 4;
+        assert(['intro', 'verse', 'chorus', 'bridge'].every(k => kinds.has(k)) && loop >= 60 && loop <= 90, nm + ' lost its song form');
+        const mel = kind => { const ns = []; for (const sec of p.sections) if (sec.kind === kind) for (let st = sec.bar * 16; st < (sec.bar + sec.bars) * 16; st++) if (p.melody[st]) ns.push(p.melody[st].n); return ns.reduce((a, b) => a + b, 0) / ns.length; };
+        assert(mel('chorus') - mel('verse') >= 4, nm + ' chorus does not lift');
+        assert(key(buildMusicPattern(i, boss)) === key(p), nm + ' is not deterministic');
+        if (!boss) { featured.add(c.voice); sigs.add([c.scale, c.motif, c.rhythm, c.voice].join('|')); }
+        else assert(c.bpm > buildMusicPattern(i, false).cfg.bpm && p.bass.filter(Boolean).length > buildMusicPattern(i, false).bass.filter(Boolean).length, nm + ' does not drive harder than its realm');
+      }
+      // scene-authored: each realm keeps its own scale/motif/rhythm AND a featured voice of its own
+      assert(featured.size === 9 && sigs.size === 9, 'two realms share a featured voice or a signature');
+      out.push('pokemon pinned · 18 warm songs · 9 featured voices: ' + [...featured].join('/'));
+    } finally { SKIN = realSkin; }
+    return out.join('');
+  });
+
   test('TITLE MUSIC setting: the row cycles every title song, round-trips through storage, falls back, and switches the playing song', async () => {
     const sv = { song: SETTINGS.menuSong, state: G.state, adv: advOpen, page: settingsPage, music: SETTINGS.music, on: MUSIC.on, paused };
     let prev = null, swapped = false; const hadHidden = Object.prototype.hasOwnProperty.call(document, 'hidden');
     try {
       // the default is the owner's pick, and an unknown stored value falls back to it
-      assert(MUSIC_MENU === 'menuDark' && TITLE_SONGS.includes(MUSIC_MENU), 'the default title song moved: ' + MUSIC_MENU);
+      // (EMBERWAKE since 2026-12-12: "emberwake works well"; DEAD ORBIT before it)
+      assert(MUSIC_MENU === 'menuEmber' && TITLE_SONGS.includes(MUSIC_MENU), 'the default title song moved: ' + MUSIC_MENU);
       for (const bad of [undefined, null, 'nope', 'route', 'boss', 7, {}]) { SETTINGS.menuSong = bad; assert(titleSongKey() === MUSIC_MENU, 'a stored ' + String(bad) + ' did not fall back'); }
+      // a choice is stored only when made: the first build's auto-written default ('menuDark', no v2
+      // marker) is dropped so the new default reaches everyone who never chose; a REAL choice is kept
+      const mg = o => migrateMenuSong(Object.assign({}, o));
+      assert(!('menuSong' in mg({ menuSong: 'menuDark' })), 'the old auto-written DEAD ORBIT survived the default change');
+      assert(mg({ menuSong: 'menuDark', menuSongV: 2 }).menuSong === 'menuDark', 'an explicit DEAD ORBIT choice was dropped');
+      for (const k of TITLE_SONGS.filter(k => k !== 'menuDark')) assert(mg({ menuSong: k }).menuSong === k, 'an explicit ' + k + ' choice was dropped');
+      assert(!('menuSong' in mg({ menuSong: 'gone', menuSongV: 2 })) && mg({}).menuSongV === 2, 'the migration kept a dead key or wrote no marker');
       // ONE row on the GAME page cycles SETTINGS.menuSong through every song, by name
       G.state = 'menu'; advOpen = true; settingsPage = 0;
       const A = advLayout(), ri = A.toggles.findIndex(t => t.key === 'menuSong');
-      assert(ri >= 0 && TOGGLES[ri].cycle === TITLE_SONGS, 'no TITLE MUSIC row on the GAME page');
+      // nothing chosen: the row names the default and its first tap moves to the song AFTER it
+      delete SETTINGS.menuSong;
+      assert(ri >= 0 && TOGGLES[ri].fmt(SETTINGS.menuSong) === titleSongName(MUSIC_MENU), 'an unchosen row does not name the default');
+      { const r0 = A.toggle(ri); handleAdvancedPress(r0.x + r0.w / 2, r0.y + r0.h / 2); }
+      assert(SETTINGS.menuSong === TITLE_SONGS[(TITLE_SONGS.indexOf(MUSIC_MENU) + 1) % TITLE_SONGS.length], 'the first tap did not step on from the default (got ' + SETTINGS.menuSong + ')');
+      assert(TOGGLES[ri].cycle === TITLE_SONGS, 'no TITLE MUSIC row on the GAME page');
       assert(!ACCESS_TOGGLES.some(t => t.key === 'menuSong') && !TOUCH_TOGGLES.some(t => t.key === 'menuSong'), 'TITLE MUSIC leaked onto another page');
       SETTINGS.menuSong = TITLE_SONGS[0];
       const r = A.toggle(ri), seen = [];
@@ -8657,7 +8709,8 @@ window.requestAnimationFrame = function () { return 0; };
       return seen.map(titleSongName).join(' → ');
     } finally {
       if (swapped) audioUseContext(prev);
-      SETTINGS.menuSong = sv.song; SETTINGS.music = sv.music; MUSIC.on = sv.on; paused = sv.paused;
+      if (sv.song === undefined) delete SETTINGS.menuSong; else SETTINGS.menuSong = sv.song;
+      SETTINGS.music = sv.music; MUSIC.on = sv.on; paused = sv.paused;
       G.state = sv.state; advOpen = sv.adv; settingsPage = sv.page; saveSettings();
       if (!hadHidden) delete document.hidden;
     }

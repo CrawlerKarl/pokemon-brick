@@ -413,8 +413,13 @@ phone — flag anything only verifiable there.
   kick, no beater click, dark soft hats, half crash), and a melody summit
   ≤ A5. All of these options are additive and inert for every realm song.
   `audio-lab --mix` prints HARSHNESS too (hf = energy above 3.5 kHz). `MUSIC_MENU`
-  (audio.js) is now only the DEFAULT (DEAD ORBIT) and the fallback for an
-  unknown stored value (`titleSongKey()`); the song rides the title scene
+  (audio.js) is now only the DEFAULT — **EMBERWAKE** since the owner's
+  "emberwake works well" (DEAD ORBIT before it) — and the fallback for an
+  unknown stored value (`titleSongKey()`). `menuSong` is stored ONLY when
+  the player picks (no boot-time write); `migrateMenuSong` drops the first
+  build's auto-written 'menuDark' once (the `menuSongV: 2` marker keeps a
+  real DEAD ORBIT choice), and `titleSongCycle()` makes the row's first
+  tap step on from the default; the song rides the title scene
   key, so a change on the title screen restarts on the new song. Never
   rename a song key; a new title song joins `TITLE_SONGS` and must pass the
   suite's song checks. Every title song lives outside `ADVENTURE_MUSIC`,
@@ -422,6 +427,20 @@ phone — flag anything only verifiable there.
   (`--song … --from chorus --secs 40 --out x.wav`, then `afconvert -f m4af
   -d aac`) and the full loudness table (`--mix`); musical changes go to the
   owner as recordings before they ship.
+- **THE WARM SCORE (AETHERFALL, 2026-12-12).** EMBERWAKE is the basis of
+  the whole soundtrack: `AETHER_SCORE` (audio.js) is an overlay keyed by
+  realm index that `songSpec()` applies whenever `aetherScoreOn()` (skin ≠
+  pokemon). It re-voices all nine realm songs (a FEATURED warm voice per
+  realm — epiano / flute / clarinet / cello / warmsaw / strings / ocarina /
+  softhorn / horn — cello/horn/choir choruses, no chimes, the felt kit 9, a
+  4.6 kHz roll-off, an octave drop where a realm sang above ~F5) and the
+  nine boss songs on the SKYHALL template (felt WAR kit 10, a low cello
+  ostinato, soft-horn stabs, heat layers that add WEIGHT — a low horn an
+  octave below, a cello harmony — while `toneHeat` opens only to 6.6 kHz).
+  Every patch it may use is in `AETHER_WARM`; the suite asserts it, and
+  pins the pokemon edition's 18 pattern outputs by hash. `ADVENTURE_MUSIC`
+  is untouched — never edit it to change AETHERFALL's sound; edit the
+  overlay.
 - **Music is original and scene-authored.** `ADVENTURE_MUSIC` contains nine
   exploration identities and nine boss overrides. A regional change must vary
   more than pitch: preserve unique scale/motif/rhythm/voice signatures, and do
