@@ -1044,6 +1044,27 @@ phone — flag anything only verifiable there.
   stage — never return to a bright daytime sky behind the actors. The
   phantom-notch guard in `resize()` (browser chrome ≥ the top inset ⇒
   `SAFE_T = 0`) is what keeps the HUD at the top inside Android browsers.
+- **AETHERFALL flight flies OVER its realm (FLIGHTSCAPES, scenery.js;
+  look per realm in docs/REALM_LOOK_GUIDE.md; 2026-12-12).** A realm's look
+  is ONE painter, `FLIGHTSCAPES[i] = function (k)`: baked strips that tile
+  vertically (`k.layer(name, spec)`, `k.wrap`) and scroll down at far/mid/
+  near speeds (7/22/64 px/s at 775 tall, ×1.25 on stage 3), plus optional
+  `animate` events and an `eye` for the Sovereign silhouette; weather goes
+  in `FLIGHT_WEATHER[i]`. A realm without a painter draws exactly as
+  before; it is skin-gated and junkie-only. Bakes use seeded `sRand` only —
+  never `gameRand` or `Math.random` (suite-asserted); per frame is
+  drawImage with source rects, no gradients or blur. The CALM ZONE (x
+  18–82%, y 12–62%) belongs to FAR alone; other layers are edge columns
+  ≤18% of W or bands below 62%. Fills stay under the guide's caps (far
+  ≤22%, mid ≤16%, near ≤9% lightness; the accent is for lights only).
+  Airborne, `flightBasePlate()` merges sky + wash into one screen so a
+  realm adds ~0.45 screens; rung 2 drops `thin` layers, rung 3 freezes all
+  into `backgroundPlate()`, reduce-flash stops scroll and events. The
+  Sovereign silhouette is baked INTO the flight `bgWash`
+  (`fsWashSovereign`) — never its own full-size layer. Known, not fixed:
+  `bgGen` carries +100 in flight, so `ambientRecipe`'s stage reads 0 there
+  (challenge weather never showed in flight); `FLIGHT_WEATHER` takes its
+  stage from `G.level` instead.
 - **Enemy motion is ONE clean move per body, and it is measured (AFT-028).**
   The owner's "they feel drunk" was layered, unrelated motion. Rules that
   hold now: a rider HOLDING FORMATION is upright (bank deadzone, cap 0.07
