@@ -1579,6 +1579,17 @@ phone — flag anything only verifiable there.
   scroll — a new row goes on the page with headroom or on a new tab, and
   the viewport-fit sweep asserts every page's rects at six viewports.
 
+- **A frame that throws never stops the game (owner, 2026-12-12: "the game
+  completely froze up").** `frame()` (main.js) catches `update()` and
+  `render()` separately; a throwing render runs `recoverCanvas()` (its save
+  stack may be unbalanced), `noteFrameError` stores the message in
+  `pkbrk-lasterror` (the `?fps` readout prints it — ask the owner for that
+  line after any freeze) and re-throws it asynchronously so the gate and
+  console still see it. Never add work to `frame()` outside those guards.
+  The quick pick never waits on a passer-by (crosser / friendly / grid
+  terminal) past `QUICK_PICK_PASSER_GRACE`, and a 6s watchdog forfeits it —
+  a stage may never sit on an unopened hand.
+
 ## Performance (mobile is the target — keep it smooth)
 - **The effects ladder reads WORK TIME *and* rAF CADENCE (AFT-018/018b).**
   `PERF` (setup.js) keeps two rings — update/render work, and the real

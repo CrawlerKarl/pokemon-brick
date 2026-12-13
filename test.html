@@ -8383,6 +8383,31 @@ window.requestAnimationFrame = function () { return 0; };
   // ── PACING (2026-12-12): the quick pick, the merged early results, the
   // introduction schedule. The quick pick and the merge are DORMANT under the
   // suite (older fixtures clear early stages by hand); these tests opt in.
+  // THE FREEZE (owner, 2026-12-12): a passer-by (crosser / friendly / grid
+  // terminal) that never leaves used to hold the quick pick shut forever —
+  // the stage returned early every frame, weapons disarmed. It now opens
+  // after the passer grace; a hostile still always blocks it.
+  test('QUICK PICK: a parked passer-by can never freeze the stage', async () => {
+    try {
+      window.__SUITE_QUICK = true;
+      SETTINGS.mode = 'junkie'; SETTINGS.preset = 'normal'; SETTINGS.starter = 'none';
+      resetRun(1, true, { seed: 'QP-PARK' });
+      G.state = 'play'; G.lives = G.livesMax = 99;
+      await runFrames(60);
+      for (const b of G.bricks) if (!b.dead) damageBrick(b, 9999, 0, 0, null, { ignorePhaseGate: true });
+      G.dramaticT = 0;
+      G.bricks.push({ bx: W / 2, by: 120, hx: W / 2, hy: 120, row: 0, col: 0, w: 40, h: 34, hp: 5, maxHp: 5,
+        bare: true, shiny: true, crosser: { vx: 0, bobPh: 0 }, poke: { id: 25, t: 'electric', n: 'T' }, flash: 0, wobble: 0 });
+      const cross = G.bricks[G.bricks.length - 1];
+      let opened = -1;
+      await runFrames(360, f => { G.dramaticT = 0; G.powerups = []; cross.bx = W / 2; cross.dead = false; if (G.state === 'upgrade') { opened = f; return false; } });
+      assert(opened > 0 && G.quickPick, 'a parked passer-by froze the quick pick (state ' + G.state + ')');
+      assert(opened / 60 >= QUICK_PICK_PASSER_GRACE - 0.1, 'the hand opened before the passer grace');
+      assert(typeof noteFrameError === 'function' && typeof recoverCanvas === 'function', 'the frame loop lost its error guard');
+    } finally { window.__SUITE_QUICK = false; }
+    return 'passer grace ' + QUICK_PICK_PASSER_GRACE + 's · then the hand opens · frame loop guarded';
+  });
+
   test('QUICK PICK: two cards on an empty field between the mini-rounds — never mid-fight, waits, same stage resumes', async () => {
     const killAll = () => { for (const b of G.bricks) if (!b.dead && !b.crosser) damageBrick(b, 9999, 0, 0, null, { ignorePhaseGate: true }); };
     const hostile = () => G.bricks.some(b => !b.dead);
@@ -8405,7 +8430,8 @@ window.requestAnimationFrame = function () { return 0; };
         bare: true, crosser: { vx: 0, bobPh: 0 }, poke: { id: 25, t: 'electric', n: 'T' }, flash: 0, wobble: 0 });
       const cross = G.bricks[G.bricks.length - 1];
       G.enemyShots.push({ x: W / 2, y: 60, vx: 0, vy: 1, r: 6, age: 0 });
-      await runFrames(180, () => { G.dramaticT = 0; cross.bx = W / 2; cross.dead = false; assert(G.state === 'play', 'the hand opened with a hostile on screen'); });
+      // (a passer-by gets QUICK_PICK_PASSER_GRACE to leave; 2s is inside it)
+      await runFrames(120, () => { G.dramaticT = 0; cross.bx = W / 2; cross.dead = false; assert(G.state === 'play', 'the hand opened with a hostile on screen'); });
       assert(G.enemyShots.length === 0 && G.telegraphs.length === 0, 'the empty-field beat did not dissolve hostile fire');
       assert(!G.bricks.some(b => b.reinf), 'the second mini-round arrived before the pick');
       cross.dead = true;
