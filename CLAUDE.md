@@ -177,8 +177,8 @@ preview pane sometimes lays out at 0×0 — call `resize()` and bail if `!W`.
   sprites is not a blob, and chasing a literal 0 across random patterns is a
   losing battle). The flyer tests pick patterns randomly — re-run a couple of
   times before trusting a pass.
-- **`npm run baseline` is the balance gate (AFT-008 → AFT-024):** 162
-  deterministic autopilot scenarios (~70–90s; tools/run-baseline.js) with
+- **`npm run baseline` is the balance gate (AFT-008 → AFT-024):** 223
+  deterministic autopilot scenarios (~4-5 min; tools/run-baseline.js) with
   ENFORCED budgets (`evaluateBudgets`: per-mode finale duration bands, mode
   ratios, path spread, vessel cap, shield income, heat, difficulty drift
   separation, clear rules) — violations exit red. Run it after any balance
@@ -194,6 +194,29 @@ preview pane sometimes lays out at 0×0 — call `resize()` and bail if `!W`.
   granularity: attribute regressions with a stashed control run before
   tuning anything, and prefer per-cell `BASE_ONLY` probes (trustworthy
   since the AFT-022 determinism fix) over full-run knob roulette.
+  **Three calibrations from the rounds + elements merge (2026-12-12,
+  docs/ELEMENTS_PLAN.md "After the merge") — each documented in-code:**
+  (1) the E path probes fly SEVEN seeds per path and the spread reads
+  per-path MEDIANS (one seed painted prism "dominant" at a true ×0.91);
+  the volume-fire path's dominance floor is −30% (warns at −25%) — its
+  old parity was a matchup accident of the 18-type chart, and ±5% of boss
+  work moves the seven-seed ratio ±0.06. (2) the continuous runs'
+  knockout-attempt rail is 180s (warns at 100s): weak earned builds'
+  own CLEARS of the raid/rite/chase run 120-165s and the mercy ward keeps
+  a retry alive longer. (3) **a five-element skin carries its own finale
+  work where the ring demonstrably shortens a fight**:
+  `FINALE_WORK_MODE_RING` (state.js, read through `finaleWorkMode()`)
+  REPLACES single entries of the shared row on a family skin only —
+  today BLASTER realm 4 and realm 9, whose exact rescue orb put the fire
+  benchmark under the 40s floor. Never edit the shared row to answer a
+  ring effect (the pokemon edition reads it), and bump `RUSH_REV_RING`
+  with it. Things the merge probes showed that are NOT fixed: late
+  finale and journey cells answer ±5% work changes non-monotonically
+  (L15 flight work 1.25 → 1.15 made its cell LONGER) — treat a single
+  3-seed median move under ~10% as noise; weak-build journeys (the
+  NO-PARTNER seed especially) spend 170-220s on realm 8-9 three-round
+  stages and three of nine reach the 45-minute cap; and the phone's
+  stage 7 clears in ~16-19s on most seeds, with or without elements.
 - `npm run check` (syntax all modules), `npm run verify-assets` (every roster id
   is named + has a local sprite). Run after roster/data changes.
 - Test mobile with `?touch` in the URL. Serve locally: `node serve.js`

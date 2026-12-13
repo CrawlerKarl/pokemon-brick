@@ -784,6 +784,23 @@ rounds; BOSS ROUND pips; late boss work up (both vectors together).
 - Phone: three-round stages measured for frame cost (`?fps`) and for total
   journey length; the owner decides whether late realms are now long enough.
 
+**Step 5, after the merge with the five elements (2026-12-12).** The merged
+build was RED on five budgets; attribution and fixes are written up in
+`docs/ELEMENTS_PLAN.md` ("After the merge"). What it means for this plan:
+
+- No step-5 number moved. `LATE_ROUNDS` and `FINALE_WORK_MODE.junkie` are as
+  shipped. Lower raid work was tried over nine journeys each (×1.07, ×1.0):
+  the slowest knockout attempt stayed at 157-166s and seven of nine
+  journeys reached the ending in both, against six of nine at ×1.15 —
+  inside the noise, so ×1.15 stays.
+- The 150s knockout-attempt rail is now 180s. Rounds alone already reached
+  143s; a weak build's own clear of the raid takes 120-165s.
+- BLASTER's realm-4 and realm-9 finales carry more work on the five-element
+  skin only (`FINALE_WORK_MODE_RING`); the shared BLASTER row is unchanged.
+- Still open for the owner: the nine-of-nine journeys measured on step 5
+  alone are six of nine on the merged build, and a weak build's three-round
+  stages in realms 8-9 run about three minutes each.
+
 **Step 6 (optional) — Shape changes from option B**, only if the owner still
 wants stages archived or added after playing step 5.
 

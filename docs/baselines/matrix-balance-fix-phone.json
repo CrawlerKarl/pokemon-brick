@@ -1,0 +1,7897 @@
+{
+ "generated": "2026-12-13T01:59:35.614Z",
+ "gitHead": "f0b78b25e6efac31343c276aa1cb456c544248de",
+ "quick": false,
+ "label": "balance-fix-phone",
+ "harness": {
+  "viewport": "1280x900@1",
+  "skin": "aetherfall",
+  "chunkFrames": 2400,
+  "normalizations": [
+   "G.time=0 after each DEV.launch (resetRun leaves the page clock running; boss volley geometry reads it)",
+   "G.freeze parked at 999 between evaluate chunks; zeroed per bot frame (hit-stop excluded from sim time)",
+   "determinism pair DEX/DEXS snapshot-restored",
+   "affinity satellite stacks granted via direct G.stacks writes (DEV.grant lookup covers only WEB_SATELLITES)"
+  ]
+ },
+ "determinism": {
+  "pass": true,
+  "skipped": true,
+  "a": null,
+  "b": null,
+  "note": "filtered run did not include the determinism pair"
+ },
+ "scenarios": [
+  {
+   "name": "A-sweep-J01",
+   "group": "A",
+   "ok": true,
+   "opts": {
+    "level": 1,
+    "mode": "junkie",
+    "diff": "normal",
+    "seed": "BASE-J-1",
+    "starter": "fire"
+   },
+   "affinity": null,
+   "stacksGranted": null,
+   "buildAtStart": {
+    "path": {},
+    "web": [],
+    "stacks": {}
+   },
+   "buildAtEnd": {
+    "path": {
+     "impact": 1
+    }
+   },
+   "cleared": true,
+   "endReason": "cleared",
+   "simT": 22.47,
+   "stall": null,
+   "finalState": "upgrade",
+   "finalLevel": 2,
+   "lives": 3,
+   "kills": 18,
+   "botError": null,
+   "pageErrors": [],
+   "wallMs": 1335,
+   "report": {
+    "generated": "2026-12-13T01:59:04.989Z",
+    "build": "wavebreaker-dev-report-v2",
+    "run": {
+     "mode": "junkie",
+     "preset": "normal",
+     "starter": "fire",
+     "seed": "BASE-J-1",
+     "trial": true,
+     "daily": false,
+     "cheated": false,
+     "startLevel": 1,
+     "level": 2,
+     "state": "upgrade",
+     "score": 2020,
+     "lives": "3/4",
+     "playT": 21.8,
+     "ended": null,
+     "lastDamage": "GROVE ATTACK"
+    },
+    "totals": {
+     "kills": 18,
+     "damageTaken": 1,
+     "hitsByFamily": {
+      "stinger/micro": 1
+     },
+     "shotsNormal": 54,
+     "shotsCharged": 0,
+     "chargeHits": 0,
+     "chargeWasted": 0,
+     "dmgNormal": 36,
+     "dmgCharge": 0,
+     "dmgBall": 0,
+     "dmgSplash": 0,
+     "dmgOther": 0,
+     "overheats": 0,
+     "coolingTime": 0,
+     "absorbs": 2,
+     "deflects": 0,
+     "knockouts": 0,
+     "megas": 0,
+     "rerolls": 0,
+     "dmgRelic": 0,
+     "dmgSurgeWindow": 0,
+     "playTime": 21.8,
+     "progressTime": 19.5,
+     "activeThreatTime": 21.3,
+     "workHp": 18,
+     "bossEquivalents": 0.86,
+     "dmgByCategory": {
+      "vessel": 1.72,
+      "matchup": 8.558
+     },
+     "surgeBySource": {
+      "kills": 0.144
+     },
+     "shieldsBySource": {
+      "drop": 2
+     },
+     "livesBySource": {},
+     "dropsByKey": {
+      "shield": 2
+     },
+     "killsRenewable": 9,
+     "channelsOpen": 0,
+     "channelsBroken": 0
+    },
+    "session": {
+     "restarts": 0,
+     "quits": 0
+    },
+    "chargeTelemetry": [],
+    "timeDomains": {
+     "settings": 1,
+     "hostile": 1,
+     "cinematic": 1,
+     "weapon": 1
+    },
+    "upgrades": [
+     {
+      "afterLevel": 1,
+      "pick": "impact:1"
+     }
+    ],
+    "offers": [
+     {
+      "lv": 1,
+      "keys": [
+       "impact",
+       "bond"
+      ]
+     },
+     {
+      "lv": 2,
+      "keys": [
+       "arsenal",
+       "bond",
+       "aegis"
+      ]
+     }
+    ],
+    "levels": [
+     {
+      "lv": 1,
+      "region": 1,
+      "stage": 1,
+      "t": 21.81666666666671,
+      "cleared": true,
+      "kills": 18,
+      "knockout": false,
+      "dmgInBy": {
+       "stinger/micro": 1
+      },
+      "hits": [
+       {
+        "t": 19.2,
+        "cause": "GROVE ATTACK",
+        "kind": "stinger",
+        "cls": "micro",
+        "type": "bug",
+        "species": 113,
+        "boss": false
+       }
+      ],
+      "absorbs": 2,
+      "deflects": 0,
+      "shotsN": 54,
+      "shotsC": 0,
+      "chargeHits": 0,
+      "chargeWasted": 0,
+      "dmgN": 36,
+      "dmgC": 0,
+      "dmgBall": 0,
+      "dmgSplash": 0,
+      "dmgOther": 0,
+      "overheats": 0,
+      "coolT": 0,
+      "megas": 0,
+      "rerolls": 0,
+      "upgrades": [
+       "impact:1"
+      ],
+      "bossPhases": {},
+      "tProg": 19.450000000000177,
+      "tActive": 21.250000000000075,
+      "workHp": 18,
+      "beUnit": 21,
+      "dmgSurge": 0,
+      "dmgCat": {
+       "vessel": 1.7200000000000017,
+       "matchup": 8.557500000000001
+      },
+      "surgeBy": {
+       "kills": 0.14400000000000007
+      },
+      "shieldBy": {
+       "drop": 2
+      },
+      "lifeBy": {},
+      "dropsBy": {
+       "shield": 2
+      },
+      "intercepts": 2,
+      "quickAt": 7.5,
+      "pickAt": [
+       {
+        "t": 7.5,
+        "kind": "quick"
+       }
+      ],
+      "killsRenew": 9
+     }
+    ]
+   }
+  },
+  {
+   "name": "A-sweep-J02",
+   "group": "A",
+   "ok": true,
+   "opts": {
+    "level": 2,
+    "mode": "junkie",
+    "diff": "normal",
+    "seed": "BASE-J-2",
+    "starter": "fire"
+   },
+   "affinity": null,
+   "stacksGranted": null,
+   "buildAtStart": {
+    "path": {
+     "surge": 1
+    },
+    "web": [
+     "momentum"
+    ],
+    "stacks": {}
+   },
+   "buildAtEnd": {
+    "path": {
+     "surge": 1
+    }
+   },
+   "cleared": true,
+   "endReason": "cleared",
+   "simT": 17.48,
+   "stall": null,
+   "finalState": "upgrade",
+   "finalLevel": 3,
+   "lives": 4,
+   "kills": 14,
+   "botError": null,
+   "pageErrors": [],
+   "wallMs": 170,
+   "report": {
+    "generated": "2026-12-13T01:59:05.166Z",
+    "build": "wavebreaker-dev-report-v2",
+    "run": {
+     "mode": "junkie",
+     "preset": "normal",
+     "starter": "fire",
+     "seed": "BASE-J-2",
+     "trial": true,
+     "daily": false,
+     "cheated": false,
+     "startLevel": 2,
+     "level": 3,
+     "state": "upgrade",
+     "score": 1850,
+     "lives": "4/4",
+     "playT": 16.8,
+     "ended": null,
+     "lastDamage": "MISSED BALL"
+    },
+    "totals": {
+     "kills": 14,
+     "damageTaken": 0,
+     "hitsByFamily": {},
+     "shotsNormal": 38,
+     "shotsCharged": 1,
+     "chargeHits": 2,
+     "chargeWasted": 0,
+     "dmgNormal": 24,
+     "dmgCharge": 4,
+     "dmgBall": 0,
+     "dmgSplash": 0,
+     "dmgOther": 0,
+     "overheats": 0,
+     "coolingTime": 0,
+     "absorbs": 0,
+     "deflects": 0,
+     "knockouts": 0,
+     "megas": 0,
+     "rerolls": 0,
+     "dmgRelic": 0,
+     "dmgSurgeWindow": 0,
+     "playTime": 16.8,
+     "progressTime": 15,
+     "activeThreatTime": 15.9,
+     "workHp": 16,
+     "bossEquivalents": 0.76,
+     "dmgByCategory": {
+      "vessel": 1.525,
+      "matchup": 23.625
+     },
+     "surgeBySource": {
+      "kills": 0.112,
+      "momentum": 0.068
+     },
+     "shieldsBySource": {},
+     "livesBySource": {},
+     "dropsByKey": {},
+     "killsRenewable": 6,
+     "channelsOpen": 0,
+     "channelsBroken": 0
+    },
+    "session": {
+     "restarts": 0,
+     "quits": 0
+    },
+    "chargeTelemetry": [
+     {
+      "pressMs": 0,
+      "fullS": null,
+      "strength": 1,
+      "resonant": true,
+      "fastFill": false,
+      "domains": {
+       "speed": 1,
+       "slow": false,
+       "chill": false,
+       "dramatic": false
+      },
+      "boltPxPerS": 900,
+      "cadenceMs": 18.1
+     }
+    ],
+    "timeDomains": {
+     "settings": 1,
+     "hostile": 1,
+     "cinematic": 1,
+     "weapon": 1
+    },
+    "upgrades": [],
+    "offers": [
+     {
+      "lv": 3,
+      "keys": [
+       "prism",
+       "aegis",
+       "arsenal"
+      ]
+     }
+    ],
+    "levels": [
+     {
+      "lv": 2,
+      "region": 1,
+      "stage": 2,
+      "t": 16.83333333333366,
+      "cleared": true,
+      "kills": 14,
+      "knockout": false,
+      "dmgInBy": {},
+      "hits": [],
+      "absorbs": 0,
+      "deflects": 0,
+      "shotsN": 38,
+      "shotsC": 1,
+      "chargeHits": 2,
+      "chargeWasted": 0,
+      "dmgN": 24,
+      "dmgC": 4,
+      "dmgBall": 0,
+      "dmgSplash": 0,
+      "dmgOther": 0,
+      "overheats": 0,
+      "coolT": 0,
+      "megas": 0,
+      "rerolls": 0,
+      "upgrades": [],
+      "bossPhases": {},
+      "tProg": 15.03333333333366,
+      "tActive": 15.933333333333705,
+      "workHp": 16,
+      "beUnit": 21,
+      "dmgSurge": 0,
+      "dmgCat": {
+       "vessel": 1.5250000000000008,
+       "matchup": 23.625000000000007
+      },
+      "surgeBy": {
+       "kills": 0.11200000000000004,
+       "momentum": 0.06800000000000003
+      },
+      "shieldBy": {},
+      "lifeBy": {},
+      "dropsBy": {},
+      "resonants": 1,
+      "shellCracks": 2,
+      "intercepts": 3,
+      "killsRenew": 6
+     }
+    ]
+   }
+  },
+  {
+   "name": "A-sweep-J03",
+   "group": "A",
+   "ok": true,
+   "opts": {
+    "level": 3,
+    "mode": "junkie",
+    "diff": "normal",
+    "seed": "BASE-J-3",
+    "starter": "fire"
+   },
+   "affinity": null,
+   "stacksGranted": null,
+   "buildAtStart": {
+    "path": {
+     "aegis": 1,
+     "surge": 1
+    },
+    "web": [
+     "guard",
+     "momentum"
+    ],
+    "stacks": {}
+   },
+   "buildAtEnd": {
+    "path": {
+     "aegis": 1,
+     "surge": 1
+    }
+   },
+   "cleared": true,
+   "endReason": "cleared",
+   "simT": 42.28,
+   "stall": null,
+   "finalState": "results",
+   "finalLevel": 4,
+   "lives": 4,
+   "kills": 25,
+   "botError": null,
+   "pageErrors": [],
+   "wallMs": 581,
+   "report": {
+    "generated": "2026-12-13T01:59:05.749Z",
+    "build": "wavebreaker-dev-report-v2",
+    "run": {
+     "mode": "junkie",
+     "preset": "normal",
+     "starter": "fire",
+     "seed": "BASE-J-3",
+     "trial": true,
+     "daily": false,
+     "cheated": false,
+     "startLevel": 3,
+     "level": 4,
+     "state": "results",
+     "score": 9166,
+     "lives": "4/4",
+     "playT": 37.2,
+     "ended": null,
+     "lastDamage": "MISSED BALL"
+    },
+    "totals": {
+     "kills": 25,
+     "damageTaken": 0,
+     "hitsByFamily": {},
+     "shotsNormal": 62,
+     "shotsCharged": 8,
+     "chargeHits": 17,
+     "chargeWasted": 0,
+     "dmgNormal": 34.8,
+     "dmgCharge": 38.8,
+     "dmgBall": 0,
+     "dmgSplash": 0,
+     "dmgOther": 25.4,
+     "overheats": 0,
+     "coolingTime": 0,
+     "absorbs": 0,
+     "deflects": 0,
+     "knockouts": 0,
+     "megas": 0,
+     "rerolls": 0,
+     "dmgRelic": 0,
+     "dmgSurgeWindow": 0,
+     "playTime": 37.2,
+     "progressTime": 36.3,
+     "activeThreatTime": 37.2,
+     "workHp": 68,
+     "bossEquivalents": 3.24,
+     "dmgByCategory": {
+      "vessel": 7.884,
+      "matchup": -36.947,
+      "guard": -14.483
+     },
+     "surgeBySource": {
+      "momentum": 0.232,
+      "kills": 0.424,
+      "bossHits": 0.068,
+      "wardOverflow": 0.08
+     },
+     "shieldsBySource": {
+      "guard": 1,
+      "drop": 2
+     },
+     "livesBySource": {},
+     "dropsByKey": {
+      "shield": 4
+     },
+     "killsRenewable": 0,
+     "channelsOpen": 1,
+     "channelsBroken": 0
+    },
+    "session": {
+     "restarts": 0,
+     "quits": 0
+    },
+    "chargeTelemetry": [
+     {
+      "pressMs": 0,
+      "fullS": null,
+      "strength": 1,
+      "resonant": true,
+      "fastFill": false,
+      "domains": {
+       "speed": 1,
+       "slow": false,
+       "chill": false,
+       "dramatic": false
+      },
+      "boltPxPerS": 900,
+      "cadenceMs": 18
+     },
+     {
+      "pressMs": 0,
+      "fullS": null,
+      "strength": 1,
+      "resonant": true,
+      "fastFill": false,
+      "domains": {
+       "speed": 1,
+       "slow": false,
+       "chill": false,
+       "dramatic": false
+      },
+      "boltPxPerS": 900,
+      "cadenceMs": 18
+     },
+     {
+      "pressMs": 0,
+      "fullS": null,
+      "strength": 1,
+      "resonant": true,
+      "fastFill": false,
+      "domains": {
+       "speed": 1,
+       "slow": false,
+       "chill": false,
+       "dramatic": false
+      },
+      "boltPxPerS": 900,
+      "cadenceMs": 18
+     },
+     {
+      "pressMs": 0,
+      "fullS": null,
+      "strength": 1,
+      "resonant": true,
+      "fastFill": false,
+      "domains": {
+       "speed": 1,
+       "slow": false,
+       "chill": false,
+       "dramatic": false
+      },
+      "boltPxPerS": 900,
+      "cadenceMs": 18
+     },
+     {
+      "pressMs": 0,
+      "fullS": null,
+      "strength": 1,
+      "resonant": true,
+      "fastFill": false,
+      "domains": {
+       "speed": 1,
+       "slow": false,
+       "chill": false,
+       "dramatic": false
+      },
+      "boltPxPerS": 900,
+      "cadenceMs": 18
+     },
+     {
+      "pressMs": 0,
+      "fullS": null,
+      "strength": 1,
+      "resonant": true,
+      "fastFill": false,
+      "domains": {
+       "speed": 1,
+       "slow": false,
+       "chill": false,
+       "dramatic": false
+      },
+      "boltPxPerS": 900,
+      "cadenceMs": 18
+     },
+     {
+      "pressMs": 0,
+      "fullS": null,
+      "strength": 1,
+      "resonant": true,
+      "fastFill": false,
+      "domains": {
+       "speed": 1,
+       "slow": false,
+       "chill": false,
+       "dramatic": false
+      },
+      "boltPxPerS": 900,
+      "cadenceMs": 18
+     },
+     {
+      "pressMs": 0,
+      "fullS": null,
+      "strength": 1,
+      "resonant": true,
+      "fastFill": false,
+      "domains": {
+       "speed": 1,
+       "slow": false,
+       "chill": false,
+       "dramatic": false
+      },
+      "boltPxPerS": 900,
+      "cadenceMs": 18
+     }
+    ],
+    "timeDomains": {
+     "settings": 1,
+     "hostile": 1,
+     "cinematic": 1,
+     "weapon": 1
+    },
+    "upgrades": [],
+    "offers": [],
+    "levels": [
+     {
+      "lv": 3,
+      "region": 1,
+      "stage": 3,
+      "t": 37.21666666666584,
+      "cleared": true,
+      "kills": 25,
+      "knockout": false,
+      "dmgInBy": {},
+      "hits": [],
+      "absorbs": 0,
+      "deflects": 0,
+      "shotsN": 62,
+      "shotsC": 8,
+      "chargeHits": 17,
+      "chargeWasted": 0,
+      "dmgN": 34.765625000000014,
+      "dmgC": 38.824999999999996,
+      "dmgBall": 0,
+      "dmgSplash": 0,
+      "dmgOther": 25.409375,
+      "overheats": 0,
+      "coolT": 0,
+      "megas": 0,
+      "rerolls": 0,
+      "upgrades": [],
+      "bossPhases": {
+       "Velmora P1": 2.2,
+       "Velmora P2": 4.3,
+       "Lumine, the First Dream P1": 3.9,
+       "Lumine, the First Dream P2": 1.9,
+       "Lumine, the First Dream P3": 4.8
+      },
+      "tProg": 36.29999999999922,
+      "tActive": 37.21666666666584,
+      "workHp": 68,
+      "beUnit": 21,
+      "dmgSurge": 0,
+      "dmgCat": {
+       "vessel": 7.884374999999999,
+       "matchup": -36.94687500000001,
+       "guard": -14.483437499999992
+      },
+      "surgeBy": {
+       "momentum": 0.23200000000000018,
+       "kills": 0.4240000000000001,
+       "bossHits": 0.06800000000000003,
+       "wardOverflow": 0.08
+      },
+      "shieldBy": {
+       "guard": 1,
+       "drop": 2
+      },
+      "lifeBy": {},
+      "dropsBy": {
+       "shield": 4
+      },
+      "resonants": 8,
+      "intercepts": 12,
+      "attuneAt": [
+       12.8,
+       24.2
+      ],
+      "channelsOpen": 1,
+      "resCapped": 64.5,
+      "finaleFormat": "ladder",
+      "finaleBeatT": {
+       "opening": 18.6,
+       "core": 7.1,
+       "coda": 11.5
+      },
+      "finaleCounters": {},
+      "finaleMastery": "clear"
+     }
+    ]
+   }
+  },
+  {
+   "name": "A-sweep-J04",
+   "group": "A",
+   "ok": true,
+   "opts": {
+    "level": 4,
+    "mode": "junkie",
+    "diff": "normal",
+    "seed": "BASE-J-4",
+    "starter": "fire",
+    "upg": "arsenal:2"
+   },
+   "affinity": null,
+   "stacksGranted": null,
+   "buildAtStart": {
+    "path": {
+     "aegis": 1,
+     "arsenal": 4
+    },
+    "web": [
+     "guard",
+     "coolant",
+     "intercept",
+     "twin",
+     "hyper"
+    ],
+    "stacks": {}
+   },
+   "buildAtEnd": {
+    "path": {
+     "aegis": 2,
+     "arsenal": 4
+    }
+   },
+   "cleared": true,
+   "endReason": "cleared",
+   "simT": 17.12,
+   "stall": null,
+   "finalState": "upgrade",
+   "finalLevel": 5,
+   "lives": 4,
+   "kills": 23,
+   "botError": null,
+   "pageErrors": [],
+   "wallMs": 235,
+   "report": {
+    "generated": "2026-12-13T01:59:05.977Z",
+    "build": "wavebreaker-dev-report-v2",
+    "run": {
+     "mode": "junkie",
+     "preset": "normal",
+     "starter": "fire",
+     "seed": "BASE-J-4",
+     "trial": true,
+     "daily": false,
+     "cheated": false,
+     "startLevel": 4,
+     "level": 5,
+     "state": "upgrade",
+     "score": 4495,
+     "lives": "4/4",
+     "playT": 16.5,
+     "ended": null,
+     "lastDamage": "MISSED BALL"
+    },
+    "totals": {
+     "kills": 23,
+     "damageTaken": 0,
+     "hitsByFamily": {},
+     "shotsNormal": 62,
+     "shotsCharged": 0,
+     "chargeHits": 0,
+     "chargeWasted": 0,
+     "dmgNormal": 73,
+     "dmgCharge": 0,
+     "dmgBall": 0,
+     "dmgSplash": 0,
+     "dmgOther": 0,
+     "overheats": 0,
+     "coolingTime": 0,
+     "absorbs": 1,
+     "deflects": 0,
+     "knockouts": 0,
+     "megas": 0,
+     "rerolls": 0,
+     "dmgRelic": 0,
+     "dmgSurgeWindow": 0,
+     "playTime": 16.5,
+     "progressTime": 14.1,
+     "activeThreatTime": 15,
+     "workHp": 33,
+     "bossEquivalents": 0.65,
+     "dmgByCategory": {
+      "vessel": 4.2,
+      "matchup": 7.568
+     },
+     "surgeBySource": {
+      "kills": 0.184
+     },
+     "shieldsBySource": {
+      "guard": 1
+     },
+     "livesBySource": {},
+     "dropsByKey": {},
+     "killsRenewable": 12,
+     "channelsOpen": 0,
+     "channelsBroken": 0
+    },
+    "session": {
+     "restarts": 0,
+     "quits": 0
+    },
+    "chargeTelemetry": [],
+    "timeDomains": {
+     "settings": 1,
+     "hostile": 1,
+     "cinematic": 1,
+     "weapon": 1
+    },
+    "upgrades": [
+     {
+      "afterLevel": 4,
+      "pick": "aegis:2"
+     }
+    ],
+    "offers": [
+     {
+      "lv": 4,
+      "keys": [
+       "impact",
+       "aegis",
+       "bond"
+      ]
+     },
+     {
+      "lv": 5,
+      "keys": [
+       "bond",
+       "impact",
+       "aegis"
+      ]
+     }
+    ],
+    "levels": [
+     {
+      "lv": 4,
+      "region": 2,
+      "stage": 1,
+      "t": 16.466666666667013,
+      "cleared": true,
+      "kills": 23,
+      "knockout": false,
+      "dmgInBy": {},
+      "hits": [],
+      "absorbs": 1,
+      "deflects": 0,
+      "shotsN": 62,
+      "shotsC": 0,
+      "chargeHits": 0,
+      "chargeWasted": 0,
+      "dmgN": 72.99999999999999,
+      "dmgC": 0,
+      "dmgBall": 0,
+      "dmgSplash": 0,
+      "dmgOther": 0,
+      "overheats": 0,
+      "coolT": 0,
+      "megas": 0,
+      "rerolls": 0,
+      "upgrades": [
+       "aegis:2"
+      ],
+      "bossPhases": {},
+      "tProg": 14.10000000000028,
+      "tActive": 15.000000000000325,
+      "workHp": 33,
+      "beUnit": 51,
+      "dmgSurge": 0,
+      "dmgCat": {
+       "vessel": 4.199800000000007,
+       "matchup": 7.5684000000000005
+      },
+      "surgeBy": {
+       "kills": 0.1840000000000001
+      },
+      "shieldBy": {
+       "guard": 1
+      },
+      "lifeBy": {},
+      "dropsBy": {},
+      "intercepts": 7,
+      "quickAt": 8.4,
+      "pickAt": [
+       {
+        "t": 8.4,
+        "kind": "quick"
+       }
+      ],
+      "killsRenew": 12
+     }
+    ]
+   }
+  },
+  {
+   "name": "A-sweep-J05",
+   "group": "A",
+   "ok": true,
+   "opts": {
+    "level": 5,
+    "mode": "junkie",
+    "diff": "normal",
+    "seed": "BASE-J-5",
+    "starter": "fire",
+    "upg": "arsenal:2"
+   },
+   "affinity": null,
+   "stacksGranted": null,
+   "buildAtStart": {
+    "path": {
+     "surge": 1,
+     "arsenal": 4,
+     "bond": 1
+    },
+    "web": [
+     "momentum",
+     "coolant",
+     "magnetize",
+     "intercept",
+     "twin",
+     "hyper"
+    ],
+    "stacks": {}
+   },
+   "buildAtEnd": {
+    "path": {
+     "surge": 1,
+     "arsenal": 4,
+     "bond": 1
+    }
+   },
+   "cleared": true,
+   "endReason": "cleared",
+   "simT": 14.75,
+   "stall": null,
+   "finalState": "upgrade",
+   "finalLevel": 6,
+   "lives": 4,
+   "kills": 25,
+   "botError": null,
+   "pageErrors": [],
+   "wallMs": 243,
+   "report": {
+    "generated": "2026-12-13T01:59:06.233Z",
+    "build": "wavebreaker-dev-report-v2",
+    "run": {
+     "mode": "junkie",
+     "preset": "normal",
+     "starter": "fire",
+     "seed": "BASE-J-5",
+     "trial": true,
+     "daily": false,
+     "cheated": false,
+     "startLevel": 5,
+     "level": 6,
+     "state": "upgrade",
+     "score": 5984,
+     "lives": "4/4",
+     "playT": 14.1,
+     "ended": null,
+     "lastDamage": "MISSED BALL"
+    },
+    "totals": {
+     "kills": 25,
+     "damageTaken": 0,
+     "hitsByFamily": {},
+     "shotsNormal": 53,
+     "shotsCharged": 0,
+     "chargeHits": 0,
+     "chargeWasted": 0,
+     "dmgNormal": 50.3,
+     "dmgCharge": 0,
+     "dmgBall": 0,
+     "dmgSplash": 0,
+     "dmgOther": 0,
+     "overheats": 0,
+     "coolingTime": 0,
+     "absorbs": 0,
+     "deflects": 0,
+     "knockouts": 0,
+     "megas": 0,
+     "rerolls": 0,
+     "dmgRelic": 29.7,
+     "dmgSurgeWindow": 0,
+     "playTime": 14.1,
+     "progressTime": 12.3,
+     "activeThreatTime": 13.3,
+     "workHp": 30,
+     "bossEquivalents": 0.59,
+     "dmgByCategory": {
+      "vessel": 4.353
+     },
+     "surgeBySource": {
+      "momentum": 0.252,
+      "kills": 0.2
+     },
+     "shieldsBySource": {},
+     "livesBySource": {},
+     "dropsByKey": {},
+     "killsRenewable": 15,
+     "channelsOpen": 0,
+     "channelsBroken": 0
+    },
+    "session": {
+     "restarts": 0,
+     "quits": 0
+    },
+    "chargeTelemetry": [],
+    "timeDomains": {
+     "settings": 1,
+     "hostile": 1,
+     "cinematic": 1,
+     "weapon": 1
+    },
+    "upgrades": [],
+    "offers": [
+     {
+      "lv": 6,
+      "keys": [
+       "bond",
+       "surge",
+       "impact"
+      ]
+     }
+    ],
+    "levels": [
+     {
+      "lv": 5,
+      "region": 2,
+      "stage": 2,
+      "t": 14.10000000000028,
+      "cleared": true,
+      "kills": 25,
+      "knockout": false,
+      "dmgInBy": {},
+      "hits": [],
+      "absorbs": 0,
+      "deflects": 0,
+      "shotsN": 53,
+      "shotsC": 0,
+      "chargeHits": 0,
+      "chargeWasted": 0,
+      "dmgN": 50.310199999999995,
+      "dmgC": 0,
+      "dmgBall": 0,
+      "dmgSplash": 0,
+      "dmgOther": 0,
+      "overheats": 0,
+      "coolT": 0,
+      "megas": 0,
+      "rerolls": 0,
+      "upgrades": [],
+      "bossPhases": {},
+      "tProg": 12.30000000000019,
+      "tActive": 13.266666666666906,
+      "workHp": 30,
+      "beUnit": 51,
+      "dmgSurge": 0,
+      "dmgCat": {
+       "vessel": 4.353400000000008
+      },
+      "surgeBy": {
+       "momentum": 0.25200000000000017,
+       "kills": 0.20000000000000012
+      },
+      "shieldBy": {},
+      "lifeBy": {},
+      "dropsBy": {},
+      "dmgRelic": 29.689799999999998,
+      "intercepts": 5,
+      "killsRenew": 15
+     }
+    ]
+   }
+  },
+  {
+   "name": "A-sweep-J06",
+   "group": "A",
+   "ok": true,
+   "opts": {
+    "level": 6,
+    "mode": "junkie",
+    "diff": "normal",
+    "seed": "BASE-J-6",
+    "starter": "fire",
+    "upg": "arsenal:2"
+   },
+   "affinity": null,
+   "stacksGranted": null,
+   "buildAtStart": {
+    "path": {
+     "surge": 2,
+     "impact": 2,
+     "arsenal": 3
+    },
+    "web": [
+     "momentum",
+     "heavy",
+     "demo",
+     "rally",
+     "coolant",
+     "intercept",
+     "twin"
+    ],
+    "stacks": {}
+   },
+   "buildAtEnd": {
+    "path": {
+     "surge": 2,
+     "impact": 2,
+     "arsenal": 3
+    }
+   },
+   "cleared": true,
+   "endReason": "cleared",
+   "simT": 33.6,
+   "stall": null,
+   "finalState": "results",
+   "finalLevel": 7,
+   "lives": 4,
+   "kills": 18,
+   "botError": null,
+   "pageErrors": [],
+   "wallMs": 325,
+   "report": {
+    "generated": "2026-12-13T01:59:06.550Z",
+    "build": "wavebreaker-dev-report-v2",
+    "run": {
+     "mode": "junkie",
+     "preset": "normal",
+     "starter": "fire",
+     "seed": "BASE-J-6",
+     "trial": true,
+     "daily": false,
+     "cheated": false,
+     "startLevel": 6,
+     "level": 7,
+     "state": "results",
+     "score": 11828,
+     "lives": "4/4",
+     "playT": 29.9,
+     "ended": null,
+     "lastDamage": "MISSED BALL"
+    },
+    "totals": {
+     "kills": 18,
+     "damageTaken": 0,
+     "hitsByFamily": {},
+     "shotsNormal": 91,
+     "shotsCharged": 3,
+     "chargeHits": 4,
+     "chargeWasted": 0,
+     "dmgNormal": 69.6,
+     "dmgCharge": 23.2,
+     "dmgBall": 0,
+     "dmgSplash": 0.3,
+     "dmgOther": 13.5,
+     "overheats": 0,
+     "coolingTime": 0,
+     "absorbs": 0,
+     "deflects": 0,
+     "knockouts": 0,
+     "megas": 1,
+     "rerolls": 0,
+     "dmgRelic": 0,
+     "dmgSurgeWindow": 1,
+     "playTime": 29.9,
+     "progressTime": 15.9,
+     "activeThreatTime": 17.5,
+     "workHp": 134,
+     "bossEquivalents": 2.63,
+     "dmgByCategory": {
+      "vessel": 7.05,
+      "matchup": -22.879,
+      "window": 0.606
+     },
+     "surgeBySource": {
+      "momentum": 0.364,
+      "kills": 0.81,
+      "bossHits": 0.144,
+      "wasted": 0.318
+     },
+     "shieldsBySource": {
+      "drop": 1
+     },
+     "livesBySource": {},
+     "dropsByKey": {
+      "shield": 1
+     },
+     "killsRenewable": 0,
+     "channelsOpen": 1,
+     "channelsBroken": 1
+    },
+    "session": {
+     "restarts": 0,
+     "quits": 0
+    },
+    "chargeTelemetry": [
+     {
+      "pressMs": 0,
+      "fullS": null,
+      "strength": 1,
+      "resonant": true,
+      "fastFill": true,
+      "domains": {
+       "speed": 1,
+       "slow": false,
+       "chill": false,
+       "dramatic": false
+      },
+      "boltPxPerS": 900,
+      "cadenceMs": 19.4
+     },
+     {
+      "pressMs": 0,
+      "fullS": null,
+      "strength": 1,
+      "resonant": true,
+      "fastFill": true,
+      "domains": {
+       "speed": 1,
+       "slow": false,
+       "chill": false,
+       "dramatic": false
+      },
+      "boltPxPerS": 900,
+      "cadenceMs": 19.4
+     },
+     {
+      "pressMs": 0,
+      "fullS": null,
+      "strength": 1,
+      "resonant": true,
+      "fastFill": true,
+      "domains": {
+       "speed": 1,
+       "slow": false,
+       "chill": false,
+       "dramatic": true
+      },
+      "boltPxPerS": 900,
+      "cadenceMs": 19.4
+     }
+    ],
+    "timeDomains": {
+     "settings": 1,
+     "hostile": 1,
+     "cinematic": 1,
+     "weapon": 1
+    },
+    "upgrades": [],
+    "offers": [],
+    "levels": [
+     {
+      "lv": 6,
+      "region": 2,
+      "stage": 3,
+      "t": 29.899999999999583,
+      "cleared": true,
+      "kills": 18,
+      "knockout": false,
+      "dmgInBy": {},
+      "hits": [],
+      "absorbs": 0,
+      "deflects": 0,
+      "shotsN": 91,
+      "shotsC": 3,
+      "chargeHits": 4,
+      "chargeWasted": 0,
+      "dmgN": 69.63986562500003,
+      "dmgC": 23.19909375,
+      "dmgBall": 0,
+      "dmgSplash": 0.2625,
+      "dmgOther": 13.52421,
+      "overheats": 0,
+      "coolT": 0,
+      "megas": 1,
+      "rerolls": 0,
+      "upgrades": [],
+      "bossPhases": {
+       "Zephyrion P1": 3.2,
+       "Zephyrion P2": 7.2
+      },
+      "tProg": 15.90000000000037,
+      "tActive": 17.483333333333622,
+      "workHp": 134,
+      "beUnit": 51,
+      "dmgSurge": 1,
+      "dmgCat": {
+       "vessel": 7.050257975000013,
+       "matchup": -22.878883124999998,
+       "window": 0.6059900000000003
+      },
+      "surgeBy": {
+       "momentum": 0.36400000000000027,
+       "kills": 0.8100000000000004,
+       "bossHits": 0.1440000000000001,
+       "wasted": 0.31800000000000095
+      },
+      "shieldBy": {
+       "drop": 1
+      },
+      "lifeBy": {},
+      "dropsBy": {
+       "shield": 1
+      },
+      "resonants": 3,
+      "intercepts": 11,
+      "channelsOpen": 1,
+      "channelsBroken": 1,
+      "finaleFormat": "relay",
+      "finaleBeatT": {
+       "relay": 5,
+       "descent": 10.9,
+       "coda": 14
+      },
+      "finaleCounters": {
+       "cleanPasses": 3,
+       "blooms": 6
+      },
+      "finaleMastery": "mastered"
+     }
+    ]
+   }
+  },
+  {
+   "name": "A-sweep-J07",
+   "group": "A",
+   "ok": true,
+   "opts": {
+    "level": 7,
+    "mode": "junkie",
+    "diff": "normal",
+    "seed": "BASE-J-7",
+    "starter": "fire",
+    "upg": "arsenal:2"
+   },
+   "affinity": null,
+   "stacksGranted": null,
+   "buildAtStart": {
+    "path": {
+     "bond": 1,
+     "arsenal": 4,
+     "surge": 1,
+     "aegis": 1
+    },
+    "web": [
+     "magnetize",
+     "coolant",
+     "intercept",
+     "momentum",
+     "guard",
+     "twin",
+     "hyper"
+    ],
+    "stacks": {}
+   },
+   "buildAtEnd": {
+    "path": {
+     "bond": 1,
+     "arsenal": 4,
+     "surge": 1,
+     "aegis": 1
+    }
+   },
+   "cleared": true,
+   "endReason": "cleared",
+   "simT": 14.77,
+   "stall": null,
+   "finalState": "results",
+   "finalLevel": 8,
+   "lives": 4,
+   "kills": 24,
+   "botError": null,
+   "pageErrors": [],
+   "wallMs": 633,
+   "report": {
+    "generated": "2026-12-13T01:59:07.060Z",
+    "build": "wavebreaker-dev-report-v2",
+    "run": {
+     "mode": "junkie",
+     "preset": "normal",
+     "starter": "fire",
+     "seed": "BASE-J-7",
+     "trial": true,
+     "daily": false,
+     "cheated": false,
+     "startLevel": 7,
+     "level": 8,
+     "state": "results",
+     "score": 7289,
+     "lives": "4/4",
+     "playT": 14.1,
+     "ended": null,
+     "lastDamage": "MISSED BALL"
+    },
+    "totals": {
+     "kills": 24,
+     "damageTaken": 0,
+     "hitsByFamily": {},
+     "shotsNormal": 53,
+     "shotsCharged": 0,
+     "chargeHits": 0,
+     "chargeWasted": 0,
+     "dmgNormal": 69.9,
+     "dmgCharge": 0,
+     "dmgBall": 0,
+     "dmgSplash": 0,
+     "dmgOther": 0,
+     "overheats": 0,
+     "coolingTime": 0,
+     "absorbs": 0,
+     "deflects": 0,
+     "knockouts": 0,
+     "megas": 0,
+     "rerolls": 0,
+     "dmgRelic": 38.1,
+     "dmgSurgeWindow": 0,
+     "playTime": 14.1,
+     "progressTime": 12.3,
+     "activeThreatTime": 13.2,
+     "workHp": 42,
+     "bossEquivalents": 0.39,
+     "dmgByCategory": {
+      "vessel": 5.196,
+      "matchup": 23.352
+     },
+     "surgeBySource": {
+      "momentum": 0.296,
+      "kills": 0.192
+     },
+     "shieldsBySource": {
+      "guard": 1,
+      "drop": 1
+     },
+     "livesBySource": {},
+     "dropsByKey": {
+      "shield": 1
+     },
+     "killsRenewable": 14,
+     "channelsOpen": 0,
+     "channelsBroken": 0
+    },
+    "session": {
+     "restarts": 0,
+     "quits": 0
+    },
+    "chargeTelemetry": [],
+    "timeDomains": {
+     "settings": 1,
+     "hostile": 1,
+     "cinematic": 1,
+     "weapon": 1
+    },
+    "upgrades": [],
+    "offers": [
+     {
+      "lv": 8,
+      "keys": [
+       "aegis",
+       "bond",
+       "surge"
+      ]
+     }
+    ],
+    "levels": [
+     {
+      "lv": 7,
+      "region": 3,
+      "stage": 1,
+      "t": 14.116666666666948,
+      "cleared": true,
+      "kills": 24,
+      "knockout": false,
+      "dmgInBy": {},
+      "hits": [],
+      "absorbs": 0,
+      "deflects": 0,
+      "shotsN": 53,
+      "shotsC": 0,
+      "chargeHits": 0,
+      "chargeWasted": 0,
+      "dmgN": 69.90479999999995,
+      "dmgC": 0,
+      "dmgBall": 0,
+      "dmgSplash": 0,
+      "dmgOther": 0,
+      "overheats": 0,
+      "coolT": 0,
+      "megas": 0,
+      "rerolls": 0,
+      "upgrades": [],
+      "bossPhases": {},
+      "tProg": 12.316666666666858,
+      "tActive": 13.216666666666903,
+      "workHp": 42,
+      "beUnit": 107,
+      "dmgSurge": 0,
+      "dmgCat": {
+       "vessel": 5.196400000000006,
+       "matchup": 23.352000000000007
+      },
+      "surgeBy": {
+       "momentum": 0.2960000000000002,
+       "kills": 0.19200000000000012
+      },
+      "shieldBy": {
+       "guard": 1,
+       "drop": 1
+      },
+      "lifeBy": {},
+      "dropsBy": {
+       "shield": 1
+      },
+      "dmgRelic": 38.09519999999999,
+      "killsRenew": 14,
+      "intercepts": 3
+     }
+    ]
+   }
+  },
+  {
+   "name": "A-sweep-J08",
+   "group": "A",
+   "ok": true,
+   "opts": {
+    "level": 8,
+    "mode": "junkie",
+    "diff": "normal",
+    "seed": "BASE-J-8",
+    "starter": "fire",
+    "upg": "arsenal:2"
+   },
+   "affinity": null,
+   "stacksGranted": null,
+   "buildAtStart": {
+    "path": {
+     "surge": 2,
+     "arsenal": 3,
+     "prism": 2,
+     "aegis": 1,
+     "bond": 1
+    },
+    "web": [
+     "momentum",
+     "rally",
+     "coolant",
+     "attune",
+     "guard",
+     "magnetize",
+     "amplify",
+     "intercept",
+     "twin"
+    ],
+    "stacks": {}
+   },
+   "buildAtEnd": {
+    "path": {
+     "surge": 2,
+     "arsenal": 3,
+     "prism": 2,
+     "aegis": 1,
+     "bond": 1
+    }
+   },
+   "cleared": true,
+   "endReason": "cleared",
+   "simT": 26.32,
+   "stall": null,
+   "finalState": "results",
+   "finalLevel": 9,
+   "lives": 4,
+   "kills": 34,
+   "botError": null,
+   "pageErrors": [],
+   "wallMs": 498,
+   "report": {
+    "generated": "2026-12-13T01:59:07.689Z",
+    "build": "wavebreaker-dev-report-v2",
+    "run": {
+     "mode": "junkie",
+     "preset": "normal",
+     "starter": "fire",
+     "seed": "BASE-J-8",
+     "trial": true,
+     "daily": false,
+     "cheated": false,
+     "startLevel": 8,
+     "level": 9,
+     "state": "results",
+     "score": 14472,
+     "lives": "4/4",
+     "playT": 22,
+     "ended": null,
+     "lastDamage": "MISSED BALL"
+    },
+    "totals": {
+     "kills": 34,
+     "damageTaken": 0,
+     "hitsByFamily": {},
+     "shotsNormal": 70,
+     "shotsCharged": 0,
+     "chargeHits": 0,
+     "chargeWasted": 0,
+     "dmgNormal": 96.8,
+     "dmgCharge": 0,
+     "dmgBall": 0,
+     "dmgSplash": 0,
+     "dmgOther": 0,
+     "overheats": 0,
+     "coolingTime": 0,
+     "absorbs": 0,
+     "deflects": 0,
+     "knockouts": 0,
+     "megas": 0,
+     "rerolls": 0,
+     "dmgRelic": 66.2,
+     "dmgSurgeWindow": 0,
+     "playTime": 22,
+     "progressTime": 22,
+     "activeThreatTime": 21.1,
+     "workHp": 30,
+     "bossEquivalents": 0.28,
+     "dmgByCategory": {
+      "vessel": 7.353,
+      "matchup": 70.401
+     },
+     "surgeBySource": {
+      "momentum": 0.392,
+      "kills": 0.14
+     },
+     "shieldsBySource": {
+      "guard": 1
+     },
+     "livesBySource": {},
+     "dropsByKey": {
+      "slow": 2
+     },
+     "killsRenewable": 27,
+     "channelsOpen": 0,
+     "channelsBroken": 0
+    },
+    "session": {
+     "restarts": 0,
+     "quits": 0
+    },
+    "chargeTelemetry": [],
+    "timeDomains": {
+     "settings": 1,
+     "hostile": 0.5,
+     "cinematic": 1,
+     "weapon": 1
+    },
+    "upgrades": [],
+    "offers": [
+     {
+      "lv": 9,
+      "keys": [
+       "surge",
+       "arsenal",
+       "prism"
+      ]
+     }
+    ],
+    "levels": [
+     {
+      "lv": 8,
+      "region": 3,
+      "stage": 2,
+      "t": 22.000000000000032,
+      "cleared": true,
+      "kills": 34,
+      "knockout": false,
+      "dmgInBy": {},
+      "hits": [],
+      "absorbs": 0,
+      "deflects": 0,
+      "shotsN": 70,
+      "shotsC": 0,
+      "chargeHits": 0,
+      "chargeWasted": 0,
+      "dmgN": 96.84562,
+      "dmgC": 0,
+      "dmgBall": 0,
+      "dmgSplash": 0,
+      "dmgOther": 0,
+      "overheats": 0,
+      "coolT": 0,
+      "megas": 0,
+      "rerolls": 0,
+      "upgrades": [],
+      "bossPhases": {},
+      "tProg": 22.000000000000032,
+      "tActive": 21.083333333333417,
+      "workHp": 30,
+      "beUnit": 107,
+      "dmgSurge": 0,
+      "dmgCat": {
+       "vessel": 7.352800000000007,
+       "matchup": 70.40082
+      },
+      "surgeBy": {
+       "momentum": 0.3920000000000003,
+       "kills": 0.14
+      },
+      "shieldBy": {
+       "guard": 1
+      },
+      "lifeBy": {},
+      "dropsBy": {
+       "slow": 2
+      },
+      "dmgRelic": 66.22798,
+      "killsRenew": 27,
+      "intercepts": 6
+     }
+    ]
+   }
+  },
+  {
+   "name": "A-sweep-J09",
+   "group": "A",
+   "ok": true,
+   "opts": {
+    "level": 9,
+    "mode": "junkie",
+    "diff": "normal",
+    "seed": "BASE-J-9",
+    "starter": "fire",
+    "upg": "arsenal:2"
+   },
+   "affinity": null,
+   "stacksGranted": null,
+   "buildAtStart": {
+    "path": {
+     "aegis": 2,
+     "surge": 1,
+     "impact": 3,
+     "arsenal": 3,
+     "prism": 1
+    },
+    "web": [
+     "guard",
+     "momentum",
+     "heavy",
+     "coolant",
+     "bulwark",
+     "demo",
+     "pulse",
+     "attune",
+     "intercept",
+     "twin"
+    ],
+    "stacks": {}
+   },
+   "buildAtEnd": {
+    "path": {
+     "aegis": 2,
+     "surge": 1,
+     "impact": 3,
+     "arsenal": 3,
+     "prism": 1
+    }
+   },
+   "cleared": true,
+   "endReason": "cleared",
+   "simT": 56.43,
+   "stall": null,
+   "finalState": "results",
+   "finalLevel": 10,
+   "lives": 4,
+   "kills": 20,
+   "botError": null,
+   "pageErrors": [],
+   "wallMs": 1054,
+   "report": {
+    "generated": "2026-12-13T01:59:08.741Z",
+    "build": "wavebreaker-dev-report-v2",
+    "run": {
+     "mode": "junkie",
+     "preset": "normal",
+     "starter": "fire",
+     "seed": "BASE-J-9",
+     "trial": true,
+     "daily": false,
+     "cheated": false,
+     "startLevel": 9,
+     "level": 10,
+     "state": "results",
+     "score": 17249,
+     "lives": "4/4",
+     "playT": 49.7,
+     "ended": null,
+     "lastDamage": "MISSED BALL"
+    },
+    "totals": {
+     "kills": 20,
+     "damageTaken": 0,
+     "hitsByFamily": {},
+     "shotsNormal": 151,
+     "shotsCharged": 6,
+     "chargeHits": 13,
+     "chargeWasted": 1,
+     "dmgNormal": 147.4,
+     "dmgCharge": 28.7,
+     "dmgBall": 0,
+     "dmgSplash": 6.6,
+     "dmgOther": 13.3,
+     "overheats": 0,
+     "coolingTime": 0,
+     "absorbs": 0,
+     "deflects": 0,
+     "knockouts": 0,
+     "megas": 2,
+     "rerolls": 0,
+     "dmgRelic": 0,
+     "dmgSurgeWindow": 80.1,
+     "playTime": 49.7,
+     "progressTime": 48,
+     "activeThreatTime": 49.7,
+     "workHp": 185,
+     "bossEquivalents": 1.73,
+     "dmgByCategory": {
+      "vessel": 31.741,
+      "matchup": 27.995,
+      "guard": -453.063,
+      "window": 2.964
+     },
+     "surgeBySource": {
+      "bossHits": 1.052,
+      "momentum": 1.068,
+      "kills": 0.246,
+      "wasted": 0.004
+     },
+     "shieldsBySource": {
+      "guard": 1
+     },
+     "livesBySource": {},
+     "dropsByKey": {
+      "star": 1,
+      "draco": 1
+     },
+     "killsRenewable": 0,
+     "channelsOpen": 1,
+     "channelsBroken": 1
+    },
+    "session": {
+     "restarts": 0,
+     "quits": 0
+    },
+    "chargeTelemetry": [
+     {
+      "pressMs": 0,
+      "fullS": null,
+      "strength": 1,
+      "resonant": true,
+      "fastFill": true,
+      "domains": {
+       "speed": 1,
+       "slow": false,
+       "chill": false,
+       "dramatic": false
+      },
+      "boltPxPerS": 900,
+      "cadenceMs": 19.7
+     },
+     {
+      "pressMs": 0,
+      "fullS": null,
+      "strength": 1,
+      "resonant": true,
+      "fastFill": true,
+      "domains": {
+       "speed": 1,
+       "slow": false,
+       "chill": false,
+       "dramatic": false
+      },
+      "boltPxPerS": 900,
+      "cadenceMs": 19.7
+     },
+     {
+      "pressMs": 0,
+      "fullS": null,
+      "strength": 1,
+      "resonant": true,
+      "fastFill": true,
+      "domains": {
+       "speed": 1,
+       "slow": false,
+       "chill": false,
+       "dramatic": false
+      },
+      "boltPxPerS": 900,
+      "cadenceMs": 19.7
+     },
+     {
+      "pressMs": 0,
+      "fullS": null,
+      "strength": 1,
+      "resonant": true,
+      "fastFill": true,
+      "domains": {
+       "speed": 1,
+       "slow": false,
+       "chill": false,
+       "dramatic": false
+      },
+      "boltPxPerS": 900,
+      "cadenceMs": 20.6
+     },
+     {
+      "pressMs": 0,
+      "fullS": null,
+      "strength": 1,
+      "resonant": true,
+      "fastFill": true,
+      "domains": {
+       "speed": 1,
+       "slow": false,
+       "chill": false,
+       "dramatic": false
+      },
+      "boltPxPerS": 900,
+      "cadenceMs": 20.6
+     },
+     {
+      "pressMs": 0,
+      "fullS": null,
+      "strength": 1,
+      "resonant": true,
+      "fastFill": true,
+      "domains": {
+       "speed": 1,
+       "slow": false,
+       "chill": false,
+       "dramatic": false
+      },
+      "boltPxPerS": 900,
+      "cadenceMs": 20.6
+     }
+    ],
+    "timeDomains": {
+     "settings": 1,
+     "hostile": 1,
+     "cinematic": 1,
+     "weapon": 1
+    },
+    "upgrades": [],
+    "offers": [],
+    "levels": [
+     {
+      "lv": 9,
+      "region": 3,
+      "stage": 3,
+      "t": 49.683333333331795,
+      "cleared": true,
+      "kills": 20,
+      "knockout": false,
+      "dmgInBy": {},
+      "hits": [],
+      "absorbs": 0,
+      "deflects": 0,
+      "shotsN": 151,
+      "shotsC": 6,
+      "chargeHits": 13,
+      "chargeWasted": 1,
+      "dmgN": 147.43136238560024,
+      "dmgC": 28.694165312399953,
+      "dmgBall": 0,
+      "dmgSplash": 6.5645017879999985,
+      "dmgOther": 13.309970513999996,
+      "overheats": 0,
+      "coolT": 0,
+      "megas": 2,
+      "rerolls": 0,
+      "upgrades": [],
+      "bossPhases": {
+       "Thalassar P1": 27.7,
+       "Thalassar P2": 19.1
+      },
+      "tProg": 47.966666666665226,
+      "tActive": 49.683333333331795,
+      "workHp": 185,
+      "beUnit": 107,
+      "dmgSurge": 80.05641699169999,
+      "dmgCat": {
+       "vessel": 31.74133440000016,
+       "matchup": 27.99532496250005,
+       "guard": -453.06277328339985,
+       "window": 2.964255000000001
+      },
+      "surgeBy": {
+       "bossHits": 1.0520000000000007,
+       "momentum": 1.0680000000000007,
+       "kills": 0.24600000000000002,
+       "wasted": 0.004000000000001336
+      },
+      "shieldBy": {
+       "guard": 1
+      },
+      "lifeBy": {},
+      "dropsBy": {
+       "star": 1,
+       "draco": 1
+      },
+      "resonants": 6,
+      "intercepts": 47,
+      "attuneAt": [
+       29.5
+      ],
+      "resCapped": 27.8,
+      "channelsOpen": 1,
+      "channelsBroken": 1,
+      "finaleFormat": "siege",
+      "finaleBeatT": {
+       "stations": 43.5,
+       "weather": 4.4,
+       "coda": 1.7
+      },
+      "finaleCounters": {
+       "stations": 3,
+       "wish": 1
+      },
+      "finaleMastery": "mastered"
+     }
+    ]
+   }
+  },
+  {
+   "name": "A-sweep-J10",
+   "group": "A",
+   "ok": true,
+   "opts": {
+    "level": 10,
+    "mode": "junkie",
+    "diff": "normal",
+    "seed": "BASE-J-10",
+    "starter": "fire",
+    "upg": "arsenal:3,aegis:2"
+   },
+   "affinity": null,
+   "stacksGranted": null,
+   "buildAtStart": {
+    "path": {
+     "surge": 3,
+     "prism": 2,
+     "arsenal": 4,
+     "bond": 1,
+     "aegis": 2
+    },
+    "web": [
+     "momentum",
+     "attune",
+     "aurora",
+     "coolant",
+     "rally",
+     "magnetize",
+     "salvage",
+     "amplify",
+     "blaze",
+     "intercept",
+     "twin",
+     "hyper",
+     "guard",
+     "bulwark"
+    ],
+    "stacks": {}
+   },
+   "buildAtEnd": {
+    "path": {
+     "surge": 3,
+     "prism": 2,
+     "arsenal": 4,
+     "bond": 1,
+     "aegis": 2
+    }
+   },
+   "cleared": true,
+   "endReason": "cleared",
+   "simT": 43.62,
+   "stall": null,
+   "finalState": "results",
+   "finalLevel": 11,
+   "lives": 4,
+   "kills": 79,
+   "botError": null,
+   "pageErrors": [],
+   "wallMs": 996,
+   "report": {
+    "generated": "2026-12-13T01:59:09.735Z",
+    "build": "wavebreaker-dev-report-v2",
+    "run": {
+     "mode": "junkie",
+     "preset": "normal",
+     "starter": "fire",
+     "seed": "BASE-J-10",
+     "trial": true,
+     "daily": false,
+     "cheated": false,
+     "startLevel": 10,
+     "level": 11,
+     "state": "results",
+     "score": 41630,
+     "lives": "4/4",
+     "playT": 43,
+     "ended": null,
+     "lastDamage": "MISSED BALL"
+    },
+    "totals": {
+     "kills": 79,
+     "damageTaken": 0,
+     "hitsByFamily": {},
+     "shotsNormal": 166,
+     "shotsCharged": 1,
+     "chargeHits": 2,
+     "chargeWasted": 0,
+     "dmgNormal": 229.7,
+     "dmgCharge": 6,
+     "dmgBall": 0,
+     "dmgSplash": 0,
+     "dmgOther": 54.1,
+     "overheats": 0,
+     "coolingTime": 0,
+     "absorbs": 0,
+     "deflects": 0,
+     "knockouts": 0,
+     "megas": 2,
+     "rerolls": 0,
+     "dmgRelic": 142.2,
+     "dmgSurgeWindow": 143.6,
+     "playTime": 43,
+     "progressTime": 41.2,
+     "activeThreatTime": 33.4,
+     "workHp": 48,
+     "bossEquivalents": 0.24,
+     "dmgByCategory": {
+      "vessel": 30.062,
+      "matchup": 291.138
+     },
+     "surgeBySource": {
+      "aurora": 1.02,
+      "kills": 0.56,
+      "momentum": 0.444,
+      "wasted": 0.024
+     },
+     "shieldsBySource": {},
+     "livesBySource": {},
+     "dropsByKey": {},
+     "killsRenewable": 66,
+     "channelsOpen": 0,
+     "channelsBroken": 0
+    },
+    "session": {
+     "restarts": 0,
+     "quits": 0
+    },
+    "chargeTelemetry": [
+     {
+      "pressMs": 0,
+      "fullS": null,
+      "strength": 1,
+      "resonant": true,
+      "fastFill": false,
+      "domains": {
+       "speed": 1,
+       "slow": false,
+       "chill": false,
+       "dramatic": false
+      },
+      "boltPxPerS": 900,
+      "cadenceMs": 20.4
+     }
+    ],
+    "timeDomains": {
+     "settings": 1,
+     "hostile": 1,
+     "cinematic": 1,
+     "weapon": 1
+    },
+    "upgrades": [],
+    "offers": [
+     {
+      "lv": 11,
+      "keys": [
+       "aegis",
+       "surge",
+       "rescue"
+      ]
+     }
+    ],
+    "levels": [
+     {
+      "lv": 10,
+      "region": 4,
+      "stage": 1,
+      "t": 42.96666666666551,
+      "cleared": true,
+      "kills": 79,
+      "knockout": false,
+      "dmgInBy": {},
+      "hits": [],
+      "absorbs": 0,
+      "deflects": 0,
+      "shotsN": 166,
+      "shotsC": 1,
+      "chargeHits": 2,
+      "chargeWasted": 0,
+      "dmgN": 229.7223310399998,
+      "dmgC": 6,
+      "dmgBall": 0,
+      "dmgSplash": 0,
+      "dmgOther": 54.118780160000014,
+      "overheats": 0,
+      "coolT": 0,
+      "megas": 2,
+      "rerolls": 0,
+      "upgrades": [],
+      "bossPhases": {},
+      "tProg": 41.16666666666561,
+      "tActive": 33.41666666666605,
+      "workHp": 48,
+      "beUnit": 203,
+      "dmgSurge": 143.62603256,
+      "dmgCat": {
+       "vessel": 30.06159067999995,
+       "matchup": 291.13783212799984
+      },
+      "surgeBy": {
+       "aurora": 1.0200000000000007,
+       "kills": 0.5600000000000002,
+       "momentum": 0.44400000000000034,
+       "wasted": 0.02400000000000113
+      },
+      "shieldBy": {},
+      "lifeBy": {},
+      "dropsBy": {},
+      "resonants": 1,
+      "dmgRelic": 142.1588888,
+      "killsRenew": 66,
+      "intercepts": 8,
+      "objective": "escort",
+      "objectiveDone": false
+     }
+    ]
+   }
+  },
+  {
+   "name": "A-sweep-J11",
+   "group": "A",
+   "ok": true,
+   "opts": {
+    "level": 11,
+    "mode": "junkie",
+    "diff": "normal",
+    "seed": "BASE-J-11",
+    "starter": "fire",
+    "upg": "arsenal:3,aegis:2"
+   },
+   "affinity": null,
+   "stacksGranted": null,
+   "buildAtStart": {
+    "path": {
+     "bond": 2,
+     "arsenal": 4,
+     "surge": 2,
+     "prism": 1,
+     "impact": 1,
+     "aegis": 2
+    },
+    "web": [
+     "magnetize",
+     "bond",
+     "coolant",
+     "momentum",
+     "salvage",
+     "attune",
+     "heavy",
+     "aurora",
+     "calibrated",
+     "rally",
+     "intercept",
+     "twin",
+     "hyper",
+     "guard",
+     "bulwark"
+    ],
+    "stacks": {}
+   },
+   "buildAtEnd": {
+    "path": {
+     "bond": 2,
+     "arsenal": 4,
+     "surge": 2,
+     "prism": 1,
+     "impact": 1,
+     "aegis": 2
+    }
+   },
+   "cleared": true,
+   "endReason": "cleared",
+   "simT": 33.12,
+   "stall": null,
+   "finalState": "results",
+   "finalLevel": 12,
+   "lives": 4,
+   "kills": 61,
+   "botError": null,
+   "pageErrors": [],
+   "wallMs": 1451,
+   "report": {
+    "generated": "2026-12-13T01:59:11.170Z",
+    "build": "wavebreaker-dev-report-v2",
+    "run": {
+     "mode": "junkie",
+     "preset": "normal",
+     "starter": "fire",
+     "seed": "BASE-J-11",
+     "trial": true,
+     "daily": false,
+     "cheated": false,
+     "startLevel": 11,
+     "level": 12,
+     "state": "results",
+     "score": 32334,
+     "lives": "4/4",
+     "playT": 32.5,
+     "ended": null,
+     "lastDamage": "MISSED BALL"
+    },
+    "totals": {
+     "kills": 61,
+     "damageTaken": 0,
+     "hitsByFamily": {},
+     "shotsNormal": 120,
+     "shotsCharged": 2,
+     "chargeHits": 5,
+     "chargeWasted": 0,
+     "dmgNormal": 148.4,
+     "dmgCharge": 15,
+     "dmgBall": 0,
+     "dmgSplash": 0,
+     "dmgOther": 91.6,
+     "overheats": 0,
+     "coolingTime": 0,
+     "absorbs": 0,
+     "deflects": 0,
+     "knockouts": 0,
+     "megas": 1,
+     "rerolls": 0,
+     "dmgRelic": 78,
+     "dmgSurgeWindow": 48,
+     "playTime": 32.5,
+     "progressTime": 26.8,
+     "activeThreatTime": 27.7,
+     "workHp": 27,
+     "bossEquivalents": 0.13,
+     "dmgByCategory": {
+      "vessel": 36.034,
+      "matchup": 27.809
+     },
+     "surgeBySource": {
+      "kills": 1.02,
+      "momentum": 0.42,
+      "aurora": 0.405,
+      "wasted": 0.014
+     },
+     "shieldsBySource": {},
+     "livesBySource": {},
+     "dropsByKey": {
+      "fire": 1,
+      "wide": 3
+     },
+     "killsRenewable": 52,
+     "channelsOpen": 0,
+     "channelsBroken": 0
+    },
+    "session": {
+     "restarts": 0,
+     "quits": 0
+    },
+    "chargeTelemetry": [
+     {
+      "pressMs": 0,
+      "fullS": null,
+      "strength": 1,
+      "resonant": true,
+      "fastFill": true,
+      "domains": {
+       "speed": 1,
+       "slow": false,
+       "chill": false,
+       "dramatic": false
+      },
+      "boltPxPerS": 900,
+      "cadenceMs": 20.4
+     },
+     {
+      "pressMs": 0,
+      "fullS": null,
+      "strength": 1,
+      "resonant": true,
+      "fastFill": true,
+      "domains": {
+       "speed": 1,
+       "slow": false,
+       "chill": false,
+       "dramatic": false
+      },
+      "boltPxPerS": 900,
+      "cadenceMs": 20.4
+     }
+    ],
+    "timeDomains": {
+     "settings": 1,
+     "hostile": 1,
+     "cinematic": 1,
+     "weapon": 1
+    },
+    "upgrades": [],
+    "offers": [
+     {
+      "lv": 12,
+      "keys": [
+       "impact",
+       "aegis",
+       "rescue"
+      ]
+     }
+    ],
+    "levels": [
+     {
+      "lv": 11,
+      "region": 4,
+      "stage": 2,
+      "t": 32.46666666666611,
+      "cleared": true,
+      "kills": 61,
+      "knockout": false,
+      "dmgInBy": {},
+      "hits": [],
+      "absorbs": 0,
+      "deflects": 0,
+      "shotsN": 120,
+      "shotsC": 2,
+      "chargeHits": 5,
+      "chargeWasted": 0,
+      "dmgN": 148.4490034,
+      "dmgC": 14.952,
+      "dmgBall": 0,
+      "dmgSplash": 0,
+      "dmgOther": 91.5888536,
+      "overheats": 0,
+      "coolT": 0,
+      "megas": 1,
+      "rerolls": 0,
+      "upgrades": [],
+      "bossPhases": {},
+      "tProg": 26.766666666666428,
+      "tActive": 27.666666666666377,
+      "workHp": 27,
+      "beUnit": 203,
+      "dmgSurge": 47.989045000000004,
+      "dmgCat": {
+       "vessel": 36.033607960000076,
+       "matchup": 27.808600819999995
+      },
+      "surgeBy": {
+       "kills": 1.0200000000000005,
+       "momentum": 0.4200000000000003,
+       "aurora": 0.40500000000000025,
+       "wasted": 0.014000000000000679
+      },
+      "shieldBy": {},
+      "lifeBy": {},
+      "dropsBy": {
+       "fire": 1,
+       "wide": 3
+      },
+      "resonants": 2,
+      "intercepts": 10,
+      "dmgRelic": 78.01014300000001,
+      "killsRenew": 52,
+      "roundAt": [
+       19
+      ],
+      "resCapped": 22.5
+     }
+    ]
+   }
+  },
+  {
+   "name": "A-sweep-J12",
+   "group": "A",
+   "ok": true,
+   "opts": {
+    "level": 12,
+    "mode": "junkie",
+    "diff": "normal",
+    "seed": "BASE-J-12",
+    "starter": "fire",
+    "upg": "arsenal:3,aegis:2"
+   },
+   "affinity": null,
+   "stacksGranted": null,
+   "buildAtStart": {
+    "path": {
+     "bond": 4,
+     "impact": 1,
+     "arsenal": 4,
+     "aegis": 4
+    },
+    "web": [
+     "magnetize",
+     "bond",
+     "heavy",
+     "fortune",
+     "coolant",
+     "guard",
+     "intercept",
+     "revive",
+     "rescue",
+     "bulwark",
+     "wide",
+     "twin",
+     "hyper",
+     "aegisX"
+    ],
+    "stacks": {}
+   },
+   "buildAtEnd": {
+    "path": {
+     "bond": 4,
+     "impact": 2,
+     "arsenal": 4,
+     "aegis": 4
+    }
+   },
+   "cleared": true,
+   "endReason": "cleared",
+   "simT": 165.97,
+   "stall": null,
+   "finalState": "results",
+   "finalLevel": 13,
+   "lives": 5,
+   "kills": 23,
+   "botError": null,
+   "pageErrors": [],
+   "wallMs": 3578,
+   "report": {
+    "generated": "2026-12-13T01:59:14.767Z",
+    "build": "wavebreaker-dev-report-v2",
+    "run": {
+     "mode": "junkie",
+     "preset": "normal",
+     "starter": "fire",
+     "seed": "BASE-J-12",
+     "trial": true,
+     "daily": false,
+     "cheated": false,
+     "startLevel": 12,
+     "level": 13,
+     "state": "results",
+     "score": 16919,
+     "lives": "5/5",
+     "playT": 161,
+     "ended": null,
+     "lastDamage": "TIDE ATTACK"
+    },
+    "totals": {
+     "kills": 23,
+     "damageTaken": 5,
+     "hitsByFamily": {
+      "boss beam": 1,
+      "boss:time/heavy": 3,
+      "boss:time/micro": 1
+     },
+     "shotsNormal": 491,
+     "shotsCharged": 40,
+     "chargeHits": 28,
+     "chargeWasted": 13,
+     "dmgNormal": 426.7,
+     "dmgCharge": 65.7,
+     "dmgBall": 0,
+     "dmgSplash": 16.6,
+     "dmgOther": 9.4,
+     "overheats": 0,
+     "coolingTime": 0,
+     "absorbs": 9,
+     "deflects": 0,
+     "knockouts": 1,
+     "megas": 2,
+     "rerolls": 0,
+     "dmgRelic": 165.3,
+     "dmgSurgeWindow": 26.4,
+     "playTime": 161,
+     "progressTime": 159.3,
+     "activeThreatTime": 160.9,
+     "workHp": 976,
+     "bossEquivalents": 4.81,
+     "dmgByCategory": {
+      "vessel": 205.293,
+      "guard": -148.871,
+      "matchup": -1075.661,
+      "window": 12.181
+     },
+     "surgeBySource": {
+      "kills": 0.408,
+      "bossHits": 2.22,
+      "wardOverflow": 0.24,
+      "wasted": 0.008
+     },
+     "shieldsBySource": {
+      "guard": 2,
+      "rescue": 7,
+      "regen": 3
+     },
+     "livesBySource": {
+      "aegisX": 1,
+      "potion": 1
+     },
+     "dropsByKey": {
+      "draco": 2,
+      "heal": 1
+     },
+     "killsRenewable": 0,
+     "channelsOpen": 6,
+     "channelsBroken": 3
+    },
+    "session": {
+     "restarts": 0,
+     "quits": 0
+    },
+    "chargeTelemetry": [
+     {
+      "pressMs": 0,
+      "fullS": null,
+      "strength": 1,
+      "resonant": true,
+      "fastFill": true,
+      "domains": {
+       "speed": 1,
+       "slow": false,
+       "chill": false,
+       "dramatic": false
+      },
+      "boltPxPerS": 900,
+      "cadenceMs": 21.9
+     },
+     {
+      "pressMs": 0,
+      "fullS": null,
+      "strength": 1,
+      "resonant": true,
+      "fastFill": true,
+      "domains": {
+       "speed": 1,
+       "slow": false,
+       "chill": false,
+       "dramatic": false
+      },
+      "boltPxPerS": 900,
+      "cadenceMs": 21.9
+     },
+     {
+      "pressMs": 0,
+      "fullS": null,
+      "strength": 1,
+      "resonant": true,
+      "fastFill": true,
+      "domains": {
+       "speed": 1,
+       "slow": false,
+       "chill": false,
+       "dramatic": false
+      },
+      "boltPxPerS": 900,
+      "cadenceMs": 21.9
+     },
+     {
+      "pressMs": 0,
+      "fullS": null,
+      "strength": 1,
+      "resonant": true,
+      "fastFill": true,
+      "domains": {
+       "speed": 1,
+       "slow": false,
+       "chill": false,
+       "dramatic": false
+      },
+      "boltPxPerS": 900,
+      "cadenceMs": 21.9
+     },
+     {
+      "pressMs": 0,
+      "fullS": null,
+      "strength": 1,
+      "resonant": true,
+      "fastFill": true,
+      "domains": {
+       "speed": 1,
+       "slow": false,
+       "chill": false,
+       "dramatic": false
+      },
+      "boltPxPerS": 900,
+      "cadenceMs": 21.9
+     },
+     {
+      "pressMs": 0,
+      "fullS": null,
+      "strength": 1,
+      "resonant": true,
+      "fastFill": true,
+      "domains": {
+       "speed": 1,
+       "slow": false,
+       "chill": false,
+       "dramatic": false
+      },
+      "boltPxPerS": 900,
+      "cadenceMs": 21.9
+     },
+     {
+      "pressMs": 0,
+      "fullS": null,
+      "strength": 1,
+      "resonant": true,
+      "fastFill": true,
+      "domains": {
+       "speed": 1,
+       "slow": false,
+       "chill": false,
+       "dramatic": false
+      },
+      "boltPxPerS": 900,
+      "cadenceMs": 21.9
+     },
+     {
+      "pressMs": 0,
+      "fullS": null,
+      "strength": 1,
+      "resonant": true,
+      "fastFill": true,
+      "domains": {
+       "speed": 1,
+       "slow": false,
+       "chill": false,
+       "dramatic": false
+      },
+      "boltPxPerS": 900,
+      "cadenceMs": 21.9
+     },
+     {
+      "pressMs": 0,
+      "fullS": null,
+      "strength": 1,
+      "resonant": true,
+      "fastFill": true,
+      "domains": {
+       "speed": 1,
+       "slow": false,
+       "chill": false,
+       "dramatic": false
+      },
+      "boltPxPerS": 900,
+      "cadenceMs": 21.9
+     },
+     {
+      "pressMs": 0,
+      "fullS": null,
+      "strength": 1,
+      "resonant": true,
+      "fastFill": true,
+      "domains": {
+       "speed": 1,
+       "slow": false,
+       "chill": false,
+       "dramatic": false
+      },
+      "boltPxPerS": 900,
+      "cadenceMs": 21.9
+     },
+     {
+      "pressMs": 0,
+      "fullS": null,
+      "strength": 1,
+      "resonant": true,
+      "fastFill": true,
+      "domains": {
+       "speed": 1,
+       "slow": false,
+       "chill": false,
+       "dramatic": false
+      },
+      "boltPxPerS": 900,
+      "cadenceMs": 21.9
+     },
+     {
+      "pressMs": 0,
+      "fullS": null,
+      "strength": 1,
+      "resonant": true,
+      "fastFill": true,
+      "domains": {
+       "speed": 1,
+       "slow": false,
+       "chill": false,
+       "dramatic": false
+      },
+      "boltPxPerS": 900,
+      "cadenceMs": 21.9
+     },
+     {
+      "pressMs": 0,
+      "fullS": null,
+      "strength": 1,
+      "resonant": true,
+      "fastFill": true,
+      "domains": {
+       "speed": 1,
+       "slow": false,
+       "chill": false,
+       "dramatic": false
+      },
+      "boltPxPerS": 900,
+      "cadenceMs": 21.9
+     },
+     {
+      "pressMs": 0,
+      "fullS": null,
+      "strength": 1,
+      "resonant": true,
+      "fastFill": true,
+      "domains": {
+       "speed": 1,
+       "slow": false,
+       "chill": false,
+       "dramatic": false
+      },
+      "boltPxPerS": 900,
+      "cadenceMs": 21.9
+     },
+     {
+      "pressMs": 0,
+      "fullS": null,
+      "strength": 1,
+      "resonant": true,
+      "fastFill": true,
+      "domains": {
+       "speed": 1,
+       "slow": false,
+       "chill": false,
+       "dramatic": false
+      },
+      "boltPxPerS": 900,
+      "cadenceMs": 21.9
+     },
+     {
+      "pressMs": 0,
+      "fullS": null,
+      "strength": 1,
+      "resonant": true,
+      "fastFill": true,
+      "domains": {
+       "speed": 1,
+       "slow": false,
+       "chill": false,
+       "dramatic": false
+      },
+      "boltPxPerS": 900,
+      "cadenceMs": 21.9
+     },
+     {
+      "pressMs": 0,
+      "fullS": null,
+      "strength": 1,
+      "resonant": true,
+      "fastFill": true,
+      "domains": {
+       "speed": 1,
+       "slow": false,
+       "chill": false,
+       "dramatic": false
+      },
+      "boltPxPerS": 900,
+      "cadenceMs": 21.9
+     },
+     {
+      "pressMs": 0,
+      "fullS": null,
+      "strength": 1,
+      "resonant": true,
+      "fastFill": true,
+      "domains": {
+       "speed": 1,
+       "slow": false,
+       "chill": false,
+       "dramatic": false
+      },
+      "boltPxPerS": 900,
+      "cadenceMs": 21.9
+     },
+     {
+      "pressMs": 0,
+      "fullS": null,
+      "strength": 1,
+      "resonant": true,
+      "fastFill": true,
+      "domains": {
+       "speed": 1,
+       "slow": false,
+       "chill": false,
+       "dramatic": false
+      },
+      "boltPxPerS": 900,
+      "cadenceMs": 21.9
+     },
+     {
+      "pressMs": 0,
+      "fullS": null,
+      "strength": 1,
+      "resonant": true,
+      "fastFill": true,
+      "domains": {
+       "speed": 1,
+       "slow": false,
+       "chill": false,
+       "dramatic": false
+      },
+      "boltPxPerS": 900,
+      "cadenceMs": 21.9
+     },
+     {
+      "pressMs": 0,
+      "fullS": null,
+      "strength": 1,
+      "resonant": true,
+      "fastFill": true,
+      "domains": {
+       "speed": 1,
+       "slow": false,
+       "chill": false,
+       "dramatic": false
+      },
+      "boltPxPerS": 900,
+      "cadenceMs": 21.9
+     },
+     {
+      "pressMs": 0,
+      "fullS": null,
+      "strength": 1,
+      "resonant": true,
+      "fastFill": true,
+      "domains": {
+       "speed": 1,
+       "slow": false,
+       "chill": false,
+       "dramatic": false
+      },
+      "boltPxPerS": 900,
+      "cadenceMs": 21.9
+     },
+     {
+      "pressMs": 0,
+      "fullS": null,
+      "strength": 1,
+      "resonant": true,
+      "fastFill": true,
+      "domains": {
+       "speed": 1,
+       "slow": false,
+       "chill": false,
+       "dramatic": false
+      },
+      "boltPxPerS": 900,
+      "cadenceMs": 21.9
+     },
+     {
+      "pressMs": 0,
+      "fullS": null,
+      "strength": 1,
+      "resonant": true,
+      "fastFill": true,
+      "domains": {
+       "speed": 1,
+       "slow": false,
+       "chill": false,
+       "dramatic": false
+      },
+      "boltPxPerS": 900,
+      "cadenceMs": 21.9
+     }
+    ],
+    "timeDomains": {
+     "settings": 1,
+     "hostile": 1,
+     "cinematic": 1,
+     "weapon": 1
+    },
+    "upgrades": [
+     {
+      "afterLevel": 12,
+      "pick": "impact:2"
+     }
+    ],
+    "offers": [
+     {
+      "lv": 12,
+      "keys": [
+       "salvage",
+       "calibrated",
+       "impact",
+       "stack:ice"
+      ]
+     }
+    ],
+    "levels": [
+     {
+      "lv": 12,
+      "region": 4,
+      "stage": 3,
+      "t": 96.98333333332911,
+      "cleared": false,
+      "kills": 17,
+      "knockout": true,
+      "dmgInBy": {
+       "boss beam": 1,
+       "boss:time/heavy": 3,
+       "boss:time/micro": 1
+      },
+      "hits": [
+       {
+        "t": 74.9,
+        "cause": "BOSS BEAM",
+        "boss": false
+       },
+       {
+        "t": 82.2,
+        "cause": "TIDE HEAVY ATTACK",
+        "kind": "time",
+        "cls": "heavy",
+        "type": "dragon",
+        "species": 480,
+        "boss": true
+       },
+       {
+        "t": 90.4,
+        "cause": "TIDE HEAVY ATTACK",
+        "kind": "time",
+        "cls": "heavy",
+        "type": "dragon",
+        "species": 480,
+        "boss": true
+       },
+       {
+        "t": 94.9,
+        "cause": "TIDE HEAVY ATTACK",
+        "kind": "time",
+        "cls": "heavy",
+        "type": "dragon",
+        "species": 480,
+        "boss": true
+       },
+       {
+        "t": 97,
+        "cause": "TIDE ATTACK",
+        "kind": "time",
+        "cls": "micro",
+        "type": "dragon",
+        "species": 480,
+        "boss": true
+       }
+      ],
+      "absorbs": 6,
+      "deflects": 0,
+      "shotsN": 294,
+      "shotsC": 24,
+      "chargeHits": 19,
+      "chargeWasted": 6,
+      "dmgN": 313.090915307501,
+      "dmgC": 51.158910000000006,
+      "dmgBall": 0,
+      "dmgSplash": 0,
+      "dmgOther": 8.15180124,
+      "overheats": 0,
+      "coolT": 0,
+      "megas": 1,
+      "rerolls": 0,
+      "upgrades": [],
+      "bossPhases": {
+       "The Clockwork Regent P1": 9.6,
+       "Nocthern, the Still Hour P1": 34.9
+      },
+      "tProg": 96.96666666666245,
+      "tActive": 96.96666666666245,
+      "workHp": 488,
+      "beUnit": 203,
+      "dmgSurge": 8.192043860000002,
+      "dmgCat": {
+       "vessel": 143.6520135500007,
+       "guard": -148.8710024999999,
+       "matchup": -588.8927430374985,
+       "window": 9.741200000000005
+      },
+      "surgeBy": {
+       "kills": 0.24800000000000005,
+       "bossHits": 1.324000000000001,
+       "wardOverflow": 0.12,
+       "wasted": 0.008000000000000673
+      },
+      "shieldBy": {
+       "guard": 1,
+       "rescue": 3,
+       "regen": 2
+      },
+      "lifeBy": {
+       "aegisX": 1
+      },
+      "dropsBy": {
+       "draco": 1
+      },
+      "resonants": 24,
+      "dmgRelic": 135.26806079999997,
+      "intercepts": 117,
+      "attuneAt": [
+       24.9
+      ],
+      "resCapped": 27.9,
+      "channelsOpen": 4,
+      "channelsBroken": 2
+     },
+     {
+      "lv": 12,
+      "region": 4,
+      "stage": 3,
+      "t": 63.98333333333098,
+      "cleared": true,
+      "kills": 6,
+      "knockout": false,
+      "dmgInBy": {},
+      "hits": [],
+      "absorbs": 3,
+      "deflects": 0,
+      "shotsN": 197,
+      "shotsC": 16,
+      "chargeHits": 9,
+      "chargeWasted": 7,
+      "dmgN": 113.61728359999975,
+      "dmgC": 14.533557400000033,
+      "dmgBall": 0,
+      "dmgSplash": 16.59715200000001,
+      "dmgOther": 1.226907,
+      "overheats": 0,
+      "coolT": 0,
+      "megas": 1,
+      "rerolls": 0,
+      "upgrades": [
+       "impact:2"
+      ],
+      "bossPhases": {
+       "Nocthern, the Still Hour P1": 14.8,
+       "Nocthern, the Still Hour P2": 13.5,
+       "Nocthern, the Still Hour P3": 34.2
+      },
+      "tProg": 62.31666666666441,
+      "tActive": 63.98333333333098,
+      "workHp": 488,
+      "beUnit": 203,
+      "dmgSurge": 18.238294971875,
+      "dmgCat": {
+       "vessel": 61.64146546250019,
+       "matchup": -486.7684150656247,
+       "window": 2.4398500000000007
+      },
+      "surgeBy": {
+       "bossHits": 0.8960000000000007,
+       "wasted": 6.661338147750939e-16,
+       "wardOverflow": 0.12,
+       "kills": 0.16
+      },
+      "shieldBy": {
+       "guard": 1,
+       "rescue": 4,
+       "regen": 1
+      },
+      "lifeBy": {
+       "potion": 1
+      },
+      "dropsBy": {
+       "heal": 1,
+       "draco": 1
+      },
+      "pickAt": [
+       {
+        "t": 97,
+        "kind": "recovery"
+       }
+      ],
+      "dmgRelic": 30.025100000000016,
+      "resonants": 16,
+      "intercepts": 81,
+      "channelsOpen": 2,
+      "channelsBroken": 1,
+      "finaleFormat": "hourglass",
+      "finaleBeatT": {
+       "awaken": 0,
+       "regent": 0,
+       "stolenHour": 64
+      },
+      "finaleCounters": {},
+      "finaleMastery": "clear"
+     }
+    ]
+   }
+  },
+  {
+   "name": "A-sweep-J13",
+   "group": "A",
+   "ok": true,
+   "opts": {
+    "level": 13,
+    "mode": "junkie",
+    "diff": "normal",
+    "seed": "BASE-J-13",
+    "starter": "fire",
+    "upg": "arsenal:3,aegis:2"
+   },
+   "affinity": null,
+   "stacksGranted": null,
+   "buildAtStart": {
+    "path": {
+     "aegis": 4,
+     "arsenal": 4,
+     "bond": 1,
+     "surge": 2,
+     "prism": 1
+    },
+    "web": [
+     "guard",
+     "coolant",
+     "bulwark",
+     "magnetize",
+     "intercept",
+     "momentum",
+     "attune",
+     "rescue",
+     "reactive",
+     "salvage",
+     "wide",
+     "rally",
+     "twin",
+     "hyper",
+     "aegisX"
+    ],
+    "stacks": {}
+   },
+   "buildAtEnd": {
+    "path": {
+     "aegis": 4,
+     "arsenal": 4,
+     "bond": 1,
+     "surge": 2,
+     "prism": 1
+    }
+   },
+   "cleared": true,
+   "endReason": "cleared",
+   "simT": 42.83,
+   "stall": null,
+   "finalState": "results",
+   "finalLevel": 14,
+   "lives": 5,
+   "kills": 67,
+   "botError": null,
+   "pageErrors": [],
+   "wallMs": 765,
+   "report": {
+    "generated": "2026-12-13T01:59:15.528Z",
+    "build": "wavebreaker-dev-report-v2",
+    "run": {
+     "mode": "junkie",
+     "preset": "normal",
+     "starter": "fire",
+     "seed": "BASE-J-13",
+     "trial": true,
+     "daily": false,
+     "cheated": false,
+     "startLevel": 13,
+     "level": 14,
+     "state": "results",
+     "score": 65765,
+     "lives": "5/5",
+     "playT": 42.2,
+     "ended": null,
+     "lastDamage": "MISSED BALL"
+    },
+    "totals": {
+     "kills": 67,
+     "damageTaken": 0,
+     "hitsByFamily": {},
+     "shotsNormal": 159,
+     "shotsCharged": 1,
+     "chargeHits": 4,
+     "chargeWasted": 0,
+     "dmgNormal": 322,
+     "dmgCharge": 17,
+     "dmgBall": 0,
+     "dmgSplash": 0,
+     "dmgOther": 20.4,
+     "overheats": 0,
+     "coolingTime": 0,
+     "absorbs": 1,
+     "deflects": 0,
+     "knockouts": 0,
+     "megas": 2,
+     "rerolls": 0,
+     "dmgRelic": 187.6,
+     "dmgSurgeWindow": 90.2,
+     "playTime": 42.2,
+     "progressTime": 36.5,
+     "activeThreatTime": 38.3,
+     "workHp": 38,
+     "bossEquivalents": 0.1,
+     "dmgByCategory": {
+      "vessel": 62.594,
+      "matchup": -22.61
+     },
+     "surgeBySource": {
+      "kills": 1.06,
+      "momentum": 0.836,
+      "wasted": 0.016,
+      "wardOverflow": 0.12
+     },
+     "shieldsBySource": {
+      "guard": 1,
+      "regen": 1,
+      "drop": 1,
+      "rescue": 1
+     },
+     "livesBySource": {
+      "aegisX": 1
+     },
+     "dropsByKey": {
+      "shield": 1,
+      "star": 1
+     },
+     "killsRenewable": 58,
+     "channelsOpen": 0,
+     "channelsBroken": 0
+    },
+    "session": {
+     "restarts": 0,
+     "quits": 0
+    },
+    "chargeTelemetry": [
+     {
+      "pressMs": 0,
+      "fullS": null,
+      "strength": 1,
+      "resonant": true,
+      "fastFill": false,
+      "domains": {
+       "speed": 1,
+       "slow": false,
+       "chill": false,
+       "dramatic": false
+      },
+      "boltPxPerS": 900,
+      "cadenceMs": 22.7
+     }
+    ],
+    "timeDomains": {
+     "settings": 1,
+     "hostile": 1,
+     "cinematic": 1,
+     "weapon": 1
+    },
+    "upgrades": [],
+    "offers": [
+     {
+      "lv": 14,
+      "keys": [
+       "bond",
+       "surge",
+       "aurora"
+      ]
+     }
+    ],
+    "levels": [
+     {
+      "lv": 13,
+      "region": 5,
+      "stage": 1,
+      "t": 42.18333333333222,
+      "cleared": true,
+      "kills": 67,
+      "knockout": false,
+      "dmgInBy": {},
+      "hits": [],
+      "absorbs": 1,
+      "deflects": 0,
+      "shotsN": 159,
+      "shotsC": 1,
+      "chargeHits": 4,
+      "chargeWasted": 0,
+      "dmgN": 321.9570952,
+      "dmgC": 17,
+      "dmgBall": 0,
+      "dmgSplash": 0,
+      "dmgOther": 20.43371040000001,
+      "overheats": 0,
+      "coolT": 0,
+      "megas": 2,
+      "rerolls": 0,
+      "upgrades": [],
+      "bossPhases": {},
+      "tProg": 36.483333333332546,
+      "tActive": 38.349999999999106,
+      "workHp": 38,
+      "beUnit": 362,
+      "dmgSurge": 90.15501759999997,
+      "dmgCat": {
+       "vessel": 62.59445887999982,
+       "matchup": -22.610403200000025
+      },
+      "surgeBy": {
+       "kills": 1.0600000000000005,
+       "momentum": 0.8360000000000006,
+       "wasted": 0.016000000000001346,
+       "wardOverflow": 0.12
+      },
+      "shieldBy": {
+       "guard": 1,
+       "regen": 1,
+       "drop": 1,
+       "rescue": 1
+      },
+      "lifeBy": {
+       "aegisX": 1
+      },
+      "dropsBy": {
+       "shield": 1,
+       "star": 1
+      },
+      "resonants": 1,
+      "dmgRelic": 187.60919440000006,
+      "intercepts": 17,
+      "killsRenew": 58,
+      "roundAt": [
+       25.9
+      ],
+      "resCapped": 31.5
+     }
+    ]
+   }
+  },
+  {
+   "name": "A-sweep-J14",
+   "group": "A",
+   "ok": true,
+   "opts": {
+    "level": 14,
+    "mode": "junkie",
+    "diff": "normal",
+    "seed": "BASE-J-14",
+    "starter": "fire",
+    "upg": "arsenal:3,aegis:2"
+   },
+   "affinity": null,
+   "stacksGranted": null,
+   "buildAtStart": {
+    "path": {
+     "prism": 2,
+     "impact": 3,
+     "bond": 2,
+     "arsenal": 4,
+     "aegis": 3,
+     "surge": 2
+    },
+    "web": [
+     "attune",
+     "amplify",
+     "heavy",
+     "magnetize",
+     "coolant",
+     "intercept",
+     "guard",
+     "bond",
+     "momentum",
+     "rally",
+     "demo",
+     "aurora",
+     "pulse",
+     "twin",
+     "hyper",
+     "bulwark",
+     "wide"
+    ],
+    "stacks": {}
+   },
+   "buildAtEnd": {
+    "path": {
+     "prism": 2,
+     "impact": 3,
+     "bond": 2,
+     "arsenal": 4,
+     "aegis": 3,
+     "surge": 2
+    }
+   },
+   "cleared": true,
+   "endReason": "cleared",
+   "simT": 25.18,
+   "stall": null,
+   "finalState": "results",
+   "finalLevel": 15,
+   "lives": 4,
+   "kills": 55,
+   "botError": null,
+   "pageErrors": [],
+   "wallMs": 382,
+   "report": {
+    "generated": "2026-12-13T01:59:15.914Z",
+    "build": "wavebreaker-dev-report-v2",
+    "run": {
+     "mode": "junkie",
+     "preset": "normal",
+     "starter": "fire",
+     "seed": "BASE-J-14",
+     "trial": true,
+     "daily": false,
+     "cheated": false,
+     "startLevel": 14,
+     "level": 15,
+     "state": "results",
+     "score": 359310,
+     "lives": "4/4",
+     "playT": 24.5,
+     "ended": null,
+     "lastDamage": "MISSED BALL"
+    },
+    "totals": {
+     "kills": 55,
+     "damageTaken": 0,
+     "hitsByFamily": {},
+     "shotsNormal": 94,
+     "shotsCharged": 1,
+     "chargeHits": 2,
+     "chargeWasted": 0,
+     "dmgNormal": 182.6,
+     "dmgCharge": 8,
+     "dmgBall": 0,
+     "dmgSplash": 117.7,
+     "dmgOther": 16.4,
+     "overheats": 0,
+     "coolingTime": 0,
+     "absorbs": 1,
+     "deflects": 0,
+     "knockouts": 0,
+     "megas": 1,
+     "rerolls": 0,
+     "dmgRelic": 111.9,
+     "dmgSurgeWindow": 107.8,
+     "playTime": 24.5,
+     "progressTime": 21,
+     "activeThreatTime": 23.1,
+     "workHp": 53,
+     "bossEquivalents": 0.15,
+     "dmgByCategory": {
+      "vessel": 38.139,
+      "matchup": 297.568
+     },
+     "surgeBySource": {
+      "aurora": 0.615,
+      "kills": 0.78,
+      "momentum": 0.332,
+      "wasted": 0.034
+     },
+     "shieldsBySource": {
+      "guard": 1
+     },
+     "livesBySource": {},
+     "dropsByKey": {
+      "star": 5
+     },
+     "killsRenewable": 43,
+     "channelsOpen": 0,
+     "channelsBroken": 0
+    },
+    "session": {
+     "restarts": 0,
+     "quits": 0
+    },
+    "chargeTelemetry": [
+     {
+      "pressMs": 0,
+      "fullS": null,
+      "strength": 1,
+      "resonant": true,
+      "fastFill": true,
+      "domains": {
+       "speed": 1,
+       "slow": false,
+       "chill": false,
+       "dramatic": false
+      },
+      "boltPxPerS": 900,
+      "cadenceMs": 23.2
+     }
+    ],
+    "timeDomains": {
+     "settings": 1,
+     "hostile": 1,
+     "cinematic": 1,
+     "weapon": 1
+    },
+    "upgrades": [],
+    "offers": [
+     {
+      "lv": 15,
+      "keys": [
+       "calibrated",
+       "aegis",
+       "impact"
+      ]
+     }
+    ],
+    "levels": [
+     {
+      "lv": 14,
+      "region": 5,
+      "stage": 2,
+      "t": 24.53333333333322,
+      "cleared": true,
+      "kills": 55,
+      "knockout": false,
+      "dmgInBy": {},
+      "hits": [],
+      "absorbs": 1,
+      "deflects": 0,
+      "shotsN": 94,
+      "shotsC": 1,
+      "chargeHits": 2,
+      "chargeWasted": 0,
+      "dmgN": 182.55678732799998,
+      "dmgC": 8,
+      "dmgBall": 0,
+      "dmgSplash": 117.6602752,
+      "dmgOther": 16.39076848,
+      "overheats": 0,
+      "coolT": 0,
+      "megas": 1,
+      "rerolls": 0,
+      "upgrades": [],
+      "bossPhases": {},
+      "tProg": 20.95000000000009,
+      "tActive": 23.149999999999967,
+      "workHp": 53,
+      "beUnit": 362,
+      "dmgSurge": 107.77595999999998,
+      "dmgCat": {
+       "vessel": 38.13931670399999,
+       "matchup": 297.5684129791998
+      },
+      "surgeBy": {
+       "aurora": 0.6150000000000004,
+       "kills": 0.7800000000000004,
+       "momentum": 0.33200000000000024,
+       "wasted": 0.034000000000000696
+      },
+      "shieldBy": {
+       "guard": 1
+      },
+      "lifeBy": {},
+      "dropsBy": {
+       "star": 5
+      },
+      "resonants": 1,
+      "dmgRelic": 111.858168992,
+      "objective": "lanes",
+      "objectiveDone": false,
+      "killsRenew": 43,
+      "intercepts": 8
+     }
+    ]
+   }
+  },
+  {
+   "name": "A-sweep-J15",
+   "group": "A",
+   "ok": true,
+   "opts": {
+    "level": 15,
+    "mode": "junkie",
+    "diff": "normal",
+    "seed": "BASE-J-15",
+    "starter": "fire",
+    "upg": "arsenal:3,aegis:2"
+   },
+   "affinity": null,
+   "stacksGranted": null,
+   "buildAtStart": {
+    "path": {
+     "impact": 1,
+     "aegis": 4,
+     "arsenal": 4,
+     "surge": 1,
+     "bond": 3,
+     "prism": 1
+    },
+    "web": [
+     "heavy",
+     "guard",
+     "coolant",
+     "intercept",
+     "twin",
+     "momentum",
+     "bulwark",
+     "magnetize",
+     "attune",
+     "hyper",
+     "bond",
+     "aurora",
+     "singularity",
+     "fortune",
+     "wide",
+     "aegisX"
+    ],
+    "stacks": {}
+   },
+   "buildAtEnd": {
+    "path": {
+     "impact": 1,
+     "aegis": 4,
+     "arsenal": 4,
+     "surge": 1,
+     "bond": 4,
+     "prism": 1
+    }
+   },
+   "cleared": true,
+   "endReason": "cleared",
+   "simT": 66.67,
+   "stall": null,
+   "finalState": "results",
+   "finalLevel": 16,
+   "lives": 5,
+   "kills": 18,
+   "botError": null,
+   "pageErrors": [],
+   "wallMs": 1556,
+   "report": {
+    "generated": "2026-12-13T01:59:17.467Z",
+    "build": "wavebreaker-dev-report-v2",
+    "run": {
+     "mode": "junkie",
+     "preset": "normal",
+     "starter": "fire",
+     "seed": "BASE-J-15",
+     "trial": true,
+     "daily": false,
+     "cheated": false,
+     "startLevel": 15,
+     "level": 16,
+     "state": "results",
+     "score": 15583,
+     "lives": "5/5",
+     "playT": 63,
+     "ended": null,
+     "lastDamage": "EMBER ATTACK"
+    },
+    "totals": {
+     "kills": 18,
+     "damageTaken": 5,
+     "hitsByFamily": {
+      "shot/standard": 3,
+      "boss:needle/heavy": 1,
+      "boss beam": 1
+     },
+     "shotsNormal": 214,
+     "shotsCharged": 9,
+     "chargeHits": 5,
+     "chargeWasted": 2,
+     "dmgNormal": 268,
+     "dmgCharge": 53.9,
+     "dmgBall": 0,
+     "dmgSplash": 0,
+     "dmgOther": 44,
+     "overheats": 0,
+     "coolingTime": 0,
+     "absorbs": 4,
+     "deflects": 0,
+     "knockouts": 1,
+     "megas": 2,
+     "rerolls": 0,
+     "dmgRelic": 156.1,
+     "dmgSurgeWindow": 160.7,
+     "playTime": 63,
+     "progressTime": 47,
+     "activeThreatTime": 47,
+     "workHp": 1716,
+     "bossEquivalents": 4.74,
+     "dmgByCategory": {
+      "vessel": 64.224,
+      "matchup": 189.556,
+      "guard": -62.711,
+      "window": 7.919
+     },
+     "surgeBySource": {
+      "aurora": 1.08,
+      "momentum": 0.612,
+      "kills": 0.238,
+      "bossHits": 0.372,
+      "wasted": 0.022
+     },
+     "shieldsBySource": {
+      "guard": 2,
+      "regen": 3
+     },
+     "livesBySource": {
+      "aegisX": 2
+     },
+     "dropsByKey": {
+      "star": 3,
+      "laser": 1
+     },
+     "killsRenewable": 0,
+     "channelsOpen": 1,
+     "channelsBroken": 1
+    },
+    "session": {
+     "restarts": 0,
+     "quits": 0
+    },
+    "chargeTelemetry": [
+     {
+      "pressMs": 0,
+      "fullS": null,
+      "strength": 1,
+      "resonant": true,
+      "fastFill": true,
+      "domains": {
+       "speed": 1,
+       "slow": false,
+       "chill": false,
+       "dramatic": false
+      },
+      "boltPxPerS": 900,
+      "cadenceMs": 23.9
+     },
+     {
+      "pressMs": 0,
+      "fullS": null,
+      "strength": 1,
+      "resonant": true,
+      "fastFill": true,
+      "domains": {
+       "speed": 1,
+       "slow": false,
+       "chill": false,
+       "dramatic": false
+      },
+      "boltPxPerS": 900,
+      "cadenceMs": 23.9
+     },
+     {
+      "pressMs": 0,
+      "fullS": null,
+      "strength": 1,
+      "resonant": true,
+      "fastFill": true,
+      "domains": {
+       "speed": 1,
+       "slow": false,
+       "chill": false,
+       "dramatic": false
+      },
+      "boltPxPerS": 900,
+      "cadenceMs": 23.9
+     },
+     {
+      "pressMs": 0,
+      "fullS": null,
+      "strength": 1,
+      "resonant": true,
+      "fastFill": true,
+      "domains": {
+       "speed": 1,
+       "slow": false,
+       "chill": false,
+       "dramatic": false
+      },
+      "boltPxPerS": 900,
+      "cadenceMs": 23.9
+     },
+     {
+      "pressMs": 0,
+      "fullS": null,
+      "strength": 1,
+      "resonant": true,
+      "fastFill": true,
+      "domains": {
+       "speed": 1,
+       "slow": false,
+       "chill": false,
+       "dramatic": false
+      },
+      "boltPxPerS": 900,
+      "cadenceMs": 23.9
+     },
+     {
+      "pressMs": 0,
+      "fullS": null,
+      "strength": 1,
+      "resonant": true,
+      "fastFill": true,
+      "domains": {
+       "speed": 1,
+       "slow": false,
+       "chill": false,
+       "dramatic": false
+      },
+      "boltPxPerS": 900,
+      "cadenceMs": 23.9
+     },
+     {
+      "pressMs": 0,
+      "fullS": null,
+      "strength": 1,
+      "resonant": true,
+      "fastFill": true,
+      "domains": {
+       "speed": 1,
+       "slow": false,
+       "chill": false,
+       "dramatic": false
+      },
+      "boltPxPerS": 900,
+      "cadenceMs": 23.9
+     },
+     {
+      "pressMs": 0,
+      "fullS": null,
+      "strength": 1,
+      "resonant": true,
+      "fastFill": true,
+      "domains": {
+       "speed": 1,
+       "slow": false,
+       "chill": false,
+       "dramatic": false
+      },
+      "boltPxPerS": 900,
+      "cadenceMs": 23.9
+     },
+     {
+      "pressMs": 0,
+      "fullS": null,
+      "strength": 1,
+      "resonant": true,
+      "fastFill": true,
+      "domains": {
+       "speed": 1,
+       "slow": false,
+       "chill": false,
+       "dramatic": false
+      },
+      "boltPxPerS": 900,
+      "cadenceMs": 23.8
+     }
+    ],
+    "timeDomains": {
+     "settings": 1,
+     "hostile": 1,
+     "cinematic": 1,
+     "weapon": 1
+    },
+    "upgrades": [
+     {
+      "afterLevel": 15,
+      "pick": "bond:4"
+     }
+    ],
+    "offers": [
+     {
+      "lv": 15,
+      "keys": [
+       "prism",
+       "surge",
+       "impact",
+       "bond"
+      ]
+     }
+    ],
+    "levels": [
+     {
+      "lv": 15,
+      "region": 5,
+      "stage": 3,
+      "t": 46.96666666666528,
+      "cleared": false,
+      "kills": 17,
+      "knockout": true,
+      "dmgInBy": {
+       "shot/standard": 3,
+       "boss:needle/heavy": 1,
+       "boss beam": 1
+      },
+      "hits": [
+       {
+        "t": 28.8,
+        "cause": "EMBER ATTACK",
+        "type": "steel",
+        "boss": false
+       },
+       {
+        "t": 36.1,
+        "cause": "STORM HEAVY ATTACK",
+        "kind": "needle",
+        "cls": "heavy",
+        "type": "electric",
+        "species": 580,
+        "boss": true
+       },
+       {
+        "t": 38.2,
+        "cause": "EMBER ATTACK",
+        "type": "steel",
+        "boss": false
+       },
+       {
+        "t": 40.2,
+        "cause": "BOSS BEAM",
+        "boss": false
+       },
+       {
+        "t": 47,
+        "cause": "EMBER ATTACK",
+        "type": "steel",
+        "boss": false
+       }
+      ],
+      "absorbs": 4,
+      "deflects": 0,
+      "shotsN": 154,
+      "shotsC": 9,
+      "chargeHits": 5,
+      "chargeWasted": 2,
+      "dmgN": 267.0431914774998,
+      "dmgC": 53.89076206250001,
+      "dmgBall": 0,
+      "dmgSplash": 0,
+      "dmgOther": 43.95276646000001,
+      "overheats": 0,
+      "coolT": 0,
+      "megas": 2,
+      "rerolls": 0,
+      "upgrades": [],
+      "bossPhases": {
+       "Voltrex P1": 13.6,
+       "Voltrex P2": 17.1
+      },
+      "tProg": 46.96666666666528,
+      "tActive": 46.96666666666528,
+      "workHp": 858,
+      "beUnit": 362,
+      "dmgSurge": 160.71975481450008,
+      "dmgCat": {
+       "vessel": 64.05342906150013,
+       "matchup": 189.55626976000005,
+       "guard": -62.71106599999998,
+       "window": 7.919234540000002
+      },
+      "surgeBy": {
+       "aurora": 1.0800000000000003,
+       "momentum": 0.6040000000000004,
+       "kills": 0.2,
+       "bossHits": 0.3720000000000003,
+       "wasted": 0.022000000000001574
+      },
+      "shieldBy": {
+       "guard": 1,
+       "regen": 3
+      },
+      "lifeBy": {
+       "aegisX": 1
+      },
+      "dropsBy": {
+       "star": 3,
+       "laser": 1
+      },
+      "resonants": 9,
+      "dmgRelic": 156.1132800000001,
+      "intercepts": 17,
+      "attuneAt": [
+       34.7
+      ],
+      "channelsOpen": 1,
+      "channelsBroken": 1
+     },
+     {
+      "lv": 15,
+      "region": 5,
+      "stage": 3,
+      "t": 16.000000000000373,
+      "cleared": true,
+      "kills": 1,
+      "knockout": false,
+      "dmgInBy": {},
+      "hits": [],
+      "absorbs": 0,
+      "deflects": 0,
+      "shotsN": 60,
+      "shotsC": 0,
+      "chargeHits": 0,
+      "chargeWasted": 0,
+      "dmgN": 1,
+      "dmgC": 0,
+      "dmgBall": 0,
+      "dmgSplash": 0,
+      "dmgOther": 0,
+      "overheats": 0,
+      "coolT": 0,
+      "megas": 0,
+      "rerolls": 0,
+      "upgrades": [
+       "bond:4"
+      ],
+      "bossPhases": {},
+      "tProg": 0,
+      "tActive": 0,
+      "workHp": 858,
+      "beUnit": 362,
+      "dmgSurge": 0,
+      "dmgCat": {
+       "vessel": 0.17112000000000016
+      },
+      "surgeBy": {
+       "momentum": 0.008,
+       "kills": 0.038
+      },
+      "shieldBy": {
+       "guard": 1
+      },
+      "lifeBy": {
+       "aegisX": 1
+      },
+      "dropsBy": {},
+      "pickAt": [
+       {
+        "t": 47,
+        "kind": "recovery"
+       }
+      ],
+      "finaleFormat": "circuit",
+      "finaleBeatT": {
+       "duel": 0,
+       "grid": 0,
+       "victoryFlame": 16
+      },
+      "finaleCounters": {
+       "flameT": 0.8
+      },
+      "finaleMastery": "clear"
+     }
+    ]
+   }
+  },
+  {
+   "name": "A-sweep-J16",
+   "group": "A",
+   "ok": true,
+   "opts": {
+    "level": 16,
+    "mode": "junkie",
+    "diff": "normal",
+    "seed": "BASE-J-16",
+    "starter": "fire",
+    "upg": "arsenal:4,aegis:3,surge:2"
+   },
+   "affinity": null,
+   "stacksGranted": null,
+   "buildAtStart": {
+    "path": {
+     "arsenal": 4,
+     "impact": 3,
+     "surge": 4,
+     "bond": 2,
+     "prism": 2,
+     "aegis": 3
+    },
+    "web": [
+     "coolant",
+     "heavy",
+     "calibrated",
+     "demo",
+     "intercept",
+     "momentum",
+     "twin",
+     "magnetize",
+     "rally",
+     "attune",
+     "hyper",
+     "amplify",
+     "pulse",
+     "blaze",
+     "bond",
+     "guard",
+     "bulwark",
+     "wide",
+     "megaX"
+    ],
+    "stacks": {}
+   },
+   "buildAtEnd": {
+    "path": {
+     "arsenal": 4,
+     "impact": 3,
+     "surge": 4,
+     "bond": 2,
+     "prism": 2,
+     "aegis": 3
+    }
+   },
+   "cleared": true,
+   "endReason": "cleared",
+   "simT": 39.08,
+   "stall": null,
+   "finalState": "results",
+   "finalLevel": 17,
+   "lives": 4,
+   "kills": 103,
+   "botError": null,
+   "pageErrors": [],
+   "wallMs": 1088,
+   "report": {
+    "generated": "2026-12-13T01:59:18.541Z",
+    "build": "wavebreaker-dev-report-v2",
+    "run": {
+     "mode": "junkie",
+     "preset": "normal",
+     "starter": "fire",
+     "seed": "BASE-J-16",
+     "trial": true,
+     "daily": false,
+     "cheated": false,
+     "startLevel": 16,
+     "level": 17,
+     "state": "results",
+     "score": 92649,
+     "lives": "4/4",
+     "playT": 38.4,
+     "ended": null,
+     "lastDamage": "MISSED BALL"
+    },
+    "totals": {
+     "kills": 103,
+     "damageTaken": 0,
+     "hitsByFamily": {},
+     "shotsNormal": 156,
+     "shotsCharged": 0,
+     "chargeHits": 0,
+     "chargeWasted": 0,
+     "dmgNormal": 346.9,
+     "dmgCharge": 0,
+     "dmgBall": 0,
+     "dmgSplash": 130.3,
+     "dmgOther": 228.9,
+     "overheats": 0,
+     "coolingTime": 0,
+     "absorbs": 1,
+     "deflects": 0,
+     "knockouts": 0,
+     "megas": 2,
+     "rerolls": 0,
+     "dmgRelic": 226,
+     "dmgSurgeWindow": 335.6,
+     "playTime": 38.4,
+     "progressTime": 29.9,
+     "activeThreatTime": 36,
+     "workHp": 72,
+     "bossEquivalents": 0.15,
+     "dmgByCategory": {
+      "vessel": 92.82,
+      "matchup": 208.343
+     },
+     "surgeBySource": {
+      "momentum": 0.564,
+      "kills": 1.46,
+      "wasted": 0.024
+     },
+     "shieldsBySource": {
+      "drop": 3
+     },
+     "livesBySource": {},
+     "dropsByKey": {
+      "draco": 3,
+      "shield": 3,
+      "wide": 1
+     },
+     "killsRenewable": 84,
+     "channelsOpen": 0,
+     "channelsBroken": 0
+    },
+    "session": {
+     "restarts": 0,
+     "quits": 0
+    },
+    "chargeTelemetry": [],
+    "timeDomains": {
+     "settings": 1,
+     "hostile": 1,
+     "cinematic": 1,
+     "weapon": 1
+    },
+    "upgrades": [],
+    "offers": [
+     {
+      "lv": 17,
+      "keys": [
+       "prism",
+       "singularity",
+       "impact",
+       "aegis"
+      ]
+     }
+    ],
+    "levels": [
+     {
+      "lv": 16,
+      "region": 6,
+      "stage": 1,
+      "t": 38.433333333332435,
+      "cleared": true,
+      "kills": 103,
+      "knockout": false,
+      "dmgInBy": {},
+      "hits": [],
+      "absorbs": 1,
+      "deflects": 0,
+      "shotsN": 156,
+      "shotsC": 0,
+      "chargeHits": 0,
+      "chargeWasted": 0,
+      "dmgN": 346.86157250000025,
+      "dmgC": 0,
+      "dmgBall": 0,
+      "dmgSplash": 130.292885,
+      "dmgOther": 228.8943325000001,
+      "overheats": 0,
+      "coolT": 0,
+      "megas": 2,
+      "rerolls": 0,
+      "upgrades": [],
+      "bossPhases": {},
+      "tProg": 29.86666666666625,
+      "tActive": 36.03333333333257,
+      "workHp": 72,
+      "beUnit": 482,
+      "dmgSurge": 335.58522,
+      "dmgCat": {
+       "vessel": 92.81977800000013,
+       "matchup": 208.34270929999997
+      },
+      "surgeBy": {
+       "momentum": 0.5640000000000004,
+       "kills": 1.4600000000000009,
+       "wasted": 0.024000000000001354
+      },
+      "shieldBy": {
+       "drop": 3
+      },
+      "lifeBy": {},
+      "dropsBy": {
+       "draco": 3,
+       "shield": 3,
+       "wide": 1
+      },
+      "dmgRelic": 225.95121,
+      "intercepts": 30,
+      "killsRenew": 84,
+      "roundAt": [
+       14.7,
+       26
+      ],
+      "attuneAt": [
+       18
+      ],
+      "resCapped": 60
+     }
+    ]
+   }
+  },
+  {
+   "name": "A-sweep-J17",
+   "group": "A",
+   "ok": true,
+   "opts": {
+    "level": 17,
+    "mode": "junkie",
+    "diff": "normal",
+    "seed": "BASE-J-17",
+    "starter": "fire",
+    "upg": "arsenal:4,aegis:3,surge:2"
+   },
+   "affinity": null,
+   "stacksGranted": null,
+   "buildAtStart": {
+    "path": {
+     "impact": 1,
+     "bond": 4,
+     "aegis": 4,
+     "arsenal": 4,
+     "surge": 3,
+     "prism": 1
+    },
+    "web": [
+     "heavy",
+     "magnetize",
+     "bond",
+     "guard",
+     "coolant",
+     "bulwark",
+     "momentum",
+     "attune",
+     "rescue",
+     "fortune",
+     "wide",
+     "calibrated",
+     "aegisX",
+     "aurora",
+     "reactive",
+     "revive",
+     "intercept",
+     "twin",
+     "hyper",
+     "rally",
+     "blaze"
+    ],
+    "stacks": {}
+   },
+   "buildAtEnd": {
+    "path": {
+     "impact": 1,
+     "bond": 4,
+     "aegis": 4,
+     "arsenal": 4,
+     "surge": 3,
+     "prism": 1
+    }
+   },
+   "cleared": true,
+   "endReason": "cleared",
+   "simT": 33.45,
+   "stall": null,
+   "finalState": "results",
+   "finalLevel": 18,
+   "lives": 5,
+   "kills": 82,
+   "botError": null,
+   "pageErrors": [],
+   "wallMs": 745,
+   "report": {
+    "generated": "2026-12-13T01:59:19.305Z",
+    "build": "wavebreaker-dev-report-v2",
+    "run": {
+     "mode": "junkie",
+     "preset": "normal",
+     "starter": "fire",
+     "seed": "BASE-J-17",
+     "trial": true,
+     "daily": false,
+     "cheated": false,
+     "startLevel": 17,
+     "level": 18,
+     "state": "results",
+     "score": 76553,
+     "lives": "5/5",
+     "playT": 32.8,
+     "ended": null,
+     "lastDamage": "MISSED BALL"
+    },
+    "totals": {
+     "kills": 82,
+     "damageTaken": 0,
+     "hitsByFamily": {},
+     "shotsNormal": 132,
+     "shotsCharged": 0,
+     "chargeHits": 0,
+     "chargeWasted": 0,
+     "dmgNormal": 297,
+     "dmgCharge": 0,
+     "dmgBall": 0,
+     "dmgSplash": 0,
+     "dmgOther": 155.1,
+     "overheats": 0,
+     "coolingTime": 0,
+     "absorbs": 0,
+     "deflects": 0,
+     "knockouts": 0,
+     "megas": 2,
+     "rerolls": 0,
+     "dmgRelic": 331.8,
+     "dmgSurgeWindow": 375.4,
+     "playTime": 32.8,
+     "progressTime": 29.2,
+     "activeThreatTime": 31.6,
+     "workHp": 48,
+     "bossEquivalents": 0.1,
+     "dmgByCategory": {
+      "vessel": 78.74,
+      "matchup": 84.083
+     },
+     "surgeBySource": {
+      "momentum": 0.44,
+      "kills": 0.72,
+      "aurora": 0.75,
+      "wasted": 0.03,
+      "wardOverflow": 0.12
+     },
+     "shieldsBySource": {
+      "guard": 1,
+      "rescue": 2,
+      "regen": 1
+     },
+     "livesBySource": {},
+     "dropsByKey": {
+      "shield": 1,
+      "wide": 4,
+      "draco": 4
+     },
+     "killsRenewable": 72,
+     "channelsOpen": 0,
+     "channelsBroken": 0
+    },
+    "session": {
+     "restarts": 0,
+     "quits": 0
+    },
+    "chargeTelemetry": [],
+    "timeDomains": {
+     "settings": 1,
+     "hostile": 1,
+     "cinematic": 1,
+     "weapon": 1
+    },
+    "upgrades": [],
+    "offers": [
+     {
+      "lv": 18,
+      "keys": [
+       "impact",
+       "surge",
+       "prism"
+      ]
+     }
+    ],
+    "levels": [
+     {
+      "lv": 17,
+      "region": 6,
+      "stage": 2,
+      "t": 32.79999999999942,
+      "cleared": true,
+      "kills": 82,
+      "knockout": false,
+      "dmgInBy": {},
+      "hits": [],
+      "absorbs": 0,
+      "deflects": 0,
+      "shotsN": 132,
+      "shotsC": 0,
+      "chargeHits": 0,
+      "chargeWasted": 0,
+      "dmgN": 297.04643912499984,
+      "dmgC": 0,
+      "dmgBall": 0,
+      "dmgSplash": 0,
+      "dmgOther": 155.11480599999985,
+      "overheats": 0,
+      "coolT": 0,
+      "megas": 2,
+      "rerolls": 0,
+      "upgrades": [],
+      "bossPhases": {},
+      "tProg": 29.199999999999623,
+      "tActive": 31.616666666666152,
+      "workHp": 48,
+      "beUnit": 482,
+      "dmgSurge": 375.35631099999995,
+      "dmgCat": {
+       "vessel": 78.74011999999999,
+       "matchup": 84.08328224999998
+      },
+      "surgeBy": {
+       "momentum": 0.44000000000000034,
+       "kills": 0.7200000000000003,
+       "aurora": 0.7500000000000006,
+       "wasted": 0.030000000000001137,
+       "wardOverflow": 0.12
+      },
+      "shieldBy": {
+       "guard": 1,
+       "rescue": 2,
+       "regen": 1
+      },
+      "lifeBy": {},
+      "dropsBy": {
+       "shield": 1,
+       "wide": 4,
+       "draco": 4
+      },
+      "dmgRelic": 331.838754875,
+      "intercepts": 26,
+      "killsRenew": 72,
+      "objective": "defend",
+      "objectiveDone": false
+     }
+    ]
+   }
+  },
+  {
+   "name": "A-sweep-J18",
+   "group": "A",
+   "ok": true,
+   "opts": {
+    "level": 18,
+    "mode": "junkie",
+    "diff": "normal",
+    "seed": "BASE-J-18",
+    "starter": "fire",
+    "upg": "arsenal:4,aegis:3,surge:2"
+   },
+   "affinity": null,
+   "stacksGranted": null,
+   "buildAtStart": {
+    "path": {
+     "aegis": 4,
+     "prism": 4,
+     "impact": 3,
+     "surge": 4,
+     "bond": 3,
+     "arsenal": 4
+    },
+    "web": [
+     "guard",
+     "attune",
+     "bulwark",
+     "heavy",
+     "demo",
+     "singularity",
+     "amplify",
+     "momentum",
+     "reactive",
+     "magnetize",
+     "transfuse",
+     "bond",
+     "rally",
+     "rescue",
+     "prismX",
+     "pulse",
+     "fortune",
+     "coolant",
+     "intercept",
+     "twin",
+     "hyper",
+     "wide",
+     "aegisX",
+     "blaze",
+     "megaX"
+    ],
+    "stacks": {}
+   },
+   "buildAtEnd": {
+    "path": {
+     "aegis": 4,
+     "prism": 4,
+     "impact": 3,
+     "surge": 4,
+     "bond": 3,
+     "arsenal": 4
+    }
+   },
+   "cleared": true,
+   "endReason": "cleared",
+   "simT": 24.2,
+   "stall": null,
+   "finalState": "results",
+   "finalLevel": 19,
+   "lives": 5,
+   "kills": 24,
+   "botError": null,
+   "pageErrors": [],
+   "wallMs": 811,
+   "report": {
+    "generated": "2026-12-13T01:59:20.112Z",
+    "build": "wavebreaker-dev-report-v2",
+    "run": {
+     "mode": "junkie",
+     "preset": "normal",
+     "starter": "fire",
+     "seed": "BASE-J-18",
+     "trial": true,
+     "daily": false,
+     "cheated": false,
+     "startLevel": 18,
+     "level": 19,
+     "state": "results",
+     "score": 10669,
+     "lives": "5/5",
+     "playT": 20.4,
+     "ended": null,
+     "lastDamage": "MISSED BALL"
+    },
+    "totals": {
+     "kills": 24,
+     "damageTaken": 0,
+     "hitsByFamily": {},
+     "shotsNormal": 66,
+     "shotsCharged": 5,
+     "chargeHits": 4,
+     "chargeWasted": 1,
+     "dmgNormal": 325.3,
+     "dmgCharge": 55.9,
+     "dmgBall": 0,
+     "dmgSplash": 87.7,
+     "dmgOther": 114.5,
+     "overheats": 0,
+     "coolingTime": 0,
+     "absorbs": 0,
+     "deflects": 0,
+     "knockouts": 0,
+     "megas": 1,
+     "rerolls": 0,
+     "dmgRelic": 92.3,
+     "dmgSurgeWindow": 209.9,
+     "playTime": 20.4,
+     "progressTime": 18.4,
+     "activeThreatTime": 19.1,
+     "workHp": 675,
+     "bossEquivalents": 1.4,
+     "dmgByCategory": {
+      "vessel": 45.404,
+      "guard": -37.127,
+      "matchup": 235.505,
+      "window": 3.245
+     },
+     "surgeBySource": {
+      "momentum": 0.36,
+      "kills": 0.42,
+      "bossHits": 0.396,
+      "wasted": 0.016
+     },
+     "shieldsBySource": {
+      "guard": 1,
+      "rescue": 2,
+      "regen": 1,
+      "reactive": 1
+     },
+     "livesBySource": {
+      "aegisX": 1
+     },
+     "dropsByKey": {
+      "draco": 3
+     },
+     "killsRenewable": 0,
+     "channelsOpen": 1,
+     "channelsBroken": 1
+    },
+    "session": {
+     "restarts": 0,
+     "quits": 0
+    },
+    "chargeTelemetry": [
+     {
+      "pressMs": 0,
+      "fullS": null,
+      "strength": 1,
+      "resonant": true,
+      "fastFill": true,
+      "domains": {
+       "speed": 1,
+       "slow": false,
+       "chill": false,
+       "dramatic": false
+      },
+      "boltPxPerS": 900,
+      "cadenceMs": 23.2
+     },
+     {
+      "pressMs": 0,
+      "fullS": null,
+      "strength": 1,
+      "resonant": true,
+      "fastFill": true,
+      "domains": {
+       "speed": 1,
+       "slow": false,
+       "chill": false,
+       "dramatic": false
+      },
+      "boltPxPerS": 900,
+      "cadenceMs": 23.2
+     },
+     {
+      "pressMs": 0,
+      "fullS": null,
+      "strength": 1,
+      "resonant": true,
+      "fastFill": true,
+      "domains": {
+       "speed": 1,
+       "slow": false,
+       "chill": false,
+       "dramatic": false
+      },
+      "boltPxPerS": 900,
+      "cadenceMs": 23.2
+     },
+     {
+      "pressMs": 0,
+      "fullS": null,
+      "strength": 1,
+      "resonant": true,
+      "fastFill": true,
+      "domains": {
+       "speed": 1,
+       "slow": false,
+       "chill": false,
+       "dramatic": false
+      },
+      "boltPxPerS": 900,
+      "cadenceMs": 23.2
+     },
+     {
+      "pressMs": 0,
+      "fullS": null,
+      "strength": 1,
+      "resonant": true,
+      "fastFill": true,
+      "domains": {
+       "speed": 1,
+       "slow": false,
+       "chill": false,
+       "dramatic": false
+      },
+      "boltPxPerS": 900,
+      "cadenceMs": 23.2
+     }
+    ],
+    "timeDomains": {
+     "settings": 1,
+     "hostile": 1,
+     "cinematic": 1,
+     "weapon": 1
+    },
+    "upgrades": [],
+    "offers": [],
+    "levels": [
+     {
+      "lv": 18,
+      "region": 6,
+      "stage": 3,
+      "t": 20.383333333333457,
+      "cleared": true,
+      "kills": 24,
+      "knockout": false,
+      "dmgInBy": {},
+      "hits": [],
+      "absorbs": 0,
+      "deflects": 0,
+      "shotsN": 66,
+      "shotsC": 5,
+      "chargeHits": 4,
+      "chargeWasted": 1,
+      "dmgN": 325.27061618750014,
+      "dmgC": 55.89679906250001,
+      "dmgBall": 0,
+      "dmgSplash": 87.69675599999997,
+      "dmgOther": 114.53484650000006,
+      "overheats": 0,
+      "coolT": 0,
+      "megas": 1,
+      "rerolls": 0,
+      "upgrades": [],
+      "bossPhases": {
+       "Nyxharrow P1": 6.9,
+       "Nyxharrow P2": 4.5
+      },
+      "tProg": 18.35000000000024,
+      "tActive": 19.100000000000197,
+      "workHp": 675,
+      "beUnit": 482,
+      "dmgSurge": 209.9319635000002,
+      "dmgCat": {
+       "vessel": 45.40378155000003,
+       "guard": -37.1268863075,
+       "matchup": 235.505314,
+       "window": 3.244808
+      },
+      "surgeBy": {
+       "momentum": 0.36000000000000026,
+       "kills": 0.4200000000000001,
+       "bossHits": 0.3960000000000003,
+       "wasted": 0.01600000000000068
+      },
+      "shieldBy": {
+       "guard": 1,
+       "rescue": 2,
+       "regen": 1,
+       "reactive": 1
+      },
+      "lifeBy": {
+       "aegisX": 1
+      },
+      "dropsBy": {
+       "draco": 3
+      },
+      "resonants": 5,
+      "dmgRelic": 92.28687999999998,
+      "intercepts": 15,
+      "attuneAt": [
+       14.6
+      ],
+      "channelsOpen": 1,
+      "channelsBroken": 1,
+      "finaleFormat": "hunt",
+      "finaleBeatT": {
+       "shedding": 8.7,
+       "shadow": 5.9,
+       "rescue": 5.7
+      },
+      "finaleCounters": {
+       "cells": 2,
+       "sectorHits": 1,
+       "freed": 1
+      },
+      "finaleMastery": "countered"
+     }
+    ]
+   }
+  },
+  {
+   "name": "A-sweep-J19",
+   "group": "A",
+   "ok": true,
+   "opts": {
+    "level": 19,
+    "mode": "junkie",
+    "diff": "normal",
+    "seed": "BASE-J-19",
+    "starter": "fire",
+    "upg": "arsenal:4,aegis:3,surge:2"
+   },
+   "affinity": null,
+   "stacksGranted": null,
+   "buildAtStart": {
+    "path": {
+     "surge": 4,
+     "bond": 1,
+     "aegis": 4,
+     "prism": 3,
+     "arsenal": 4,
+     "impact": 1
+    },
+    "web": [
+     "momentum",
+     "magnetize",
+     "guard",
+     "rescue",
+     "attune",
+     "reactive",
+     "amplify",
+     "bulwark",
+     "coolant",
+     "wide",
+     "intercept",
+     "transfuse",
+     "twin",
+     "aegisX",
+     "battery",
+     "heavy",
+     "salvage",
+     "rally",
+     "hyper",
+     "blaze",
+     "megaX"
+    ],
+    "stacks": {}
+   },
+   "buildAtEnd": {
+    "path": {
+     "surge": 4,
+     "bond": 1,
+     "aegis": 4,
+     "prism": 3,
+     "arsenal": 4,
+     "impact": 1
+    }
+   },
+   "cleared": true,
+   "endReason": "cleared",
+   "simT": 45.5,
+   "stall": null,
+   "finalState": "results",
+   "finalLevel": 20,
+   "lives": 5,
+   "kills": 90,
+   "botError": null,
+   "pageErrors": [],
+   "wallMs": 1418,
+   "report": {
+    "generated": "2026-12-13T01:59:21.523Z",
+    "build": "wavebreaker-dev-report-v2",
+    "run": {
+     "mode": "junkie",
+     "preset": "normal",
+     "starter": "fire",
+     "seed": "BASE-J-19",
+     "trial": true,
+     "daily": false,
+     "cheated": false,
+     "startLevel": 19,
+     "level": 20,
+     "state": "results",
+     "score": 111344,
+     "lives": "5/5",
+     "playT": 44.8,
+     "ended": null,
+     "lastDamage": "MISSED BALL"
+    },
+    "totals": {
+     "kills": 90,
+     "damageTaken": 0,
+     "hitsByFamily": {},
+     "shotsNormal": 179,
+     "shotsCharged": 0,
+     "chargeHits": 0,
+     "chargeWasted": 0,
+     "dmgNormal": 719.4,
+     "dmgCharge": 0,
+     "dmgBall": 0,
+     "dmgSplash": 0,
+     "dmgOther": 99.3,
+     "overheats": 0,
+     "coolingTime": 0,
+     "absorbs": 2,
+     "deflects": 1,
+     "knockouts": 0,
+     "megas": 2,
+     "rerolls": 0,
+     "dmgRelic": 321.3,
+     "dmgSurgeWindow": 406.1,
+     "playTime": 44.8,
+     "progressTime": 37.9,
+     "activeThreatTime": 40.6,
+     "workHp": 56,
+     "bossEquivalents": 0.03,
+     "dmgByCategory": {
+      "vessel": 148.438,
+      "matchup": 322.291
+     },
+     "surgeBySource": {
+      "momentum": 0.664,
+      "kills": 1.16,
+      "reactive": 0.15,
+      "wasted": 0.094,
+      "wardOverflow": 0.12
+     },
+     "shieldsBySource": {
+      "guard": 1,
+      "regen": 1,
+      "rescue": 1,
+      "reactive": 1
+     },
+     "livesBySource": {},
+     "dropsByKey": {
+      "slow": 1,
+      "draco": 1,
+      "shield": 2
+     },
+     "killsRenewable": 80,
+     "channelsOpen": 0,
+     "channelsBroken": 0
+    },
+    "session": {
+     "restarts": 0,
+     "quits": 0
+    },
+    "chargeTelemetry": [],
+    "timeDomains": {
+     "settings": 1,
+     "hostile": 1,
+     "cinematic": 1,
+     "weapon": 1
+    },
+    "upgrades": [],
+    "offers": [
+     {
+      "lv": 20,
+      "keys": [
+       "immortal",
+       "bond",
+       "prism",
+       "impact"
+      ]
+     }
+    ],
+    "levels": [
+     {
+      "lv": 19,
+      "region": 7,
+      "stage": 1,
+      "t": 44.84999999999874,
+      "cleared": true,
+      "kills": 90,
+      "knockout": false,
+      "dmgInBy": {},
+      "hits": [],
+      "absorbs": 2,
+      "deflects": 1,
+      "shotsN": 179,
+      "shotsC": 0,
+      "chargeHits": 0,
+      "chargeWasted": 0,
+      "dmgN": 719.4202080159998,
+      "dmgC": 0,
+      "dmgBall": 0,
+      "dmgSplash": 0,
+      "dmgOther": 99.27220195199996,
+      "overheats": 0,
+      "coolT": 0,
+      "megas": 2,
+      "rerolls": 0,
+      "upgrades": [],
+      "bossPhases": {},
+      "tProg": 37.94999999999913,
+      "tActive": 40.649999999998975,
+      "workHp": 56,
+      "beUnit": 1612,
+      "dmgSurge": 406.1034480000002,
+      "dmgCat": {
+       "vessel": 148.43792716799993,
+       "matchup": 322.29107482559976
+      },
+      "surgeBy": {
+       "momentum": 0.6640000000000005,
+       "kills": 1.1600000000000006,
+       "reactive": 0.15,
+       "wasted": 0.0940000000000012,
+       "wardOverflow": 0.12
+      },
+      "shieldBy": {
+       "guard": 1,
+       "regen": 1,
+       "rescue": 1,
+       "reactive": 1
+      },
+      "lifeBy": {},
+      "dropsBy": {
+       "slow": 1,
+       "draco": 1,
+       "shield": 2
+      },
+      "dmgRelic": 321.3075900319997,
+      "killsRenew": 80,
+      "intercepts": 40,
+      "attuneAt": [
+       25.1
+      ],
+      "roundAt": [
+       27.6,
+       36.5
+      ],
+      "resCapped": 49.5
+     }
+    ]
+   }
+  },
+  {
+   "name": "A-sweep-J20",
+   "group": "A",
+   "ok": true,
+   "opts": {
+    "level": 20,
+    "mode": "junkie",
+    "diff": "normal",
+    "seed": "BASE-J-20",
+    "starter": "fire",
+    "upg": "arsenal:4,aegis:3,surge:2"
+   },
+   "affinity": null,
+   "stacksGranted": null,
+   "buildAtStart": {
+    "path": {
+     "surge": 4,
+     "aegis": 4,
+     "prism": 3,
+     "arsenal": 4,
+     "impact": 2,
+     "bond": 1
+    },
+    "web": [
+     "momentum",
+     "guard",
+     "attune",
+     "coolant",
+     "aurora",
+     "amplify",
+     "rally",
+     "reactive",
+     "intercept",
+     "bulwark",
+     "heavy",
+     "calibrated",
+     "wide",
+     "aegisX",
+     "transfuse",
+     "demo",
+     "mirror",
+     "magnetize",
+     "blaze",
+     "twin",
+     "hyper",
+     "megaX"
+    ],
+    "stacks": {}
+   },
+   "buildAtEnd": {
+    "path": {
+     "surge": 4,
+     "aegis": 4,
+     "prism": 3,
+     "arsenal": 4,
+     "impact": 2,
+     "bond": 1
+    }
+   },
+   "cleared": true,
+   "endReason": "cleared",
+   "simT": 38.32,
+   "stall": null,
+   "finalState": "results",
+   "finalLevel": 21,
+   "lives": 5,
+   "kills": 94,
+   "botError": null,
+   "pageErrors": [],
+   "wallMs": 962,
+   "report": {
+    "generated": "2026-12-13T01:59:22.495Z",
+    "build": "wavebreaker-dev-report-v2",
+    "run": {
+     "mode": "junkie",
+     "preset": "normal",
+     "starter": "fire",
+     "seed": "BASE-J-20",
+     "trial": true,
+     "daily": false,
+     "cheated": false,
+     "startLevel": 20,
+     "level": 21,
+     "state": "results",
+     "score": 153546,
+     "lives": "5/5",
+     "playT": 37.7,
+     "ended": null,
+     "lastDamage": "MISSED BALL"
+    },
+    "totals": {
+     "kills": 94,
+     "damageTaken": 0,
+     "hitsByFamily": {},
+     "shotsNormal": 157,
+     "shotsCharged": 0,
+     "chargeHits": 0,
+     "chargeWasted": 0,
+     "dmgNormal": 603.9,
+     "dmgCharge": 0,
+     "dmgBall": 0,
+     "dmgSplash": 61.2,
+     "dmgOther": 293,
+     "overheats": 0,
+     "coolingTime": 0,
+     "absorbs": 0,
+     "deflects": 1,
+     "knockouts": 0,
+     "megas": 2,
+     "rerolls": 0,
+     "dmgRelic": 203.9,
+     "dmgSurgeWindow": 654.4,
+     "playTime": 37.7,
+     "progressTime": 30.8,
+     "activeThreatTime": 34.4,
+     "workHp": 84,
+     "bossEquivalents": 0.05,
+     "dmgByCategory": {
+      "vessel": 154.58,
+      "matchup": 313.26
+     },
+     "surgeBySource": {
+      "kills": 0.86,
+      "aurora": 0.96,
+      "momentum": 0.332,
+      "wasted": 0.132,
+      "wardOverflow": 0.12
+     },
+     "shieldsBySource": {
+      "guard": 1,
+      "reactive": 1,
+      "regen": 1,
+      "drop": 1
+     },
+     "livesBySource": {},
+     "dropsByKey": {
+      "draco": 2,
+      "laser": 2,
+      "shield": 3,
+      "star": 1
+     },
+     "killsRenewable": 79,
+     "channelsOpen": 0,
+     "channelsBroken": 0
+    },
+    "session": {
+     "restarts": 0,
+     "quits": 0
+    },
+    "chargeTelemetry": [],
+    "timeDomains": {
+     "settings": 1,
+     "hostile": 1,
+     "cinematic": 1,
+     "weapon": 1
+    },
+    "upgrades": [],
+    "offers": [
+     {
+      "lv": 21,
+      "keys": [
+       "immortal",
+       "impact",
+       "prism",
+       "bond"
+      ]
+     }
+    ],
+    "levels": [
+     {
+      "lv": 20,
+      "region": 7,
+      "stage": 2,
+      "t": 37.66666666666581,
+      "cleared": true,
+      "kills": 94,
+      "knockout": false,
+      "dmgInBy": {},
+      "hits": [],
+      "absorbs": 0,
+      "deflects": 1,
+      "shotsN": 157,
+      "shotsC": 0,
+      "chargeHits": 0,
+      "chargeWasted": 0,
+      "dmgN": 603.865531184,
+      "dmgC": 0,
+      "dmgBall": 0,
+      "dmgSplash": 61.204149440000016,
+      "dmgOther": 293.03238305600024,
+      "overheats": 0,
+      "coolT": 0,
+      "megas": 2,
+      "rerolls": 0,
+      "upgrades": [],
+      "bossPhases": {},
+      "tProg": 30.7666666666662,
+      "tActive": 34.366666666666,
+      "workHp": 84,
+      "beUnit": 1612,
+      "dmgSurge": 654.39189776,
+      "dmgCat": {
+       "vessel": 154.5801323520005,
+       "matchup": 313.25963255199974
+      },
+      "surgeBy": {
+       "kills": 0.8600000000000004,
+       "aurora": 0.9600000000000007,
+       "momentum": 0.33200000000000024,
+       "wasted": 0.13200000000000056,
+       "wardOverflow": 0.12
+      },
+      "shieldBy": {
+       "guard": 1,
+       "reactive": 1,
+       "regen": 1,
+       "drop": 1
+      },
+      "lifeBy": {},
+      "dropsBy": {
+       "draco": 2,
+       "laser": 2,
+       "shield": 3,
+       "star": 1
+      },
+      "dmgRelic": 203.89793631999996,
+      "intercepts": 32,
+      "killsRenew": 79,
+      "attuneAt": [
+       18
+      ],
+      "roundAt": [
+       22.7,
+       31.2
+      ],
+      "resCapped": 55.5
+     }
+    ]
+   }
+  },
+  {
+   "name": "A-sweep-J21",
+   "group": "A",
+   "ok": true,
+   "opts": {
+    "level": 21,
+    "mode": "junkie",
+    "diff": "normal",
+    "seed": "BASE-J-21",
+    "starter": "fire",
+    "upg": "arsenal:4,aegis:3,surge:2"
+   },
+   "affinity": null,
+   "stacksGranted": null,
+   "buildAtStart": {
+    "path": {
+     "arsenal": 4,
+     "prism": 3,
+     "impact": 2,
+     "surge": 3,
+     "bond": 4,
+     "aegis": 4
+    },
+    "web": [
+     "coolant",
+     "attune",
+     "heavy",
+     "intercept",
+     "demo",
+     "twin",
+     "momentum",
+     "magnetize",
+     "hyper",
+     "singularity",
+     "aurora",
+     "bond",
+     "fortune",
+     "calibrated",
+     "salvage",
+     "revive",
+     "amplify",
+     "transfuse",
+     "guard",
+     "prismstorm",
+     "bulwark",
+     "wide",
+     "aegisX",
+     "rally",
+     "blaze"
+    ],
+    "stacks": {}
+   },
+   "buildAtEnd": {
+    "path": {
+     "arsenal": 4,
+     "prism": 3,
+     "impact": 2,
+     "surge": 3,
+     "bond": 4,
+     "aegis": 4
+    }
+   },
+   "cleared": true,
+   "endReason": "cleared",
+   "simT": 59.73,
+   "stall": null,
+   "finalState": "results",
+   "finalLevel": 22,
+   "lives": 5,
+   "kills": 20,
+   "botError": null,
+   "pageErrors": [],
+   "wallMs": 1409,
+   "report": {
+    "generated": "2026-12-13T01:59:23.886Z",
+    "build": "wavebreaker-dev-report-v2",
+    "run": {
+     "mode": "junkie",
+     "preset": "normal",
+     "starter": "fire",
+     "seed": "BASE-J-21",
+     "trial": true,
+     "daily": false,
+     "cheated": false,
+     "startLevel": 21,
+     "level": 22,
+     "state": "results",
+     "score": 13014,
+     "lives": "5/5",
+     "playT": 55.7,
+     "ended": null,
+     "lastDamage": "MISSED BALL"
+    },
+    "totals": {
+     "kills": 20,
+     "damageTaken": 0,
+     "hitsByFamily": {},
+     "shotsNormal": 192,
+     "shotsCharged": 13,
+     "chargeHits": 4,
+     "chargeWasted": 0,
+     "dmgNormal": 1178.2,
+     "dmgCharge": 91.6,
+     "dmgBall": 0,
+     "dmgSplash": 153.1,
+     "dmgOther": 149.2,
+     "overheats": 0,
+     "coolingTime": 0,
+     "absorbs": 0,
+     "deflects": 0,
+     "knockouts": 0,
+     "megas": 4,
+     "rerolls": 0,
+     "dmgRelic": 158.3,
+     "dmgSurgeWindow": 1372.3,
+     "playTime": 55.7,
+     "progressTime": 55.2,
+     "activeThreatTime": 55.2,
+     "workHp": 1738,
+     "bossEquivalents": 1.08,
+     "dmgByCategory": {
+      "vessel": 427.556,
+      "matchup": 1635.43,
+      "guard": -73.017,
+      "window": 20.333
+     },
+     "surgeBySource": {
+      "momentum": 0.884,
+      "aurora": 3.075,
+      "wasted": 0.133,
+      "kills": 0.2,
+      "bossHits": 0.696,
+      "wardOverflow": 0.04
+     },
+     "shieldsBySource": {
+      "guard": 1,
+      "regen": 3,
+      "drop": 1
+     },
+     "livesBySource": {
+      "aegisX": 1
+     },
+     "dropsByKey": {
+      "shield": 2
+     },
+     "killsRenewable": 0,
+     "channelsOpen": 1,
+     "channelsBroken": 1
+    },
+    "session": {
+     "restarts": 0,
+     "quits": 0
+    },
+    "chargeTelemetry": [
+     {
+      "pressMs": 0,
+      "fullS": null,
+      "strength": 1,
+      "resonant": true,
+      "fastFill": true,
+      "domains": {
+       "speed": 1,
+       "slow": false,
+       "chill": false,
+       "dramatic": false
+      },
+      "boltPxPerS": 900,
+      "cadenceMs": 23.1
+     },
+     {
+      "pressMs": 0,
+      "fullS": null,
+      "strength": 1,
+      "resonant": true,
+      "fastFill": true,
+      "domains": {
+       "speed": 1,
+       "slow": false,
+       "chill": false,
+       "dramatic": false
+      },
+      "boltPxPerS": 900,
+      "cadenceMs": 23.1
+     },
+     {
+      "pressMs": 0,
+      "fullS": null,
+      "strength": 1,
+      "resonant": true,
+      "fastFill": true,
+      "domains": {
+       "speed": 1,
+       "slow": false,
+       "chill": false,
+       "dramatic": false
+      },
+      "boltPxPerS": 900,
+      "cadenceMs": 23.1
+     },
+     {
+      "pressMs": 0,
+      "fullS": null,
+      "strength": 1,
+      "resonant": true,
+      "fastFill": true,
+      "domains": {
+       "speed": 1,
+       "slow": false,
+       "chill": false,
+       "dramatic": false
+      },
+      "boltPxPerS": 900,
+      "cadenceMs": 23.1
+     },
+     {
+      "pressMs": 0,
+      "fullS": null,
+      "strength": 1,
+      "resonant": true,
+      "fastFill": true,
+      "domains": {
+       "speed": 1,
+       "slow": false,
+       "chill": false,
+       "dramatic": false
+      },
+      "boltPxPerS": 900,
+      "cadenceMs": 23.1
+     },
+     {
+      "pressMs": 0,
+      "fullS": null,
+      "strength": 1,
+      "resonant": true,
+      "fastFill": true,
+      "domains": {
+       "speed": 1,
+       "slow": false,
+       "chill": false,
+       "dramatic": false
+      },
+      "boltPxPerS": 900,
+      "cadenceMs": 23.1
+     },
+     {
+      "pressMs": 0,
+      "fullS": null,
+      "strength": 1,
+      "resonant": true,
+      "fastFill": true,
+      "domains": {
+       "speed": 1,
+       "slow": false,
+       "chill": false,
+       "dramatic": false
+      },
+      "boltPxPerS": 900,
+      "cadenceMs": 23.1
+     },
+     {
+      "pressMs": 0,
+      "fullS": null,
+      "strength": 1,
+      "resonant": true,
+      "fastFill": true,
+      "domains": {
+       "speed": 1,
+       "slow": false,
+       "chill": false,
+       "dramatic": false
+      },
+      "boltPxPerS": 900,
+      "cadenceMs": 23.1
+     },
+     {
+      "pressMs": 0,
+      "fullS": null,
+      "strength": 1,
+      "resonant": true,
+      "fastFill": true,
+      "domains": {
+       "speed": 1,
+       "slow": false,
+       "chill": false,
+       "dramatic": false
+      },
+      "boltPxPerS": 900,
+      "cadenceMs": 23
+     },
+     {
+      "pressMs": 0,
+      "fullS": null,
+      "strength": 1,
+      "resonant": true,
+      "fastFill": true,
+      "domains": {
+       "speed": 1,
+       "slow": false,
+       "chill": false,
+       "dramatic": false
+      },
+      "boltPxPerS": 900,
+      "cadenceMs": 23
+     },
+     {
+      "pressMs": 0,
+      "fullS": null,
+      "strength": 1,
+      "resonant": true,
+      "fastFill": true,
+      "domains": {
+       "speed": 1,
+       "slow": false,
+       "chill": false,
+       "dramatic": false
+      },
+      "boltPxPerS": 900,
+      "cadenceMs": 23
+     },
+     {
+      "pressMs": 0,
+      "fullS": null,
+      "strength": 1,
+      "resonant": true,
+      "fastFill": true,
+      "domains": {
+       "speed": 1,
+       "slow": false,
+       "chill": false,
+       "dramatic": false
+      },
+      "boltPxPerS": 900,
+      "cadenceMs": 23
+     },
+     {
+      "pressMs": 0,
+      "fullS": null,
+      "strength": 1,
+      "resonant": true,
+      "fastFill": true,
+      "domains": {
+       "speed": 1,
+       "slow": false,
+       "chill": false,
+       "dramatic": false
+      },
+      "boltPxPerS": 900,
+      "cadenceMs": 23
+     }
+    ],
+    "timeDomains": {
+     "settings": 1,
+     "hostile": 1,
+     "cinematic": 1,
+     "weapon": 1
+    },
+    "upgrades": [],
+    "offers": [],
+    "levels": [
+     {
+      "lv": 21,
+      "region": 7,
+      "stage": 3,
+      "t": 55.683333333331454,
+      "cleared": true,
+      "kills": 20,
+      "knockout": false,
+      "dmgInBy": {},
+      "hits": [],
+      "absorbs": 0,
+      "deflects": 0,
+      "shotsN": 192,
+      "shotsC": 13,
+      "chargeHits": 4,
+      "chargeWasted": 0,
+      "dmgN": 1178.2001741351248,
+      "dmgC": 91.62345549687498,
+      "dmgBall": 0,
+      "dmgSplash": 153.12129386000007,
+      "dmgOther": 149.21768180799995,
+      "overheats": 0,
+      "coolT": 0,
+      "megas": 4,
+      "rerolls": 0,
+      "upgrades": [],
+      "bossPhases": {
+       "The Pale Eclipse P1": 7.7,
+       "The Pale Eclipse P2": 8
+      },
+      "tProg": 55.216666666664814,
+      "tActive": 55.216666666664814,
+      "workHp": 1738,
+      "beUnit": 1612,
+      "dmgSurge": 1372.3148069968756,
+      "dmgCat": {
+       "vessel": 427.5555526707748,
+       "matchup": 1635.4298099990012,
+       "guard": -73.01685431999998,
+       "window": 20.333139704500006
+      },
+      "surgeBy": {
+       "momentum": 0.8840000000000007,
+       "aurora": 3.0750000000000033,
+       "wasted": 0.13300000000000245,
+       "kills": 0.2,
+       "bossHits": 0.6960000000000005,
+       "wardOverflow": 0.04
+      },
+      "shieldBy": {
+       "guard": 1,
+       "regen": 3,
+       "drop": 1
+      },
+      "lifeBy": {
+       "aegisX": 1
+      },
+      "dropsBy": {
+       "shield": 2
+      },
+      "resonants": 13,
+      "intercepts": 27,
+      "dmgRelic": 158.28704600000003,
+      "attuneAt": [
+       48.7
+      ],
+      "channelsOpen": 1,
+      "channelsBroken": 1,
+      "finaleFormat": "rite",
+      "finaleBeatT": {
+       "rites": 40.5,
+       "eclipse": 14,
+       "reclaim": 1.1
+      },
+      "finaleCounters": {
+       "marks": 2,
+       "tags": 2
+      },
+      "finaleMastery": "clear"
+     }
+    ]
+   }
+  },
+  {
+   "name": "A-sweep-J22",
+   "group": "A",
+   "ok": true,
+   "opts": {
+    "level": 22,
+    "mode": "junkie",
+    "diff": "normal",
+    "seed": "BASE-J-22",
+    "starter": "fire",
+    "upg": "arsenal:4,aegis:4,surge:3,impact:2"
+   },
+   "affinity": null,
+   "stacksGranted": null,
+   "buildAtStart": {
+    "path": {
+     "arsenal": 4,
+     "impact": 4,
+     "bond": 4,
+     "prism": 1,
+     "surge": 4,
+     "aegis": 4
+    },
+    "web": [
+     "coolant",
+     "heavy",
+     "magnetize",
+     "bond",
+     "salvage",
+     "fortune",
+     "revive",
+     "intercept",
+     "demo",
+     "attune",
+     "pulse",
+     "shepherd",
+     "momentum",
+     "rally",
+     "impactX",
+     "twin",
+     "acewing",
+     "guard",
+     "blaze",
+     "megaX",
+     "aurora",
+     "hyper",
+     "bulwark",
+     "wide",
+     "aegisX"
+    ],
+    "stacks": {}
+   },
+   "buildAtEnd": {
+    "path": {
+     "arsenal": 4,
+     "impact": 4,
+     "bond": 4,
+     "prism": 1,
+     "surge": 4,
+     "aegis": 4
+    }
+   },
+   "cleared": true,
+   "endReason": "cleared",
+   "simT": 49.33,
+   "stall": null,
+   "finalState": "results",
+   "finalLevel": 23,
+   "lives": 5,
+   "kills": 170,
+   "botError": null,
+   "pageErrors": [],
+   "wallMs": 1907,
+   "report": {
+    "generated": "2026-12-13T01:59:25.771Z",
+    "build": "wavebreaker-dev-report-v2",
+    "run": {
+     "mode": "junkie",
+     "preset": "normal",
+     "starter": "fire",
+     "seed": "BASE-J-22",
+     "trial": true,
+     "daily": false,
+     "cheated": false,
+     "startLevel": 22,
+     "level": 23,
+     "state": "results",
+     "score": 239341,
+     "lives": "5/5",
+     "playT": 48.7,
+     "ended": null,
+     "lastDamage": "MISSED BALL"
+    },
+    "totals": {
+     "kills": 170,
+     "damageTaken": 0,
+     "hitsByFamily": {},
+     "shotsNormal": 201,
+     "shotsCharged": 1,
+     "chargeHits": 3,
+     "chargeWasted": 0,
+     "dmgNormal": 857.5,
+     "dmgCharge": 21.7,
+     "dmgBall": 0,
+     "dmgSplash": 554.9,
+     "dmgOther": 386.7,
+     "overheats": 0,
+     "coolingTime": 0,
+     "absorbs": 1,
+     "deflects": 0,
+     "knockouts": 0,
+     "megas": 3,
+     "rerolls": 0,
+     "dmgRelic": 618.1,
+     "dmgSurgeWindow": 1313.7,
+     "playTime": 48.7,
+     "progressTime": 38.2,
+     "activeThreatTime": 41.2,
+     "workHp": 98,
+     "bossEquivalents": 0.03,
+     "dmgByCategory": {
+      "vessel": 384.97,
+      "matchup": 122.405
+     },
+     "surgeBySource": {
+      "kills": 1.52,
+      "momentum": 0.544,
+      "aurora": 1.005,
+      "wasted": 0.069
+     },
+     "shieldsBySource": {
+      "guard": 1,
+      "regen": 3
+     },
+     "livesBySource": {
+      "aegisX": 1
+     },
+     "dropsByKey": {
+      "wide": 7,
+      "fire": 1,
+      "draco": 3
+     },
+     "killsRenewable": 158,
+     "channelsOpen": 0,
+     "channelsBroken": 0
+    },
+    "session": {
+     "restarts": 0,
+     "quits": 0
+    },
+    "chargeTelemetry": [
+     {
+      "pressMs": 0,
+      "fullS": null,
+      "strength": 1,
+      "resonant": true,
+      "fastFill": true,
+      "domains": {
+       "speed": 1,
+       "slow": false,
+       "chill": false,
+       "dramatic": false
+      },
+      "boltPxPerS": 900,
+      "cadenceMs": 22.9
+     }
+    ],
+    "timeDomains": {
+     "settings": 1,
+     "hostile": 1,
+     "cinematic": 1,
+     "weapon": 1
+    },
+    "upgrades": [],
+    "offers": [
+     {
+      "lv": 23,
+      "keys": [
+       "singularity",
+       "reactive",
+       "calibrated",
+       "prism"
+      ]
+     }
+    ],
+    "levels": [
+     {
+      "lv": 22,
+      "region": 8,
+      "stage": 1,
+      "t": 48.68333333333185,
+      "cleared": true,
+      "kills": 170,
+      "knockout": false,
+      "dmgInBy": {},
+      "hits": [],
+      "absorbs": 1,
+      "deflects": 0,
+      "shotsN": 201,
+      "shotsC": 1,
+      "chargeHits": 3,
+      "chargeWasted": 0,
+      "dmgN": 857.5056969599993,
+      "dmgC": 21.7,
+      "dmgBall": 0,
+      "dmgSplash": 554.9493210000003,
+      "dmgOther": 386.7470987600006,
+      "overheats": 0,
+      "coolT": 0,
+      "megas": 3,
+      "rerolls": 0,
+      "upgrades": [],
+      "bossPhases": {},
+      "tProg": 38.18333333333245,
+      "tActive": 41.16666666666561,
+      "workHp": 98,
+      "beUnit": 2839,
+      "dmgSurge": 1313.7283715599995,
+      "dmgCat": {
+       "vessel": 384.9698231369982,
+       "matchup": 122.40478215000033
+      },
+      "surgeBy": {
+       "kills": 1.520000000000001,
+       "momentum": 0.5440000000000004,
+       "aurora": 1.0050000000000008,
+       "wasted": 0.06900000000000173
+      },
+      "shieldBy": {
+       "guard": 1,
+       "regen": 3
+      },
+      "lifeBy": {
+       "aegisX": 1
+      },
+      "dropsBy": {
+       "wide": 7,
+       "fire": 1,
+       "draco": 3
+      },
+      "resonants": 1,
+      "dmgRelic": 618.0978832799998,
+      "killsRenew": 158,
+      "intercepts": 14,
+      "attuneAt": [
+       13.8
+      ],
+      "resCapped": 171,
+      "roundAt": [
+       22.8,
+       39.1
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "A-sweep-J23",
+   "group": "A",
+   "ok": true,
+   "opts": {
+    "level": 23,
+    "mode": "junkie",
+    "diff": "normal",
+    "seed": "BASE-J-23",
+    "starter": "fire",
+    "upg": "arsenal:4,aegis:4,surge:3,impact:2"
+   },
+   "affinity": null,
+   "stacksGranted": null,
+   "buildAtStart": {
+    "path": {
+     "prism": 3,
+     "impact": 4,
+     "surge": 4,
+     "bond": 4,
+     "aegis": 4,
+     "arsenal": 4
+    },
+    "web": [
+     "attune",
+     "heavy",
+     "momentum",
+     "magnetize",
+     "bond",
+     "singularity",
+     "guard",
+     "coolant",
+     "fortune",
+     "salvage",
+     "amplify",
+     "calibrated",
+     "aurora",
+     "revive",
+     "reactive",
+     "transfuse",
+     "demo",
+     "bulwark",
+     "rescue",
+     "rally",
+     "wide",
+     "pulse",
+     "intercept",
+     "twin",
+     "hyper",
+     "aegisX",
+     "blaze",
+     "megaX",
+     "impactX"
+    ],
+    "stacks": {}
+   },
+   "buildAtEnd": {
+    "path": {
+     "prism": 3,
+     "impact": 4,
+     "surge": 4,
+     "bond": 4,
+     "aegis": 4,
+     "arsenal": 4
+    }
+   },
+   "cleared": true,
+   "endReason": "cleared",
+   "simT": 30.75,
+   "stall": null,
+   "finalState": "results",
+   "finalLevel": 24,
+   "lives": 5,
+   "kills": 114,
+   "botError": null,
+   "pageErrors": [],
+   "wallMs": 1632,
+   "report": {
+    "generated": "2026-12-13T01:59:27.445Z",
+    "build": "wavebreaker-dev-report-v2",
+    "run": {
+     "mode": "junkie",
+     "preset": "normal",
+     "starter": "fire",
+     "seed": "BASE-J-23",
+     "trial": true,
+     "daily": false,
+     "cheated": false,
+     "startLevel": 23,
+     "level": 24,
+     "state": "results",
+     "score": 310748,
+     "lives": "5/5",
+     "playT": 29.2,
+     "ended": null,
+     "lastDamage": "MISSED BALL"
+    },
+    "totals": {
+     "kills": 114,
+     "damageTaken": 0,
+     "hitsByFamily": {},
+     "shotsNormal": 124,
+     "shotsCharged": 0,
+     "chargeHits": 0,
+     "chargeWasted": 0,
+     "dmgNormal": 491.9,
+     "dmgCharge": 0,
+     "dmgBall": 0,
+     "dmgSplash": 369.6,
+     "dmgOther": 371.1,
+     "overheats": 0,
+     "coolingTime": 0,
+     "absorbs": 1,
+     "deflects": 0,
+     "knockouts": 0,
+     "megas": 2,
+     "rerolls": 0,
+     "dmgRelic": 359.4,
+     "dmgSurgeWindow": 987.1,
+     "playTime": 29.2,
+     "progressTime": 23.9,
+     "activeThreatTime": 27.4,
+     "workHp": 99,
+     "bossEquivalents": 0.03,
+     "dmgByCategory": {
+      "vessel": 243.079,
+      "matchup": 186.605
+     },
+     "surgeBySource": {
+      "kills": 0.84,
+      "momentum": 0.256,
+      "aurora": 0.675,
+      "reactive": 0.15,
+      "wasted": 0.041,
+      "wardOverflow": 0.12
+     },
+     "shieldsBySource": {
+      "guard": 1,
+      "reactive": 1,
+      "rescue": 1,
+      "regen": 1
+     },
+     "livesBySource": {
+      "aegisX": 1
+     },
+     "dropsByKey": {
+      "wide": 5,
+      "draco": 2,
+      "fire": 2
+     },
+     "killsRenewable": 100,
+     "channelsOpen": 0,
+     "channelsBroken": 0
+    },
+    "session": {
+     "restarts": 0,
+     "quits": 0
+    },
+    "chargeTelemetry": [],
+    "timeDomains": {
+     "settings": 1,
+     "hostile": 1,
+     "cinematic": 1,
+     "weapon": 1
+    },
+    "upgrades": [],
+    "offers": [
+     {
+      "lv": 24,
+      "keys": [
+       "lance",
+       "prism",
+       "stack:ice"
+      ]
+     }
+    ],
+    "levels": [
+     {
+      "lv": 23,
+      "region": 8,
+      "stage": 2,
+      "t": 29.24999999999962,
+      "cleared": true,
+      "kills": 114,
+      "knockout": false,
+      "dmgInBy": {},
+      "hits": [],
+      "absorbs": 1,
+      "deflects": 0,
+      "shotsN": 124,
+      "shotsC": 0,
+      "chargeHits": 0,
+      "chargeWasted": 0,
+      "dmgN": 491.8979236119997,
+      "dmgC": 0,
+      "dmgBall": 0,
+      "dmgSplash": 369.645830292,
+      "dmgOther": 371.08801543200065,
+      "overheats": 0,
+      "coolT": 0,
+      "megas": 2,
+      "rerolls": 0,
+      "upgrades": [],
+      "bossPhases": {},
+      "tProg": 23.866666666666593,
+      "tActive": 27.449999999999722,
+      "workHp": 99,
+      "beUnit": 2839,
+      "dmgSurge": 987.0846351560012,
+      "dmgCat": {
+       "vessel": 243.07921581600132,
+       "matchup": 186.6046326999986
+      },
+      "surgeBy": {
+       "kills": 0.8400000000000004,
+       "momentum": 0.25600000000000017,
+       "aurora": 0.6750000000000005,
+       "reactive": 0.15,
+       "wasted": 0.041000000000001036,
+       "wardOverflow": 0.12
+      },
+      "shieldBy": {
+       "guard": 1,
+       "reactive": 1,
+       "rescue": 1,
+       "regen": 1
+      },
+      "lifeBy": {
+       "aegisX": 1
+      },
+      "dropsBy": {
+       "wide": 5,
+       "draco": 2,
+       "fire": 2
+      },
+      "dmgRelic": 359.3682306640001,
+      "objective": "undercard",
+      "objectiveDone": false,
+      "intercepts": 13,
+      "killsRenew": 100
+     }
+    ]
+   }
+  },
+  {
+   "name": "A-sweep-J24",
+   "group": "A",
+   "ok": true,
+   "opts": {
+    "level": 24,
+    "mode": "junkie",
+    "diff": "normal",
+    "seed": "BASE-J-24",
+    "starter": "fire",
+    "upg": "arsenal:4,aegis:4,surge:3,impact:2"
+   },
+   "affinity": null,
+   "stacksGranted": null,
+   "buildAtStart": {
+    "path": {
+     "impact": 4,
+     "bond": 4,
+     "prism": 2,
+     "aegis": 4,
+     "surge": 4,
+     "arsenal": 4
+    },
+    "web": [
+     "heavy",
+     "magnetize",
+     "bond",
+     "attune",
+     "guard",
+     "momentum",
+     "singularity",
+     "reactive",
+     "demo",
+     "pulse",
+     "fortune",
+     "impactX",
+     "amplify",
+     "bulwark",
+     "aurora",
+     "shepherd",
+     "rally",
+     "blaze",
+     "revive",
+     "coolant",
+     "calibrated",
+     "intercept",
+     "salvage",
+     "twin",
+     "hyper",
+     "wide",
+     "aegisX",
+     "megaX"
+    ],
+    "stacks": {}
+   },
+   "buildAtEnd": {
+    "path": {
+     "impact": 4,
+     "bond": 4,
+     "prism": 2,
+     "aegis": 4,
+     "surge": 4,
+     "arsenal": 4
+    }
+   },
+   "cleared": true,
+   "endReason": "cleared",
+   "simT": 66.12,
+   "stall": null,
+   "finalState": "results",
+   "finalLevel": 25,
+   "lives": 3,
+   "kills": 8,
+   "botError": null,
+   "pageErrors": [],
+   "wallMs": 2687,
+   "report": {
+    "generated": "2026-12-13T01:59:30.126Z",
+    "build": "wavebreaker-dev-report-v2",
+    "run": {
+     "mode": "junkie",
+     "preset": "normal",
+     "starter": "fire",
+     "seed": "BASE-J-24",
+     "trial": true,
+     "daily": false,
+     "cheated": false,
+     "startLevel": 24,
+     "level": 25,
+     "state": "results",
+     "score": 120486,
+     "lives": "3/5",
+     "playT": 64.4,
+     "ended": null,
+     "lastDamage": "TIDE HEAVY ATTACK"
+    },
+    "totals": {
+     "kills": 8,
+     "damageTaken": 4,
+     "hitsByFamily": {
+      "shot/standard": 2,
+      "boss:toxic/heavy": 2
+     },
+     "shotsNormal": 229,
+     "shotsCharged": 14,
+     "chargeHits": 31,
+     "chargeWasted": 2,
+     "dmgNormal": 1913.4,
+     "dmgCharge": 1049.1,
+     "dmgBall": 0,
+     "dmgSplash": 1342,
+     "dmgOther": 693.2,
+     "overheats": 0,
+     "coolingTime": 0,
+     "absorbs": 6,
+     "deflects": 3,
+     "knockouts": 0,
+     "megas": 6,
+     "rerolls": 0,
+     "dmgRelic": 1427.3,
+     "dmgSurgeWindow": 5085.6,
+     "playTime": 64.4,
+     "progressTime": 64,
+     "activeThreatTime": 64,
+     "workHp": 6419,
+     "bossEquivalents": 2.26,
+     "dmgByCategory": {
+      "vessel": 796.971,
+      "matchup": 3202.833,
+      "guard": -356.011,
+      "window": 41.693
+     },
+     "surgeBySource": {
+      "momentum": 0.656,
+      "bossHits": 1.508,
+      "aurora": 3.855,
+      "kills": 0.04,
+      "wasted": 0.205,
+      "reactive": 0.15,
+      "wardOverflow": 0.04
+     },
+     "shieldsBySource": {
+      "guard": 1,
+      "reactive": 2,
+      "regen": 3
+     },
+     "livesBySource": {
+      "aegisX": 2,
+      "potion": 1
+     },
+     "dropsByKey": {
+      "heal": 1,
+      "draco": 1
+     },
+     "killsRenewable": 0,
+     "channelsOpen": 2,
+     "channelsBroken": 2
+    },
+    "session": {
+     "restarts": 0,
+     "quits": 0
+    },
+    "chargeTelemetry": [
+     {
+      "pressMs": 0,
+      "fullS": null,
+      "strength": 1,
+      "resonant": true,
+      "fastFill": true,
+      "domains": {
+       "speed": 1,
+       "slow": false,
+       "chill": false,
+       "dramatic": false
+      },
+      "boltPxPerS": 900,
+      "cadenceMs": 23.4
+     },
+     {
+      "pressMs": 0,
+      "fullS": null,
+      "strength": 1,
+      "resonant": true,
+      "fastFill": true,
+      "domains": {
+       "speed": 1,
+       "slow": false,
+       "chill": false,
+       "dramatic": false
+      },
+      "boltPxPerS": 900,
+      "cadenceMs": 23.4
+     },
+     {
+      "pressMs": 0,
+      "fullS": null,
+      "strength": 1,
+      "resonant": true,
+      "fastFill": true,
+      "domains": {
+       "speed": 1,
+       "slow": false,
+       "chill": false,
+       "dramatic": false
+      },
+      "boltPxPerS": 900,
+      "cadenceMs": 23.4
+     },
+     {
+      "pressMs": 0,
+      "fullS": null,
+      "strength": 1,
+      "resonant": true,
+      "fastFill": true,
+      "domains": {
+       "speed": 1,
+       "slow": false,
+       "chill": false,
+       "dramatic": false
+      },
+      "boltPxPerS": 900,
+      "cadenceMs": 23.4
+     },
+     {
+      "pressMs": 0,
+      "fullS": null,
+      "strength": 1,
+      "resonant": true,
+      "fastFill": true,
+      "domains": {
+       "speed": 1,
+       "slow": false,
+       "chill": false,
+       "dramatic": false
+      },
+      "boltPxPerS": 900,
+      "cadenceMs": 23.4
+     },
+     {
+      "pressMs": 0,
+      "fullS": null,
+      "strength": 1,
+      "resonant": true,
+      "fastFill": true,
+      "domains": {
+       "speed": 1,
+       "slow": false,
+       "chill": false,
+       "dramatic": false
+      },
+      "boltPxPerS": 900,
+      "cadenceMs": 23.4
+     },
+     {
+      "pressMs": 0,
+      "fullS": null,
+      "strength": 1,
+      "resonant": true,
+      "fastFill": true,
+      "domains": {
+       "speed": 1,
+       "slow": false,
+       "chill": false,
+       "dramatic": false
+      },
+      "boltPxPerS": 900,
+      "cadenceMs": 23.4
+     },
+     {
+      "pressMs": 0,
+      "fullS": null,
+      "strength": 1,
+      "resonant": true,
+      "fastFill": true,
+      "domains": {
+       "speed": 1,
+       "slow": false,
+       "chill": false,
+       "dramatic": false
+      },
+      "boltPxPerS": 900,
+      "cadenceMs": 23.4
+     },
+     {
+      "pressMs": 0,
+      "fullS": null,
+      "strength": 1,
+      "resonant": true,
+      "fastFill": true,
+      "domains": {
+       "speed": 1,
+       "slow": false,
+       "chill": false,
+       "dramatic": false
+      },
+      "boltPxPerS": 900,
+      "cadenceMs": 24.3
+     },
+     {
+      "pressMs": 0,
+      "fullS": null,
+      "strength": 1,
+      "resonant": true,
+      "fastFill": true,
+      "domains": {
+       "speed": 1,
+       "slow": false,
+       "chill": false,
+       "dramatic": false
+      },
+      "boltPxPerS": 900,
+      "cadenceMs": 24.3
+     },
+     {
+      "pressMs": 0,
+      "fullS": null,
+      "strength": 1,
+      "resonant": true,
+      "fastFill": true,
+      "domains": {
+       "speed": 1,
+       "slow": false,
+       "chill": false,
+       "dramatic": false
+      },
+      "boltPxPerS": 900,
+      "cadenceMs": 24.3
+     },
+     {
+      "pressMs": 0,
+      "fullS": null,
+      "strength": 1,
+      "resonant": true,
+      "fastFill": true,
+      "domains": {
+       "speed": 1,
+       "slow": false,
+       "chill": false,
+       "dramatic": false
+      },
+      "boltPxPerS": 900,
+      "cadenceMs": 24.3
+     },
+     {
+      "pressMs": 0,
+      "fullS": null,
+      "strength": 1,
+      "resonant": true,
+      "fastFill": true,
+      "domains": {
+       "speed": 1,
+       "slow": false,
+       "chill": false,
+       "dramatic": false
+      },
+      "boltPxPerS": 900,
+      "cadenceMs": 24.3
+     },
+     {
+      "pressMs": 0,
+      "fullS": null,
+      "strength": 1,
+      "resonant": true,
+      "fastFill": true,
+      "domains": {
+       "speed": 1,
+       "slow": false,
+       "chill": false,
+       "dramatic": false
+      },
+      "boltPxPerS": 900,
+      "cadenceMs": 24.3
+     }
+    ],
+    "timeDomains": {
+     "settings": 1,
+     "hostile": 1,
+     "cinematic": 1,
+     "weapon": 1
+    },
+    "upgrades": [],
+    "offers": [],
+    "levels": [
+     {
+      "lv": 24,
+      "region": 8,
+      "stage": 3,
+      "t": 64.44999999999763,
+      "cleared": true,
+      "kills": 8,
+      "knockout": false,
+      "dmgInBy": {
+       "shot/standard": 2,
+       "boss:toxic/heavy": 2
+      },
+      "hits": [
+       {
+        "t": 17.4,
+        "cause": "GROVE ATTACK",
+        "type": "grass",
+        "boss": false
+       },
+       {
+        "t": 19.4,
+        "cause": "TIDE HEAVY ATTACK",
+        "kind": "toxic",
+        "cls": "heavy",
+        "type": "dragon",
+        "species": 880,
+        "boss": true
+       },
+       {
+        "t": 41.7,
+        "cause": "GROVE ATTACK",
+        "type": "grass",
+        "boss": false
+       },
+       {
+        "t": 61,
+        "cause": "TIDE HEAVY ATTACK",
+        "kind": "toxic",
+        "cls": "heavy",
+        "type": "dragon",
+        "species": 880,
+        "boss": true
+       }
+      ],
+      "absorbs": 6,
+      "deflects": 3,
+      "shotsN": 229,
+      "shotsC": 14,
+      "chargeHits": 31,
+      "chargeWasted": 2,
+      "dmgN": 1913.4254200198393,
+      "dmgC": 1049.0965260535152,
+      "dmgBall": 0,
+      "dmgSplash": 1341.9937763911992,
+      "dmgOther": 693.2178560400041,
+      "overheats": 0,
+      "coolT": 0,
+      "megas": 6,
+      "rerolls": 0,
+      "upgrades": [],
+      "bossPhases": {
+       "Omega Seraph P1": 62.6
+      },
+      "tProg": 63.99999999999765,
+      "tActive": 63.99999999999765,
+      "workHp": 6419,
+      "beUnit": 2839,
+      "dmgSurge": 5085.574073298495,
+      "dmgCat": {
+       "vessel": 796.9714847803397,
+       "matchup": 3202.8327081633115,
+       "guard": -356.01066152109394,
+       "window": 41.69327702400002
+      },
+      "surgeBy": {
+       "momentum": 0.6560000000000005,
+       "bossHits": 1.5080000000000011,
+       "aurora": 3.8550000000000098,
+       "kills": 0.04,
+       "wasted": 0.20500000000000318,
+       "reactive": 0.15,
+       "wardOverflow": 0.04
+      },
+      "shieldBy": {
+       "guard": 1,
+       "reactive": 2,
+       "regen": 3
+      },
+      "lifeBy": {
+       "aegisX": 2,
+       "potion": 1
+      },
+      "dropsBy": {
+       "heal": 1,
+       "draco": 1
+      },
+      "resonants": 14,
+      "dmgRelic": 1427.2664214954498,
+      "intercepts": 67,
+      "attuneAt": [
+       26.9
+      ],
+      "channelsOpen": 2,
+      "channelsBroken": 2,
+      "resCapped": 4.4,
+      "finaleFormat": "raid",
+      "finaleBeatT": {
+       "assembly": 3.4,
+       "crown": 11.2,
+       "window": 49.9
+      },
+      "finaleCounters": {
+       "freed": 1,
+       "segmentsBroken": 2
+      },
+      "finaleMastery": "countered"
+     }
+    ]
+   }
+  },
+  {
+   "name": "A-sweep-J25",
+   "group": "A",
+   "ok": true,
+   "opts": {
+    "level": 25,
+    "mode": "junkie",
+    "diff": "normal",
+    "seed": "BASE-J-25",
+    "starter": "fire",
+    "upg": "arsenal:4,aegis:4,surge:3,impact:2"
+   },
+   "affinity": null,
+   "stacksGranted": null,
+   "buildAtStart": {
+    "path": {
+     "surge": 4,
+     "prism": 4,
+     "aegis": 4,
+     "impact": 3,
+     "arsenal": 4,
+     "bond": 4
+    },
+    "web": [
+     "momentum",
+     "attune",
+     "guard",
+     "heavy",
+     "coolant",
+     "aurora",
+     "rally",
+     "amplify",
+     "reactive",
+     "calibrated",
+     "transfuse",
+     "blaze",
+     "magnetize",
+     "bond",
+     "salvage",
+     "prismX",
+     "fortune",
+     "ascension",
+     "revive",
+     "megaX",
+     "bulwark",
+     "intercept",
+     "formation",
+     "singularity",
+     "twin",
+     "hyper",
+     "wide",
+     "aegisX",
+     "demo",
+     "pulse"
+    ],
+    "stacks": {}
+   },
+   "buildAtEnd": {
+    "path": {
+     "surge": 4,
+     "prism": 4,
+     "aegis": 4,
+     "impact": 3,
+     "arsenal": 4,
+     "bond": 4
+    }
+   },
+   "cleared": true,
+   "endReason": "cleared",
+   "simT": 54.72,
+   "stall": null,
+   "finalState": "results",
+   "finalLevel": 26,
+   "lives": 5,
+   "kills": 170,
+   "botError": null,
+   "pageErrors": [],
+   "wallMs": 1516,
+   "report": {
+    "generated": "2026-12-13T01:59:31.602Z",
+    "build": "wavebreaker-dev-report-v2",
+    "run": {
+     "mode": "junkie",
+     "preset": "normal",
+     "starter": "fire",
+     "seed": "BASE-J-25",
+     "trial": true,
+     "daily": false,
+     "cheated": false,
+     "startLevel": 25,
+     "level": 26,
+     "state": "results",
+     "score": 1584171,
+     "lives": "5/5",
+     "playT": 53.2,
+     "ended": null,
+     "lastDamage": "MISSED BALL"
+    },
+    "totals": {
+     "kills": 170,
+     "damageTaken": 0,
+     "hitsByFamily": {},
+     "shotsNormal": 221,
+     "shotsCharged": 1,
+     "chargeHits": 3,
+     "chargeWasted": 0,
+     "dmgNormal": 1201.6,
+     "dmgCharge": 29,
+     "dmgBall": 0,
+     "dmgSplash": 844.9,
+     "dmgOther": 331.1,
+     "overheats": 0,
+     "coolingTime": 0,
+     "absorbs": 0,
+     "deflects": 0,
+     "knockouts": 0,
+     "megas": 4,
+     "rerolls": 0,
+     "dmgRelic": 815.4,
+     "dmgSurgeWindow": 1684.3,
+     "playTime": 53.2,
+     "progressTime": 42.7,
+     "activeThreatTime": 46.6,
+     "workHp": 96,
+     "bossEquivalents": 0.08,
+     "dmgByCategory": {
+      "vessel": 349.146,
+      "matchup": 1312.08
+     },
+     "surgeBySource": {
+      "kills": 1.42,
+      "momentum": 0.604,
+      "aurora": 1.95,
+      "wasted": 0.094,
+      "wardOverflow": 0.12
+     },
+     "shieldsBySource": {
+      "guard": 1,
+      "reactive": 1,
+      "regen": 2
+     },
+     "livesBySource": {
+      "aegisX": 1
+     },
+     "dropsByKey": {
+      "star": 8,
+      "wide": 5,
+      "shield": 2
+     },
+     "killsRenewable": 160,
+     "channelsOpen": 0,
+     "channelsBroken": 0
+    },
+    "session": {
+     "restarts": 0,
+     "quits": 0
+    },
+    "chargeTelemetry": [
+     {
+      "pressMs": 0,
+      "fullS": null,
+      "strength": 1,
+      "resonant": true,
+      "fastFill": true,
+      "domains": {
+       "speed": 1,
+       "slow": false,
+       "chill": false,
+       "dramatic": false
+      },
+      "boltPxPerS": 900,
+      "cadenceMs": 24.1
+     }
+    ],
+    "timeDomains": {
+     "settings": 1,
+     "hostile": 1,
+     "cinematic": 1,
+     "weapon": 1
+    },
+    "upgrades": [],
+    "offers": [
+     {
+      "lv": 26,
+      "keys": [
+       "rescue",
+       "impact",
+       "stack:ice",
+       "stack:bell"
+      ]
+     }
+    ],
+    "levels": [
+     {
+      "lv": 25,
+      "region": 9,
+      "stage": 1,
+      "t": 53.24999999999826,
+      "cleared": true,
+      "kills": 170,
+      "knockout": false,
+      "dmgInBy": {},
+      "hits": [],
+      "absorbs": 0,
+      "deflects": 0,
+      "shotsN": 221,
+      "shotsC": 1,
+      "chargeHits": 3,
+      "chargeWasted": 0,
+      "dmgN": 1201.572542864,
+      "dmgC": 29,
+      "dmgBall": 0,
+      "dmgSplash": 844.8802581759993,
+      "dmgOther": 331.1073008800001,
+      "overheats": 0,
+      "coolT": 0,
+      "megas": 4,
+      "rerolls": 0,
+      "upgrades": [],
+      "bossPhases": {},
+      "tProg": 42.749999999998856,
+      "tActive": 46.649999999998634,
+      "workHp": 96,
+      "beUnit": 1233,
+      "dmgSurge": 1684.3066292000012,
+      "dmgCat": {
+       "vessel": 349.14553836000016,
+       "matchup": 1312.0804173824026
+      },
+      "surgeBy": {
+       "kills": 1.4200000000000008,
+       "momentum": 0.6040000000000004,
+       "aurora": 1.9499999999999946,
+       "wasted": 0.0940000000000023,
+       "wardOverflow": 0.12
+      },
+      "shieldBy": {
+       "guard": 1,
+       "reactive": 1,
+       "regen": 2
+      },
+      "lifeBy": {
+       "aegisX": 1
+      },
+      "dropsBy": {
+       "star": 8,
+       "wide": 5,
+       "shield": 2
+      },
+      "resonants": 1,
+      "dmgRelic": 815.43989808,
+      "intercepts": 54,
+      "killsRenew": 160,
+      "attuneAt": [
+       14.5
+      ],
+      "resCapped": 171,
+      "roundAt": [
+       23.7,
+       41.9
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "A-sweep-J26",
+   "group": "A",
+   "ok": true,
+   "opts": {
+    "level": 26,
+    "mode": "junkie",
+    "diff": "normal",
+    "seed": "BASE-J-26",
+    "starter": "fire",
+    "upg": "arsenal:4,aegis:4,surge:3,impact:2"
+   },
+   "affinity": null,
+   "stacksGranted": null,
+   "buildAtStart": {
+    "path": {
+     "aegis": 4,
+     "bond": 3,
+     "impact": 4,
+     "surge": 4,
+     "prism": 2,
+     "arsenal": 4
+    },
+    "web": [
+     "guard",
+     "magnetize",
+     "heavy",
+     "momentum",
+     "bulwark",
+     "rally",
+     "attune",
+     "singularity",
+     "wide",
+     "amplify",
+     "blaze",
+     "megaX",
+     "rescue",
+     "reactive",
+     "immortal",
+     "aegisX",
+     "aurora",
+     "demo",
+     "pulse",
+     "bond",
+     "cataclysm",
+     "coolant",
+     "salvage",
+     "calibrated",
+     "fortune",
+     "intercept",
+     "twin",
+     "hyper",
+     "impactX"
+    ],
+    "stacks": {}
+   },
+   "buildAtEnd": {
+    "path": {
+     "aegis": 4,
+     "bond": 3,
+     "impact": 4,
+     "surge": 4,
+     "prism": 2,
+     "arsenal": 4
+    }
+   },
+   "cleared": true,
+   "endReason": "cleared",
+   "simT": 44.92,
+   "stall": null,
+   "finalState": "results",
+   "finalLevel": 27,
+   "lives": 5,
+   "kills": 171,
+   "botError": null,
+   "pageErrors": [],
+   "wallMs": 1249,
+   "report": {
+    "generated": "2026-12-13T01:59:32.899Z",
+    "build": "wavebreaker-dev-report-v2",
+    "run": {
+     "mode": "junkie",
+     "preset": "normal",
+     "starter": "fire",
+     "seed": "BASE-J-26",
+     "trial": true,
+     "daily": false,
+     "cheated": false,
+     "startLevel": 26,
+     "level": 27,
+     "state": "results",
+     "score": 319856,
+     "lives": "5/5",
+     "playT": 44.3,
+     "ended": null,
+     "lastDamage": "MISSED BALL"
+    },
+    "totals": {
+     "kills": 171,
+     "damageTaken": 0,
+     "hitsByFamily": {},
+     "shotsNormal": 187,
+     "shotsCharged": 1,
+     "chargeHits": 3,
+     "chargeWasted": 0,
+     "dmgNormal": 967.5,
+     "dmgCharge": 11.5,
+     "dmgBall": 0,
+     "dmgSplash": 989.8,
+     "dmgOther": 312.9,
+     "overheats": 0,
+     "coolingTime": 0,
+     "absorbs": 1,
+     "deflects": 0,
+     "knockouts": 0,
+     "megas": 4,
+     "rerolls": 0,
+     "dmgRelic": 960.4,
+     "dmgSurgeWindow": 1952.5,
+     "playTime": 44.3,
+     "progressTime": 33.8,
+     "activeThreatTime": 36.5,
+     "workHp": 115,
+     "bossEquivalents": 0.09,
+     "dmgByCategory": {
+      "vessel": 348.933,
+      "matchup": 1690.637
+     },
+     "surgeBySource": {
+      "momentum": 0.38,
+      "kills": 1.4,
+      "aurora": 2.58,
+      "wasted": 0.48,
+      "wardOverflow": 0.12
+     },
+     "shieldsBySource": {
+      "guard": 1,
+      "reactive": 1,
+      "rescue": 1,
+      "regen": 1
+     },
+     "livesBySource": {},
+     "dropsByKey": {
+      "draco": 2
+     },
+     "killsRenewable": 160,
+     "channelsOpen": 0,
+     "channelsBroken": 0
+    },
+    "session": {
+     "restarts": 0,
+     "quits": 0
+    },
+    "chargeTelemetry": [
+     {
+      "pressMs": 0,
+      "fullS": null,
+      "strength": 1,
+      "resonant": true,
+      "fastFill": true,
+      "domains": {
+       "speed": 1,
+       "slow": false,
+       "chill": false,
+       "dramatic": false
+      },
+      "boltPxPerS": 900,
+      "cadenceMs": 24.1
+     }
+    ],
+    "timeDomains": {
+     "settings": 1,
+     "hostile": 1,
+     "cinematic": 1,
+     "weapon": 1
+    },
+    "upgrades": [],
+    "offers": [
+     {
+      "lv": 27,
+      "keys": [
+       "bond",
+       "prism",
+       "stack:orb",
+       "stack:ice"
+      ]
+     }
+    ],
+    "levels": [
+     {
+      "lv": 26,
+      "region": 9,
+      "stage": 2,
+      "t": 44.26666666666544,
+      "cleared": true,
+      "kills": 171,
+      "knockout": false,
+      "dmgInBy": {},
+      "hits": [],
+      "absorbs": 1,
+      "deflects": 0,
+      "shotsN": 187,
+      "shotsC": 1,
+      "chargeHits": 3,
+      "chargeWasted": 0,
+      "dmgN": 967.5461630319995,
+      "dmgC": 11.468554687499998,
+      "dmgBall": 0,
+      "dmgSplash": 989.8087007519998,
+      "dmgOther": 312.93520641600077,
+      "overheats": 0,
+      "coolT": 0,
+      "megas": 4,
+      "rerolls": 0,
+      "upgrades": [],
+      "bossPhases": {},
+      "tProg": 33.76666666666603,
+      "tActive": 36.46666666666588,
+      "workHp": 115,
+      "beUnit": 1233,
+      "dmgSurge": 1952.461425239999,
+      "dmgCat": {
+       "vessel": 348.93311194199947,
+       "matchup": 1690.6370321439042
+      },
+      "surgeBy": {
+       "momentum": 0.3800000000000003,
+       "kills": 1.4000000000000008,
+       "aurora": 2.579999999999999,
+       "wasted": 0.48000000000000087,
+       "wardOverflow": 0.12
+      },
+      "shieldBy": {
+       "guard": 1,
+       "reactive": 1,
+       "rescue": 1,
+       "regen": 1
+      },
+      "lifeBy": {},
+      "dropsBy": {
+       "draco": 2
+      },
+      "resonants": 1,
+      "dmgRelic": 960.3545751125001,
+      "killsRenew": 160,
+      "intercepts": 14,
+      "attuneAt": [
+       12.7
+      ],
+      "resCapped": 175.5,
+      "roundAt": [
+       20.7,
+       34.7
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "A-sweep-J27",
+   "group": "A",
+   "ok": true,
+   "opts": {
+    "level": 27,
+    "mode": "junkie",
+    "diff": "normal",
+    "seed": "BASE-J-27",
+    "starter": "fire",
+    "upg": "arsenal:4,aegis:4,surge:3,impact:2"
+   },
+   "affinity": null,
+   "stacksGranted": null,
+   "buildAtStart": {
+    "path": {
+     "bond": 4,
+     "aegis": 4,
+     "impact": 3,
+     "arsenal": 4,
+     "prism": 4,
+     "surge": 4
+    },
+    "web": [
+     "magnetize",
+     "guard",
+     "bulwark",
+     "heavy",
+     "coolant",
+     "rescue",
+     "intercept",
+     "bond",
+     "calibrated",
+     "attune",
+     "fortune",
+     "revive",
+     "momentum",
+     "salvage",
+     "amplify",
+     "twin",
+     "transfuse",
+     "rally",
+     "acewing",
+     "aurora",
+     "chorus",
+     "singularity",
+     "prismX",
+     "blaze",
+     "reactive",
+     "wide",
+     "hyper",
+     "aegisX",
+     "megaX",
+     "demo",
+     "pulse"
+    ],
+    "stacks": {}
+   },
+   "buildAtEnd": {
+    "path": {
+     "bond": 4,
+     "aegis": 4,
+     "impact": 3,
+     "arsenal": 4,
+     "prism": 4,
+     "surge": 4
+    }
+   },
+   "cleared": true,
+   "endReason": "cleared",
+   "simT": 47.63,
+   "stall": null,
+   "finalState": "results",
+   "finalLevel": 28,
+   "lives": 5,
+   "kills": 20,
+   "botError": null,
+   "pageErrors": [],
+   "wallMs": 1539,
+   "report": {
+    "generated": "2026-12-13T01:59:34.434Z",
+    "build": "wavebreaker-dev-report-v2",
+    "run": {
+     "mode": "junkie",
+     "preset": "normal",
+     "starter": "fire",
+     "seed": "BASE-J-27",
+     "trial": true,
+     "daily": false,
+     "cheated": false,
+     "startLevel": 27,
+     "level": 28,
+     "state": "results",
+     "score": 25373,
+     "lives": "5/5",
+     "playT": 43.9,
+     "ended": null,
+     "lastDamage": "GROVE HEAVY ATTACK"
+    },
+    "totals": {
+     "kills": 20,
+     "damageTaken": 1,
+     "hitsByFamily": {
+      "boss:mochi/heavy": 1
+     },
+     "shotsNormal": 148,
+     "shotsCharged": 11,
+     "chargeHits": 10,
+     "chargeWasted": 1,
+     "dmgNormal": 1173.7,
+     "dmgCharge": 193.5,
+     "dmgBall": 0,
+     "dmgSplash": 235.5,
+     "dmgOther": 289.9,
+     "overheats": 0,
+     "coolingTime": 0,
+     "absorbs": 6,
+     "deflects": 2,
+     "knockouts": 0,
+     "megas": 3,
+     "rerolls": 0,
+     "dmgRelic": 347.3,
+     "dmgSurgeWindow": 1632.3,
+     "playTime": 43.9,
+     "progressTime": 43,
+     "activeThreatTime": 43.9,
+     "workHp": 2859,
+     "bossEquivalents": 2.32,
+     "dmgByCategory": {
+      "vessel": 283.161,
+      "guard": 1.14,
+      "matchup": 729.452,
+      "window": 26.375
+     },
+     "surgeBySource": {
+      "aurora": 1.185,
+      "momentum": 0.404,
+      "kills": 0.04,
+      "reactive": 0.45,
+      "wasted": 0.047,
+      "bossHits": 0.92,
+      "wardOverflow": 0.12
+     },
+     "shieldsBySource": {
+      "guard": 1,
+      "rescue": 2,
+      "regen": 2,
+      "reactive": 1
+     },
+     "livesBySource": {
+      "aegisX": 2
+     },
+     "dropsByKey": {
+      "draco": 1,
+      "star": 1
+     },
+     "killsRenewable": 0,
+     "channelsOpen": 2,
+     "channelsBroken": 1
+    },
+    "session": {
+     "restarts": 0,
+     "quits": 0
+    },
+    "chargeTelemetry": [
+     {
+      "pressMs": 0,
+      "fullS": null,
+      "strength": 1,
+      "resonant": true,
+      "fastFill": true,
+      "domains": {
+       "speed": 1,
+       "slow": false,
+       "chill": false,
+       "dramatic": false
+      },
+      "boltPxPerS": 900,
+      "cadenceMs": 24.1
+     },
+     {
+      "pressMs": 0,
+      "fullS": null,
+      "strength": 1,
+      "resonant": true,
+      "fastFill": true,
+      "domains": {
+       "speed": 1,
+       "slow": false,
+       "chill": false,
+       "dramatic": false
+      },
+      "boltPxPerS": 900,
+      "cadenceMs": 24.1
+     },
+     {
+      "pressMs": 0,
+      "fullS": null,
+      "strength": 1,
+      "resonant": true,
+      "fastFill": true,
+      "domains": {
+       "speed": 1,
+       "slow": false,
+       "chill": false,
+       "dramatic": false
+      },
+      "boltPxPerS": 900,
+      "cadenceMs": 24.1
+     },
+     {
+      "pressMs": 0,
+      "fullS": null,
+      "strength": 1,
+      "resonant": true,
+      "fastFill": true,
+      "domains": {
+       "speed": 1,
+       "slow": false,
+       "chill": false,
+       "dramatic": false
+      },
+      "boltPxPerS": 900,
+      "cadenceMs": 24.1
+     },
+     {
+      "pressMs": 0,
+      "fullS": null,
+      "strength": 1,
+      "resonant": true,
+      "fastFill": true,
+      "domains": {
+       "speed": 1,
+       "slow": false,
+       "chill": false,
+       "dramatic": false
+      },
+      "boltPxPerS": 900,
+      "cadenceMs": 24.1
+     },
+     {
+      "pressMs": 0,
+      "fullS": null,
+      "strength": 1,
+      "resonant": true,
+      "fastFill": true,
+      "domains": {
+       "speed": 1,
+       "slow": false,
+       "chill": false,
+       "dramatic": false
+      },
+      "boltPxPerS": 900,
+      "cadenceMs": 24.1
+     },
+     {
+      "pressMs": 0,
+      "fullS": null,
+      "strength": 1,
+      "resonant": true,
+      "fastFill": true,
+      "domains": {
+       "speed": 1,
+       "slow": false,
+       "chill": false,
+       "dramatic": false
+      },
+      "boltPxPerS": 900,
+      "cadenceMs": 24.1
+     },
+     {
+      "pressMs": 0,
+      "fullS": null,
+      "strength": 1,
+      "resonant": true,
+      "fastFill": true,
+      "domains": {
+       "speed": 1,
+       "slow": false,
+       "chill": false,
+       "dramatic": false
+      },
+      "boltPxPerS": 900,
+      "cadenceMs": 24.1
+     },
+     {
+      "pressMs": 0,
+      "fullS": null,
+      "strength": 1,
+      "resonant": true,
+      "fastFill": true,
+      "domains": {
+       "speed": 1,
+       "slow": false,
+       "chill": false,
+       "dramatic": false
+      },
+      "boltPxPerS": 900,
+      "cadenceMs": 24.1
+     },
+     {
+      "pressMs": 0,
+      "fullS": null,
+      "strength": 1,
+      "resonant": true,
+      "fastFill": true,
+      "domains": {
+       "speed": 1,
+       "slow": false,
+       "chill": false,
+       "dramatic": false
+      },
+      "boltPxPerS": 900,
+      "cadenceMs": 24
+     },
+     {
+      "pressMs": 0,
+      "fullS": null,
+      "strength": 1,
+      "resonant": true,
+      "fastFill": true,
+      "domains": {
+       "speed": 1,
+       "slow": false,
+       "chill": false,
+       "dramatic": false
+      },
+      "boltPxPerS": 900,
+      "cadenceMs": 24
+     }
+    ],
+    "timeDomains": {
+     "settings": 1,
+     "hostile": 1,
+     "cinematic": 1,
+     "weapon": 1
+    },
+    "upgrades": [],
+    "offers": [],
+    "levels": [
+     {
+      "lv": 27,
+      "region": 9,
+      "stage": 3,
+      "t": 43.93333333333212,
+      "cleared": true,
+      "kills": 20,
+      "knockout": false,
+      "dmgInBy": {
+       "boss:mochi/heavy": 1
+      },
+      "hits": [
+       {
+        "t": 40,
+        "cause": "GROVE HEAVY ATTACK",
+        "kind": "mochi",
+        "cls": "heavy",
+        "type": "poison",
+        "species": 981,
+        "boss": true
+       }
+      ],
+      "absorbs": 6,
+      "deflects": 2,
+      "shotsN": 148,
+      "shotsC": 11,
+      "chargeHits": 10,
+      "chargeWasted": 1,
+      "dmgN": 1173.668923578638,
+      "dmgC": 193.53716013095996,
+      "dmgBall": 0,
+      "dmgSplash": 235.5472179999999,
+      "dmgOther": 289.9145792904003,
+      "overheats": 0,
+      "coolT": 0,
+      "megas": 3,
+      "rerolls": 0,
+      "upgrades": [],
+      "bossPhases": {
+       "Aurelion Prime P1": 12.8,
+       "Aurelion Prime P2": 7.8,
+       "Marionne, the Hollow Crown P1": 6.1
+      },
+      "tProg": 43.03333333333217,
+      "tActive": 43.93333333333212,
+      "workHp": 2859,
+      "beUnit": 1233,
+      "dmgSurge": 1632.3462527924996,
+      "dmgCat": {
+       "vessel": 283.1611688460006,
+       "guard": 1.1403298036403093,
+       "matchup": 729.4519698463989,
+       "window": 26.375496000000012
+      },
+      "surgeBy": {
+       "aurora": 1.1849999999999996,
+       "momentum": 0.4040000000000003,
+       "kills": 0.04,
+       "reactive": 0.44999999999999996,
+       "wasted": 0.04700000000000193,
+       "bossHits": 0.9200000000000007,
+       "wardOverflow": 0.12
+      },
+      "shieldBy": {
+       "guard": 1,
+       "rescue": 2,
+       "regen": 2,
+       "reactive": 1
+      },
+      "lifeBy": {
+       "aegisX": 2
+      },
+      "dropsBy": {
+       "draco": 1,
+       "star": 1
+      },
+      "resonants": 11,
+      "dmgRelic": 347.33211899999986,
+      "intercepts": 23,
+      "attuneAt": [
+       31.6
+      ],
+      "channelsOpen": 2,
+      "channelsBroken": 1,
+      "resCapped": 6.6,
+      "finaleFormat": "chase",
+      "finaleBeatT": {
+       "route": 16,
+       "pursuit": 20.8,
+       "fusion": 7.2
+      },
+      "finaleCounters": {},
+      "finaleMastery": "clear"
+     }
+    ]
+   }
+  }
+ ],
+ "budgets": {
+  "fails": [
+   "A-sweep-J07: non-finale cleared in 14.1s (<19s floor)"
+  ],
+  "warns": [
+   "A-sweep-J05: 14.1s outside the 15–26s opening-act target band",
+   "A-sweep-J14: 24.5s outside the 26–48s mid-act target band",
+   "A-sweep-J16: 38.4s outside the 40–62s mid-act target band",
+   "A-sweep-J19: 44.8s outside the 48–80s late-act target band",
+   "A-sweep-J20: 37.7s outside the 48–80s late-act target band",
+   "A-sweep-J23: 29.2s outside the 34–65s late-act target band",
+   "A-sweep-J26: 44.3s outside the 48–80s late-act target band"
+  ]
+ }
+}

@@ -91,3 +91,47 @@ same seeds (`docs/baselines/matrix-elements-control*.json` and
   attributed here: the pacing change running in parallel describes the same
   sink as a drift bug that predates this work and bounds it. Re-check the
   continuous runs after the merge.
+
+## After the merge with the late rounds (2026-12-12)
+
+The merged build (`f0b78b2`: this change + pacing step 5) read RED on five
+budgets. Each was attributed with per-cell probes against three controls
+built from the same seeds — the commit before both, elements alone, rounds
+alone — and with the damage ledger split by attack element and target.
+Reports: `docs/baselines/MATRIX_BALANCE_FIX_REPORT.md` (full, GREEN) and
+`MATRIX_BALANCE_FIX_PHONE_REPORT.md`.
+
+| Red | Cause | Answer |
+|---|---|---|
+| L12 BLASTER 39.9s (floor 40) | Elements alone. Two seeds moved +0.9s and +4.6s (slower); the third — the documented knife-edge seed, 112.7s with a knockout before — now clears cleanly in 26.6s, so the median dropped from the middle seed to the low one. | Ring-skin work, realm 4: 0.85 → 0.95 |
+| L27 BLASTER 35.6s (floor 40) | Elements alone. BLASTER sends a rescue orb when much of the field resists the live attack, and the family rule answers the biggest family on screen — here TIDE, the Sovereign's own — with a STORM orb. STORM dealt 315-324 of the Sovereign's damage on the two clean seeds; it fell in 17s instead of 42s. (The orb's timing was read from the code, not traced.) | Ring-skin work, realm 9: 0.9 → 1.05 |
+| Path spread: arsenal 60.0s, prism 71.0s "dominant" | The interaction, read off ONE seed. That seed put impact / aegis / surge on slow branches (123 / 104 / 112s; their seven-seed medians are 83 / 94 / 85s), which lifted the family median to 104s. At seven seeds prism is ×0.91 — never dominant. Arsenal is ×0.73: its own time did not move (57 → 60s), the others' did, because EMBER no longer doubles against the steel Paladin they duel, and late boss work is up 25%. | Seven seeds per path, medians; arsenal's floor −30% (warns at −25%). No path number changed. |
+| A knockout attempt of 159.8s (rail 150) | The interaction, on the NO-PARTNER journey's raid. Not a broken resume: that build deals ~24 damage a second into a 5,700-point pool and its own CLEAR took 165s. Rounds alone already reached 143s. Cutting the raid's flight work to ×1.07 and ×1.0 over nine journeys each did not help (157s and 166s, moved to the chase). | Rail 150 → 180s (warning stays at 100s). |
+
+What changed in the game: `FINALE_WORK_MODE_RING` (state.js). On a skin with
+element families, BLASTER's realm-4 and realm-9 finales carry 12% and 17%
+more work. The shared table, and so the Pokémon edition, is untouched.
+After: L12 BLASTER 44.9 / 61.0 / 27.3s, L27 BLASTER 48.0 / 55.2 / 42.2s, no
+knockouts in either cell. BLASTER rush records on this skin are revision 2.
+
+PRISM was checked because the rule it bends changed. Seven-seed ratio to
+the family median: 1.16 before both changes, 1.08 with elements, 1.00 with
+rounds, 0.91 with both. In band throughout; its numbers are unchanged.
+
+Tried and dropped: teaching the rescue orb to ignore the circuit finale's
+neutral terminals (they are counted as "on screen") moved seven of 42 path
+cells, each by 7s or less, and no path's median — so it is not in.
+
+Known and not fixed here:
+
+- Weak journeys are long. Of nine continuous journeys on the merged build
+  three reach the 45-minute cap (none did on rounds alone); the NO-PARTNER
+  seed spends 170-220s on each three-round stage of realms 8-9.
+- Phone stage 7 clears in 14.1s on its committed seed (floor 19). Six more
+  seeds read 16-40s here and 13-20s on rounds alone, so it is the stage on
+  a phone, not the elements; the sweep is byte-identical to the merge.
+- Late finale cells do not answer small work changes in a straight line
+  (L15 flight work 1.25 → 1.15 made the three-seed cell longer). The
+  flight-finale targets still warn at L3, L6, L15 and L18 (48-57s against
+  60-100s) and the mode ratio at L9 and L18; none were tuned.
+

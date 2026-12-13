@@ -8116,6 +8116,13 @@ window.requestAnimationFrame = function () { return 0; };
       assert(typeLabel(a) === a.toUpperCase() && typeGlyph(a) === a && typeFamily(a) === null, 'classic label/glyph drifted for ' + a);
     }
     assert(typeLine('fire') === 'FIRE TYPE' && drawFamBadge(ctx, 'fire', 10, 10, 8, 0) === false, 'classic identity line / no badge');
+    // the ring's own finale work (balance fix): a skin without families
+    // reads the shared BLASTER row untouched, and its rush records stay rev 1
+    { const gm0 = G.mode; G.mode = 'blaster';
+      assert(FINALE_WORK_MODE.blaster[3] === 0.85 && FINALE_WORK_MODE.blaster[8] === 0.9, 'the shared BLASTER work row moved');
+      for (let r = 0; r < 9; r++) assert(finaleWorkMode(r) === FINALE_WORK_MODE.blaster[r], 'classic BLASTER finale work drifted at realm ' + (r + 1));
+      assert(rushRev('blaster') === 1 && rushRev('junkie') === 2, 'classic rush revisions drifted');
+      G.mode = gm0; }
     let badges = 0, gold = 0, grey = 0, draws = 0, hashA, hashB;
     try {
       SKIN = SKINS.aetherfall;
@@ -8146,6 +8153,17 @@ window.requestAnimationFrame = function () { return 0; };
         if (fa === fd) assert(!typeBeats(a, d) && !typeResists(a, d), 'same element must be even: ' + a + '/' + d);
       }
       assert(typeLabel('ghost') === 'STORM' && typeLabel('fire') === 'EMBER' && typeWord() === 'ELEMENT', 'the lexicon must speak the five elements');
+      // …and a family skin prices BLASTER's exact rescue orb into two finales
+      // (FINALE_WORK_MODE_RING) — those two only, BLASTER only
+      for (const md of ['classic', 'blaster', 'junkie']) {
+        G.mode = md;
+        for (let r = 0; r < 9; r++) {
+          const want = md === 'blaster' && r === 3 ? 0.95 : md === 'blaster' && r === 8 ? 1.05 : FINALE_WORK_MODE[md][r];
+          assert(finaleWorkMode(r) === want, 'ring finale work wrong: ' + md + ' realm ' + (r + 1));
+        }
+      }
+      assert(rushRev('blaster') === 2 && rushRev('junkie') === 2 && rushRev('classic') === 1, 'ring rush revisions');
+      G.mode = 'junkie';
       assert(typeLine('fire') === 'EMBER · BEATS GROVE' && typeGlyph('dragon') === 'tide', 'identity line / glyph');
       assert(typeBeatsList('steel').join() === 'grass' && typeWeakList('steel').join() === 'water' && typeCounters('bug').join() === 'fire',
         'family lists answer with ONE representative type');

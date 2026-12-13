@@ -72,9 +72,29 @@ const FINALE_WORK_MODE = {
   // do not; the cell median is 60-61s at all four.)
   junkie: [0.75, 0.75, 1, 1.3, 1.25, 1.25, 1.1, 1.15, 1.2],
 };
+// THE RING'S OWN WORK (balance fix, 2026-12-12; docs/ELEMENTS_PLAN.md "After
+// the merge"). On a five-element skin BLASTER's rescue orb is exact: the
+// walled modes send one when much of the field resists the live attack, and
+// the family rule answers "the biggest family on screen" — which on a
+// five-family ring is very often the Sovereign's own (the 18-type chart
+// answered the single most common TYPE). Measured on the fire benchmark: the realm-9 chase's Sovereign took 315-324 of its
+// damage from one STORM orb and fell in 17s instead of 42s (no-knockout
+// clears 33-36s where the 18-type build ran 49s); the realm-4 hourglass cell
+// lost its slow seed and read 39.9s. Both sat under BLASTER's 40s floor. The
+// ring is the cause, so the ring carries the work: these two entries REPLACE
+// the BLASTER row's on a family skin only (realm 4 0.85 → 0.95, realm 9
+// 0.9 → 1.05; measured after: 44.9 / 61.0 / 27.3s and 48.0 / 55.2 / 42.2s,
+// no knockouts). A skin without families — the pokemon edition — reads the
+// table above untouched. Retune WITH the row it overrides, never alone.
+const FINALE_WORK_MODE_RING = { blaster: { 3: 0.95, 8: 1.05 } };
+function finaleWorkMode(rIdx) {
+  const ring = elementFams() && FINALE_WORK_MODE_RING[G.mode];
+  if (ring && ring[rIdx] != null) return ring[rIdx];
+  return (FINALE_WORK_MODE[G.mode] || [])[rIdx] ?? 1;
+}
 function sovereignHp(rIdx, cycle) {
   const p = preset();
-  const modeMul = (FINALE_WORK_MODE[G.mode] || [])[rIdx] ?? 1;
+  const modeMul = finaleWorkMode(rIdx);
   // (tall phones: the 30% larger boss-class hitboxes land more of every
   // volley — measured over the 27 phone finale cells, 57.9s → 54.2s — so
   // the pool there carries +12% to hold the same fight length)
@@ -2230,7 +2250,7 @@ function buildLevel(lvl) {
       // coefficient as its Sovereign — early walled-mode ladders were paced
       // by wall chew (a 200s blaster L3 with only seven hits taken), late
       // ones by the same measured curves
-      const finWallMul = hasBoss && G.mode !== 'junkie' ? ((FINALE_WORK_MODE[G.mode] || [])[rIdx] ?? 1) : 1;
+      const finWallMul = hasBoss && G.mode !== 'junkie' ? finaleWorkMode(rIdx) : 1;
       // AFT-027: BREAKER ordinary walls carry their own durability curve
       // (classicWallMul) — the shared formula is nearly flat across the
       // journey while the ball's power is not, so realm 8–9 walls cleared in
@@ -3323,8 +3343,15 @@ function loadRushRecords() {
 // rev 2; a record from an earlier revision is still SHOWN (as an earlier
 // best) but the next complete rush replaces it instead of racing it. Bump a
 // mode's number whenever its FINALE_WORK × FINALE_WORK_MODE product moves.
+// (balance fix, 2026-12-12: on a five-element skin BLASTER's realm-4 and
+// realm-9 Sovereigns carry more work — FINALE_WORK_MODE_RING — so its
+// records there are rev 2 as well; a skin without families keeps rev 1.)
 const RUSH_REV = { junkie: 2 };
-function rushRev(mode) { return RUSH_REV[mode || SETTINGS.mode] || 1; }
+const RUSH_REV_RING = { blaster: 2 };
+function rushRev(mode) {
+  const m = mode || SETTINGS.mode;
+  return Math.max(RUSH_REV[m] || 1, (elementFams() && RUSH_REV_RING[m]) || 1);
+}
 function rushBest(mode, preset) {
   const r = loadRushRecords()[rushRecordKey(mode, preset)];
   if (!(r && typeof r === 'object' && +r.best > 0)) return null;
