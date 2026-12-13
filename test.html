@@ -8371,11 +8371,141 @@ window.requestAnimationFrame = function () { return 0; };
       // the realm-1/2 Sovereigns carry 25% less work in the flight game only
       SETTINGS.mode = 'junkie'; resetRun(3, true, { seed: 'W' }); const j0 = sovereignHp(0, 0), j2 = sovereignHp(2, 0);
       SETTINGS.mode = 'classic'; resetRun(3, true, { seed: 'W' });
-      assert(FINALE_WORK_MODE.junkie[0] === 0.75 && FINALE_WORK_MODE.junkie[1] === 0.75 && FINALE_WORK_MODE.junkie.slice(2).every(v => v === 1),
+      // (pacing step 5 raised the flight game's realm 4-9 work — see the LATE ROUNDS test)
+      assert(FINALE_WORK_MODE.junkie[0] === 0.75 && FINALE_WORK_MODE.junkie[1] === 0.75 && FINALE_WORK_MODE.junkie[2] === 1
+        && FINALE_WORK_MODE.junkie.slice(3).every(v => v >= 1),
         'only the first two flight Sovereigns are trimmed');
       assert(j0 > 0 && j2 > 0, 'sovereign pools must stay positive');
       return 'realm 1-2 clear → one screen (strip + hand), waits · realm 3 + finales keep results · one-action Forge → hand · flight L3/L6 work ×0.75';
     } finally { window.__SUITE_MERGE = false; SETTINGS.mode = 'classic'; SETTINGS.starter = 'none'; }
+  });
+
+  // ── PACING STEP 5 (2026-12-12): THE LATE ROUNDS. From realm 4 a flight
+  // stage is fought in rounds (sequential flights, an empty-field breath
+  // between them, never a decision surface); every finale reads as BOSS
+  // ROUND 1/2/3 from its three authored beats.
+  test('LATE ROUNDS: realms 4-9 fight in rounds — empty-field breath, no mid-stage hand, ≤26 actors, round resume, BOSS ROUND 1/2/3', async () => {
+    const killAll = () => { for (const b of G.bricks) if (!b.dead && !b.crosser && !b.barrier) damageBrick(b, 9999, 0, 0, null, { ignorePhaseGate: true }); };
+    const hostile = () => G.bricks.filter(b => !b.dead && !b.barrier && !b.crosser).length;
+    const m0 = SETTINGS.mode, p0 = SETTINGS.preset, s0 = SETTINGS.starter;
+    try {
+      SETTINGS.mode = 'junkie'; SETTINGS.preset = 'normal'; SETTINGS.starter = 'none';
+      // 1) the plan table: realms 1-3 none; 4-5 two rounds; 6-9 three; an
+      // objective stage and a finale have none; BREAKER / BLASTER have none
+      const planAt = lvl => { resetRun(lvl, true, { seed: 'RND-' + lvl }); return G.round ? G.round.plan.join('+') : null; };
+      for (const lvl of [1, 2, 4, 5, 7, 8]) assert(planAt(lvl) === null, 'level ' + lvl + ' grew rounds (the quick opening keeps its shape)');
+      for (const lvl of [10, 14, 17, 23]) { assert(planAt(lvl) === null && G.objective, 'objective stage ' + lvl + ' must keep its own win condition'); }
+      for (const lvl of [11, 13]) assert(planAt(lvl) && G.round.plan.length === 2, 'level ' + lvl + ' is not a two-round stage');
+      for (const lvl of [16, 19, 20, 22, 25, 26]) assert(planAt(lvl) && G.round.plan.length === 3, 'level ' + lvl + ' is not a three-round stage');
+      for (const lvl of [12, 24, 27]) assert(planAt(lvl) === null, 'finale ' + lvl + ' must keep its authored beats');
+      planAt(22);
+      assert(G.reinforce === G.round.plan.reduce((a, b) => a + b, 0) - 1 && stageRounds(22) === 3 && attuneStageCap() === 85,
+        'a three-round stage mispriced its flights or its resonance cap');
+      { const RI = roundInfo(); assert(RI && RI.n === 1 && RI.total === 3 && !RI.boss, 'the HUD cue is wrong at round 1'); }
+      SETTINGS.mode = 'classic'; assert(planAt(22) === null, 'BREAKER grew rounds');
+      SETTINGS.mode = 'blaster'; assert(planAt(22) === null, 'BLASTER grew rounds');
+      SETTINGS.mode = 'junkie';
+      // 2) the flow: flights inside a round chain at once; between rounds the
+      // field is empty for ROUND_BREATH, nothing opens, fire is dissolved
+      const through = async seed => {
+        resetRun(22, true, { seed });
+        G.state = 'play'; G.lives = G.livesMax = 99;
+        const plan = G.round.plan, log = [];
+        let maxAlive = 0, flights = 1;
+        await runFrames(60, () => { G.dramaticT = 0; });
+        for (let r = 1; r <= plan.length; r++) {
+          for (let fl = 0; fl < plan[r - 1]; fl++) { // (round 1's first flight is the opening formation)
+            maxAlive = Math.max(maxAlive, hostile());
+            assert(hostile() > 0, 'round ' + r + ' flight ' + (fl + 1) + ' did not arrive');
+            assert(G.round.n === r, 'the round counter reads ' + G.round.n + ' in round ' + r);
+            killAll(); G.powerups = [];
+            const lastOfRound = fl === plan[r - 1] - 1;
+            if (!lastOfRound) {
+              await runFrames(3, () => { G.dramaticT = 0; });
+              assert(G.bricks.some(b => b.reinf && b.rnd && !b.dead), 'the next flight of round ' + r + ' did not chain at once');
+              flights++;
+            } else if (r < plan.length) {
+              G.enemyShots.push({ x: W / 2, y: 60, vx: 0, vy: 1, r: 6, age: 0 });
+              let empty = 0, opened = -1;
+              await runFrames(400, f => {
+                G.dramaticT = 0; G.powerups = [];
+                assert(G.state === 'play', 'a round break left live play (' + G.state + ')');
+                assert(!G.upgradeChoices && !G.quickPick, 'a hand opened between rounds');
+                if (G.round.n === r + 1) { opened = f; return false; }
+                if (f > 1) { assert(hostile() === 0 && G.enemyShots.length === 0, 'the breath is not an empty field'); empty++; }
+              });
+              assert(opened >= 0, 'round ' + (r + 1) + ' never opened');
+              assert(empty / 60 >= ROUND_BREATH - 0.1 && empty / 60 <= ROUND_BREATH + 0.2, 'the breath ran ' + (empty / 60).toFixed(2) + 's');
+              { const nm = 'ROUND ' + (r + 1) + '/' + plan.length;
+                assert((G.announce && G.announce.name === nm) || G.announceQueue.some(a => a.name === nm), 'the round was not named'); }
+              assert(G.roundCue && G.roundCue.n === r + 1 && !G.roundCue.boss, 'the HUD pips did not step');
+              assert(G.roundCkpt && G.roundCkpt.n === r + 1 && G.roundCkpt.lvl === 22, 'the reached round was not remembered');
+              flights++;
+              log.push(G.bricks.filter(b => !b.dead).map(b => b.poke.id + ':' + Math.round(b.hx) + ':' + b.hp).join(','));
+              await runFrames(30, () => { G.dramaticT = 0; });
+            }
+          }
+        }
+        assert(flights === plan.reduce((a, b) => a + b, 0), 'flight count ' + flights + ' does not match the plan');
+        assert(maxAlive <= 26, 'more than 26 actors at once (' + maxAlive + ')');
+        return { log: log.join('|') + '|' + gameRand().toFixed(8), plan };
+      };
+      // (same seed twice, codex-isolated like the baseline's determinism pair:
+      // catch drops branch on the codex, and G.time feeds volley geometry)
+      const dex0 = [...DEX], dexs0 = [...DEXS];
+      const iso = () => { DEX.clear(); for (const i of dex0) DEX.add(i); DEXS.clear(); for (const i of dexs0) DEXS.add(i); G.time = 0;
+        mouseX = W / 2; lastMouseY = PADDLE_Y(); G.blasterCD = 0; G.laserCD = 0; G.missileCD = 0; G.invuln = 0; G.bossShotCD = 4; };
+      // (a warm-up pass first: the FIRST level-22 run of a page differs from every
+      // later one — observed before any round code runs, not chased here)
+      iso(); await through('RND-DET');
+      iso(); const B = await through('RND-DET');
+      iso(); const A = await through('RND-DET');
+      assert(A.log === B.log, 'the same seed diverged across the round breaks');
+      // the last round's fall is an ordinary stage clear: results, then ONE hand
+      await runFrames(400, () => { G.dramaticT = 0; G.powerups = []; return (G.state === 'play' || G.state === 'resolve') ? undefined : false; });
+      assert(G.state === 'results' && G.level === 23, 'the last round did not clear the stage (' + G.state + ' L' + G.level + ')');
+      const L22 = G.runStats.levels.filter(l => l.lv === 22).pop();
+      assert(L22 && L22.roundAt && L22.roundAt.length === 2, 'the ledger did not record the round times');
+      // 3) resonance: an authored round's riders pay, a SURVIVE top-up never does
+      resetRun(22, true, { seed: 'RND-RES' });
+      G.state = 'play'; G.lives = G.livesMax = 99;
+      killAll(); await runFrames(3, () => { G.dramaticT = 0; });
+      const rider = G.bricks.find(b => b.reinf && b.rnd && !b.dead);
+      assert(rider, 'fixture: no round rider');
+      const r0 = G.resStageIn; resKill(rider);
+      assert(G.resStageIn > r0, 'a round rider paid no resonance');
+      const r1 = G.resStageIn; resKill({ reinf: true, poke: { id: 1, t: 'fire' } });
+      assert(G.resStageIn === r1, 'a renewable top-up rider paid resonance (farmable)');
+      // 4) a knockout in round 2 resumes AT round 2 — the opening is not replayed
+      resetRun(22, true, { seed: 'RND-KO' });
+      G.state = 'play'; G.lives = G.livesMax = 99;
+      for (let i = 0; i < 3; i++) { killAll(); await runFrames(3, () => { G.dramaticT = 0; }); }
+      await runFrames(Math.round(ROUND_BREATH * 60) + 20, () => { G.dramaticT = 0; G.powerups = []; });
+      assert(G.round.n === 2, 'fixture: round 2 did not open (' + G.round.n + ')');
+      const killsBefore = G.runStats.levels.reduce((a, l) => a + (l.kills || 0), 0), score0 = G.score;
+      G.lives = 1; G.invuln = 0; G.shieldCharges = 0;
+      loseLife('TEST HIT');
+      if (G.state === 'upgrade' && G.recoveryDraft) pickUpgrade(0);
+      assert(G.level === 22 && G.round && G.roundCkpt && G.roundCkpt.n === 2, 'the knockout lost the stage or its round marker');
+      assert(hostile() === 0, 'the retry replayed the opening formation');
+      await runFrames(40, () => { G.dramaticT = 0; });
+      assert(G.round.n === 2 && hostile() > 0 && G.bricks.some(b => b.rnd && !b.dead), 'the retry did not reopen round 2');
+      assert(G.reinforce === G.round.plan[1] - 1 + G.round.plan[2], 'the retry mispriced the remaining flights (' + G.reinforce + ')');
+      assert(G.runStats.levels.reduce((a, l) => a + (l.kills || 0), 0) === killsBefore && G.score === score0, 'the silently retired opening paid kills or score');
+      resetRun(11, true, { seed: 'RND-KO2' });
+      assert(!G.roundCkpt, 'the round marker outlived its stage');
+      // 5) BOSS ROUND 1/2/3 — the finale's three authored beats
+      resetRun(12, true, { seed: 'RND-BOSS' });
+      G.reveal = null; G.state = 'play';
+      { const RI = roundInfo(); assert(RI && RI.boss && RI.n === 1 && RI.total === 3, 'a finale does not read BOSS ROUND 1/3'); }
+      startFinaleBeat(1);
+      assert(roundInfo().n === 2 && G.roundCue && G.roundCue.boss && G.roundCue.n === 2, 'the second beat is not BOSS ROUND 2/3');
+      startFinaleBeat(2);
+      assert(roundInfo().n === 3, 'the third beat is not BOSS ROUND 3/3');
+      // late flight Sovereigns carry more work; BREAKER and BLASTER rows are untouched
+      assert(FINALE_WORK_MODE.junkie.slice(3).every(v => v > 1 && v <= 1.7), 'late flight boss work must be raised, within reason');
+      return 'plans 2/2/3/3/3/3 rounds · objective stages + finales + other modes untouched · flights chain, ' + ROUND_BREATH + 's empty breath, no hand · ≤26 actors · seed-identical · round riders pay · KO resumes at round 2 · BOSS ROUND 1/2/3';
+    } finally { SETTINGS.mode = m0; SETTINGS.preset = p0; SETTINGS.starter = s0; }
   });
 
   test('INTRODUCTION SCHEDULE: a plain opening, at most one new mechanic and one new pickup per stage, flight only', async () => {

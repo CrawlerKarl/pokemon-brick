@@ -3194,6 +3194,7 @@ function loseLife(cause = 'MISSED BALL', shot = null) {
         if (G.finaleCkpt && G.finaleCkpt.lvl === G.level) G.finaleCkpt.kos = (G.finaleCkpt.kos || 0) + 1;
         else G.finaleCkpt = { lvl: G.level, beat: 0, kos: 1 };
       }
+      const roundKO = G.roundCkpt; // (buildLevel keeps it for the same stage; read first for clarity)
       buildLevel(G.level);
       serve();
       // AFT-023 KNOCKOUT CHECKPOINT: a finale knockout resumes at the
@@ -3204,6 +3205,12 @@ function loseLife(cause = 'MISSED BALL', shot = null) {
       // the price; beat resonance is never re-paid (G.finaleResume).
       const CK = G.finaleCkpt;
       let resumeLine = null;
+      // PACING STEP 5: a late ordinary stage resumes at its reached ROUND
+      if (stageIdx(G.level) !== 2 && roundKO && roundKO.lvl === G.level && G.round
+        && resumeStageRound(roundKO.n)) {
+        G.roundCkpt = roundKO;
+        resumeLine = 'RESUMING AT ROUND ' + roundKO.n + '/' + G.round.plan.length;
+      }
       if (stageIdx(G.level) === 2 && CK && CK.lvl === G.level && (CK.beat > 0 || CK.raid)) {
         G.finaleResume = true;
         try {
@@ -3214,6 +3221,18 @@ function loseLife(cause = 'MISSED BALL', shot = null) {
         const F = G.finale;
         const bLabel = F && F.profile && F.profile.beats && F.profile.beats[F.beat] && F.profile.beats[F.beat].label;
         resumeLine = 'RESUMING AT ' + (bLabel || ('BEAT ' + ((F ? F.beat : 0) + 1)) ).toUpperCase();
+      }
+      // SOVEREIGN MERCY, the second half (pacing step 5): from the THIRD
+      // knockout on one finale the retry also opens under a seeded ward —
+      // one per knockout past the second, at most two. The pool easing alone
+      // never broke the measured spiral: a build with no shield path died to
+      // the same three or four hits every attempt (16-27 knockouts on the
+      // L24 raid, in the control build as well). A start-of-attempt SEED
+      // like AEGIS Guard — outside the shield income budget, deterministic,
+      // never persisted, gone when the finale is cleared or left.
+      if (stageIdx(G.level) === 2 && CK && CK.lvl === G.level) {
+        const wards = Math.min(2, Math.max(0, (CK.kos || 0) - 2));
+        for (let i = 0; i < wards; i++) tryShieldGain('mercy');
       }
       // post-knockout grace: the retry never opens under immediate fire
       G.invuln = Math.max(G.invuln, 2.5);
@@ -3992,6 +4011,7 @@ function jumpToBossPhase(round, phase) {
 // Phase 2 flips the drive direction for the first non-ladder formats.
 function startFinaleBeat(i) {
   const F = G.finale; if (!F || i === F.beat) return;
+  if (i > F.beat && typeof roundCue === 'function') roundCue(i + 1, 3, true, false); // pacing step 5: BOSS ROUND pips
   if (i > F.beat && !G.finaleResume) resEvent('beat'); // AFT-009R P2: an earned beat is resonance (never re-paid on a knockout resume)
   F.beatClocks[F.beatKey] = +(((F.beatClocks[F.beatKey] || 0) + F.beatT)).toFixed(1);
   F.beat = i; F.beatT = 0;
@@ -6605,6 +6625,15 @@ function update(dt) {
         else if (G.fx <= lo && G.marchDir < 0) { G.fx = lo; G.marchDir = 1; G.fy += stepDown; tone(70, 0.1, 'sine', 0.045); }
       }
       G.fy += d.descent * 0.07 * thin * ts * dt; // whisper of constant pressure
+      // THE FLIGHT GAME HAS NO DANGER LINE for its station-keeping finale
+      // actors (AFT-021 P9 exempted row<0 from it), so nothing ever pushed
+      // this drift back there: a long finale sank its bosses a few px every
+      // second until they passed BELOW the ship, where no shot can reach —
+      // the stage then never ended. Measured (pacing step 5 attribution):
+      // the chase's linked pair at y=2500-5000 on a 900px screen, in the
+      // pre-change control too. The drift is now BOUNDED in the flight game:
+      // the whisper of pressure stays, the unwinnable sink is gone.
+      if (G.mode === 'junkie' && G.fy > H * 0.16) G.fy = H * 0.16;
     }
     // ---- choreography rides ON TOP of the march. Boss guards instead
     // ripple in rings around their legendary, who patrols its arena.
@@ -8250,8 +8279,14 @@ function update(dt) {
     if (quickPickDue()) { advanceQuickPick(dt); return; }
     G.qpArm = null;
     if (G.reinforce > 0) {
+      // THE LATE ROUNDS (pacing step 5): flights inside a round chain at
+      // once, as they always have; when a round's last flight falls the
+      // field stays EMPTY for a short breath before the next round opens
+      const R = G.round;
+      if (R && R.left <= 0 && R.n < R.plan.length) { advanceRoundBreak(dt); return; }
       G.reinforce--;
-      spawnReinforcement();
+      if (R) R.left--;
+      spawnReinforcement(R ? 'flight' : undefined);
       return;
     }
     // A gauntlet is not clear between rounds, even though every entity from
@@ -8272,6 +8307,69 @@ function update(dt) {
     beginStageResolution();
     return;
   }
+}
+
+// ── THE ROUND BREAK (pacing step 5) ─────────────────────────────────────────
+// Called every frame from the clear block while a late stage sits between
+// rounds — i.e. only while every hostile is dead. First frame: the round's
+// stray fire dissolves (the win of a round must look won) and the HUD pips
+// step. Then ROUND_BREATH seconds of empty field — play never stops, the
+// player keeps flying and catching pickups, nothing opens — and the next
+// round's first flight arrives under ONE top-lane strip. Deterministic: no
+// gameRand, no wall clock (the pip flare alone rides the wall clock).
+function advanceRoundBreak(dt) {
+  const R = G.round;
+  if (R.breathT < 0) {
+    let sparks = 0;
+    for (const s of G.enemyShots) if (!s.dead && !s.boss && sparks < 10) { burst(s.x, s.y, '#b0bec5', 5, 120, 0.3); sparks++; }
+    G.enemyShots.length = 0; G.telegraphs.length = 0; G.columnStrikes.length = 0;
+    R.breathT = 0;
+    roundCue(R.n, R.plan.length, false, true); // the finished round's pip fills
+    SFX.comboUp(1);
+    return;
+  }
+  R.breathT += dt;
+  if (R.breathT < ROUND_BREATH) return;
+  R.breathT = -1;
+  R.n++;
+  R.left = R.plan[R.n - 1] - 1;
+  G.reinforce--;
+  const L = statsCur();
+  if (L) (L.roundAt = L.roundAt || []).push(+(L.t || 0).toFixed(1));
+  // the reached round is where a knockout resumes (never persisted)
+  G.roundCkpt = { lvl: G.level, n: R.n };
+  spawnReinforcement('open');
+  // the retry never opens under immediate fire, and neither does a round
+  G.enemyShotCD = Math.max(G.enemyShotCD || 0, 1.2);
+  announceRound(R.n, R.plan.length);
+}
+// the round cue: HUD pips (roundInfo) + a short flare; a round OPENING also
+// rides one compact top-lane strip. Presentation only.
+function roundCue(n, total, boss, cleared) {
+  G.roundCue = { n, total, boss: !!boss, cleared: !!cleared, t0: (typeof performance !== 'undefined' ? performance.now() : 0) };
+}
+function announceRound(n, total) {
+  roundCue(n, total, false, false);
+  const last = n >= total;
+  setAnnounce('swift', genFor(G.level).accent, 'ROUND ' + n + '/' + total,
+    last ? 'THE LAST FLIGHT' : 'A FRESH FLIGHT', 2.2, null, null, false, false, 'info');
+}
+// a knockout in round 2+ of a late stage: the rebuilt stage fast-forwards to
+// the reached round — earlier rounds stay won, the current one restarts from
+// its own entry (the ordinary-stage sibling of the finale checkpoint). The
+// rebuilt opening formation retires silently: no kills, drops, resonance or
+// score — it was already beaten. Deterministic; nothing is saved.
+function resumeStageRound(n) {
+  const R = G.round;
+  if (!R || n <= 1 || n > R.plan.length) return false;
+  for (const b of G.bricks) if (!b.dead && !b.friendly) b.dead = true;
+  G.enemyShots.length = 0; G.telegraphs.length = 0; G.columnStrikes.length = 0;
+  if (G.director) for (const bt of G.director.beats) bt.fired = true; // the stage's script already played
+  R.n = n - 1; R.left = 0; R.breathT = ROUND_BREATH - 0.35; // a short beat, then the round opens
+  let rest = 0;
+  for (let i = n - 1; i < R.plan.length; i++) rest += R.plan[i];
+  G.reinforce = rest;
+  return true;
 }
 
 // ── THE QUICK PICK BEAT ────────────────────────────────────────────────────

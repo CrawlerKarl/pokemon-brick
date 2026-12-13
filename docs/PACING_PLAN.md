@@ -595,6 +595,153 @@ baseline -- --label <step>-phone`. Frames judged with
 > stamp — note that flight-mode rush splits for finales 1–2 are already ~25%
 > faster than records set before today.
 
+> **STEP 5 — DONE (2026-12-12): THE LATE-GAME ROUNDS.** Rules: CLAUDE.md,
+> "THE LATE GAME IS FOUGHT IN ROUNDS" and the STAGE DIVIDEND bullet.
+> Evidence: `docs/baselines/MATRIX_PACE_STEP5_REPORT.md`, the phone probe
+> `MATRIX_PACE_STEP5_PHONE_REPORT.md`, and nine continuous journeys in
+> `MATRIX_PACE_STEP5_JOURNEYS{,B,C}_REPORT.md` (control: `MATRIX_PACE_STEP3`).
+>
+> **First, the open risk from steps 3–4 (late finales grinding to the sim
+> cap) — attributed.** Three source trees (the build before step 3, the
+> committed build, the committed build with an 8-rider level-1 flight), nine
+> continuous journeys each (the three committed seeds plus two re-seeded
+> sets, `BASE_SEEDX`):
+>
+> | | Reached the ending | Median knockouts per journey |
+> |---|---|---|
+> | Before step 3 (control) | 6 of 9 | 5 |
+> | Committed (9 riders) | 7 of 9 | 7 |
+> | 8-rider variant | 9 of 9 | 3 |
+>
+> - **Not a regression from steps 3–4.** The committed build finishes at
+>   least as often as the control; its two failures are both on the
+>   committed seed set (0 of 6 on the other seeds). The L24 and L27 finales
+>   themselves are BIT-IDENTICAL in all three trees as per-cell probes
+>   (`A-sweep-J24/J26/J27`, `B-finale-L24/L27-junkie`, four seed sets) —
+>   what differs is only which build the journey arrives with, and a
+>   one-rider change at level 1 reshuffles every later draft roll. Nine
+>   journeys cannot separate 7/9 from 9/9. The 9-rider flight stays.
+> - **Two real, older defects were underneath it** (both present in the
+>   control), and both are fixed here:
+>   1. **An unwinnable stall in flight finales.** Boss waves descend a few
+>      pixels a second ("a whisper of constant pressure"); the walled modes
+>      push that back at the danger line, but the flight game's finale
+>      actors are exempt from the danger line, so the descent was unbounded.
+>      In a long fight the bosses sank BELOW the ship, where no shot reaches
+>      (measured: the L27 linked pair at y = 2500–5000 on a 900px screen,
+>      health frozen, until the sim cap). The drift is now bounded in the
+>      flight game (16% of the screen height).
+>   2. **Knockout spirals for builds with no shield path.** Every 10–27
+>      knockout grind on the L24 raid was a build without AEGIS dying to the
+>      same three or four heavy hits each attempt; easing the boss pool
+>      (SOVEREIGN MERCY) never changed that. Mercy now has a second half:
+>      from the third knockout on one finale the retry opens under one
+>      seeded ward per knockout past the second (at most two).
+>
+> **What was built.**
+> - **Rounds in ordinary stages, realms 4–9** (`LATE_ROUNDS`, state.js). A
+>   round is one or more flights fought back to back; between rounds the
+>   field is empty for 1.2s, the HUD pips step and one strip names the round.
+>   Never more simultaneous actors.
+>
+>   | Realm | Rounds (flights per round) | Was |
+>   |---|---|---|
+>   | 4–5 | 2 rounds (2 + 2) | 3 flights, unmarked |
+>   | 6 | 3 rounds (2 + 2 + 2) | 3 flights |
+>   | 7 | 3 rounds (2 + 1 + 1) | 4 flights |
+>   | 8–9 | 3 rounds (3 + 3 + 2) | 5 flights (6 on L26) |
+>
+>   (The plan's text said "realms 6, 8 and 9 gain rounds to reach three";
+>   in the code those realms already flew 3–5 unmarked flights, so a round
+>   had to be a GROUP of flights — the table above is the measured sizing.)
+> - **Objective stages have no rounds** (L10 escort, L14 lanes, L17 defend,
+>   L23 undercard): completing the objective still ends the stage — the
+>   standing "no grind wave after an objective" rule — and the goal pill is
+>   their cue. Not lengthened here.
+> - **BOSS ROUND 1/2/3** on every finale, from the three beats each format
+>   already has. No format was redesigned.
+> - **The cue**: pips + `ROUND 2/3` / `BOSS ROUND 2/3` in the top bar's
+>   breadcrumb line (fixed place, never mid-screen), a 0.9s pip flare, and
+>   one two-line strip when an ordinary round opens.
+> - **No mid-stage hands between late rounds.** Decided against: the plan's
+>   cadence curve wants decisions per minute to fall late (rising interval,
+>   §2), and a hand between rounds would have pushed realm 8–9 back above
+>   one a minute. Instead a longer stage earns a WIDER hand:
+>   `attuneStageCap` is 55 + 15 per round past the first, and an authored
+>   round's riders pay resonance (SURVIVE top-ups and bonus flocks still pay
+>   nothing).
+> - **Knockout in round 2+ resumes at that round** (never saved).
+> - **Late flight boss work** (`FINALE_WORK_MODE.junkie`, realms 4–9):
+>   ×1.3, 1.25, 1.25, 1.1, 1.15, 1.2. BREAKER and BLASTER untouched.
+> - **BOSS RUSH** plays only finales: BOSS ROUND pips, armory unchanged,
+>   flight records carry `rev 2` (an older record shows as EARLIER BEST and
+>   is replaced, not raced). Trials, resumed checkpoints and the Time Spiral
+>   meet the same rounds as the journey; the daily is BREAKER (no rounds).
+>   Checkpoints stay schema v5 — nothing about a round is stored.
+>
+> **Measured — nine continuous journeys before and after** (autopilot,
+> 1280×900, play-minutes per realm including knockout retries):
+>
+> | Realm | Before: minutes (range) | After: minutes (range) | After, journeys with no knockout there | Decisions/min before → after |
+> |---|---|---|---|---|
+> | 4 | 2.0 (1.4–2.7) | 2.6 (1.9–2.9) | 2.6 | 1.53 → 1.15 |
+> | 5 | 1.9 (1.4–2.6) | 2.1 (1.6–3.8) | 2.1 | 1.56 → 1.40 |
+> | 6 | 2.1 (1.3–3.3) | 2.5 (1.9–3.7) | 2.5 | 1.41 → 1.20 |
+> | 7 | 3.4 (2.3–4.5) | 3.8 (2.6–4.9) | 3.8 | 0.95 → 0.81 |
+> | 8 | 2.8 (2.3–25.4) | 6.4 (2.9–9.3) | 2.9 (2 journeys) | 1.06 → 0.61 |
+> | 9 | 4.3 (2.6–9.3) | 5.8 (3.9–11.4) | 4.3 (1 journey) | 0.69 → 0.52 |
+>
+> (The nine "after" journeys ran with realm 5's boss at ×1.2; it shipped at
+> ×1.25 — the committed matrix's three journeys, all of which reach the
+> ending, carry the final value.)
+> Realms 1–3 are unchanged (1.8 / 2.0 / 2.4 minutes; 2.2 / 2.0 / 1.25
+> decisions a minute). Endings: 7 of 9 before, **9 of 9 after**; median
+> knockouts per journey 7 → 6; decisions per journey 28–34, median 30.
+> **Read realms 8–9 with care:** a clean pass is 3–4 minutes, but the
+> autopilot was knocked out in realm 8 on seven of nine journeys (four of
+> nine before), and its retries are what make the median 6.4. The worst
+> realm fell from 25 minutes to 11. A person is not the autopilot — realm 8's
+> raid is the stage to watch on a phone.
+>
+> | Stage (committed seed, 1280×900) | Before → now |
+> |---|---|
+> | L11 · L13 (two rounds) | 28 → 35s · 33 → 44s |
+> | L16 (three rounds) | 25 → 56s |
+> | L19 · L20 | 67 → 67s · 64 → 66s |
+> | L22 · L25 · L26 | 41 → 63s · 44 → 67s · 37 → 51s |
+> | Objective stages L10 · L14 · L17 · L23 | 38 · 30 · 22 · 34s (unchanged) |
+> | Flight Sovereigns, 3-seed median: L12 · L15 · L18 | 50 → 60s · 57 → 61s · 59 → 70s |
+> | L21 · L24 · L27 | 60 → 65s · 46 → 48s · 51 → 70s |
+>
+> At a 412×775 phone the same stages run shorter (L16 38s, L19 42s, L22
+> 51s, L25 56s, L26 43s) — all clear, no red; the old phone red (L16 at
+> 18.2s) is gone.
+>
+> **Short of the plan, stated plainly.** Late bosses were to reach 80–100s;
+> the banked-build medians are 65 / 48 / 70s. Higher work was tried and
+> rejected on evidence: at ×1.3–1.6 on realms 7–9, three to five of nine
+> journeys ground to the sim cap (13–26 knockouts, on the raid or the
+> chase). The raid in particular barely moves with work (46 → 48s at
+> ×1.15). Making those two fights longer needs a change to the fights
+> themselves, not a bigger pool. Realms 4–6 run 2.1–2.6 minutes, as §4's
+> table intended (two rounds), not 3–4.
+>
+> **Budgets re-centred (only those §4 named; comments in `evaluateBudgets`):**
+> the non-finale ceiling 90s → 100s for realms 6–9; target bands by round
+> count (two-round stages 30–50s, realm 6 40–62s, realms 7–9 48–80s;
+> objective stages keep their old bands). The 19s floor, the finale bands,
+> the draft-count band (26–36), the knockout-overhead rail (150s) and the
+> shield income caps were re-checked and did NOT move. One harness line
+> changed that is not a budget: the mercy ward counts as a start-of-attempt
+> seed, like AEGIS Guard, in the shield-income check.
+>
+> **Not done / not verified:** the 50-node visibility audit and the other
+> step 1–2 leftovers; objective-stage length; human times (play realms 7–9
+> with `?pace`); frame cost of three-round stages on a real phone (`?fps`).
+> One oddity seen and not chased: the FIRST level-22 run of a page differs
+> from every later same-seed run (before any round code executes), so the
+> suite's round-determinism check uses a warm-up pass.
+
 **Step 1 — Visibility I.** Build strip with reactions; NEW-card visual line
 and "what it changes" head; visible riders for the three quiet first ranks;
 the 50-node visibility audit. Presentation only.

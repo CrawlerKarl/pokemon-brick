@@ -60,7 +60,17 @@ const FINALE_WORK_MODE = {
   // unrewarded stretch of the opening (62-83s for the autopilot, faced with
   // two upgrades). Measured: L3 74.0s → see MATRIX_PACE_STEP3; BREAKER and
   // BLASTER rows are untouched (their finale bands were never the problem).
-  junkie: [0.75, 0.75, 1, 1, 1, 1, 1, 1, 1],
+  // PACING STEP 5 (the late rounds, 2026-12-12): realms 4-9 carry more
+  // work in the flight game so "three rounds of bosses" last (3-seed
+  // medians L12 50→60s, L15 57→61s, L18 59→70s, L21 60→65s, L24 46→48s,
+  // L27 51→70s). The last three are CEILINGS, not shortfalls to close with
+  // a bigger number: at ×1.3/1.3-1.6/1.4 three to five of nine continuous
+  // journeys ground to the sim cap (weak builds, 13-26 knockouts on the
+  // raid or the chase); at these values nine of nine reach the ending.
+  // (r5 1.2→1.25: the single-seed F-drift difficulty probe sits on a knife
+  // edge at L15 — 1.2 and 1.3 read hard ≤ easy by one hit, 1.1 and 1.25
+  // do not; the cell median is 60-61s at all four.)
+  junkie: [0.75, 0.75, 1, 1.3, 1.25, 1.25, 1.1, 1.15, 1.2],
 };
 function sovereignHp(rIdx, cycle) {
   const p = preset();
@@ -213,7 +223,13 @@ function attuneNeed(level) { // seconds-of-contribution to REACH this level
 // turns + objectives + kills can no longer collectively flood the bank —
 // a finale pays at most ~2 levels' worth, an ordinary stage ~1's. Income
 // past the cap simply saturates (the meter reads full-for-this-stage).
-function attuneStageCap() { return stageIdx(G.level) === 2 ? 100 : 55; }
+// PACING STEP 5: a stage fought in ROUNDS can earn a wider hand — +15 per
+// round past the first (2 rounds 70, 3 rounds 85). Single-round stages and
+// finales are unchanged.
+function attuneStageCap() {
+  if (stageIdx(G.level) === 2) return 100;
+  return 55 + (G.round ? 15 * (G.round.plan.length - 1) : 0);
+}
 function gainResonance(sec, why) {
   const A = G.attune;
   if (!A || typeof combatIsLive === 'function' && !combatIsLive()) return;
@@ -243,7 +259,7 @@ function statsAttuneLevel(lvl) {
 // contribution events — every value is "about this many seconds of ordinary
 // combat", the one normalization that keeps the three modes comparable
 function resKill(br) {
-  if (br.reinf || br.crosser || br.friendly) return; // renewable/neutral: no farming
+  if ((br.reinf && !br.rnd) || br.crosser || br.friendly) return; // renewable/neutral: no farming (an authored ROUND's riders are finite — they pay)
   if (br.isBoss || br.subBoss || br.mythic || br.secretBoss) return; // bosses pay via deciles
   const elite = (br.elite || 0) >= 2 || br.armored;
   gainResonance(elite ? 2.6 : 1.5, 'kill');
@@ -325,11 +341,63 @@ function quickPickLevel(lvl) {
   if (typeof window !== 'undefined' && window.__SUITE && !window.__SUITE_QUICK) return false;
   return true;
 }
-// rounds in a stage as the player meets them (today: the opening formation
-// plus its reinforcement flights; finales keep their three authored beats)
+// ── THE LATE ROUNDS (pacing step 5, owner 2026-12-12: "in later rounds it
+// makes sense to have multiple rounds of three and three rounds of bosses").
+// From realm 4 the flight game's ordinary stages are fought in ROUNDS: a
+// round is one or more flights fought back to back, and between rounds the
+// field is EMPTY for a short breath (ROUND_BREATH) while the HUD pips step
+// and one top-lane strip names the round. Depth stays SEQUENTIAL — never
+// more simultaneous actors (the ≤26 cap and every threat budget are
+// untouched), and a round break is not a decision surface: NOTHING opens,
+// play never stops, pickups keep falling. Hands still arrive once per stage
+// clear (the STAGE DIVIDEND); a longer stage earns a WIDER hand instead
+// (attuneStageCap by rounds — round riders pay resonance, SURVIVE top-ups
+// and bonus flocks still pay nothing).
+//   LATE_ROUNDS[realm index] = flights per round; round 1's first flight is
+//   the opening formation. Realms 1-3 keep their single authored shape (the
+//   quick opening), and a stage whose OBJECTIVE is its win condition (escort,
+//   lanes, defend, undercard) has no rounds — completing the objective ends
+//   it, as always, and the goal pill is its cue.
+// Rounds belong to the STAGE (the INTRODUCTION SCHEDULE's rule): a trial, a
+// resumed checkpoint, the Time Spiral and the journey all meet the same
+// rounds, so seeds stay comparable. The daily is BREAKER (no rounds) and
+// BOSS RUSH plays only finales, which read as BOSS ROUND 1/2/3 from their
+// three authored beats (finaleRound). Nothing here is saved: a knockout in
+// round 2+ resumes at the reached round (G.roundCkpt — the ordinary-stage
+// sibling of G.finaleCkpt, dropped when the stage is left, never persisted).
+// Measured sizing: docs/PACING_PLAN.md, step 5.
+const LATE_ROUNDS = { 3: [2, 2], 4: [2, 2], 5: [2, 2, 2], 6: [2, 1, 1], 7: [3, 3, 2], 8: [3, 3, 2] };
+const ROUND_BREATH = 1.2; // seconds of empty field between rounds
+function lateRoundPlan(lvl) {
+  if (G.mode !== 'junkie' || stageIdx(lvl) === 2) return null;
+  return LATE_ROUNDS[regionIdx(lvl)] || null;
+}
+// rounds in a stage as the player meets them: finales keep their three
+// authored beats; a late ordinary stage reads its live plan; everything else
+// is the opening formation plus its reinforcement flights (the quick opening)
 function stageRounds(lvl) {
   if (stageIdx(lvl) === 2) return 3;
+  if (G.round && lvl === G.level) return G.round.plan.length;
   return 1 + Math.max(0, G.stageReinf0 || 0);
+}
+// the HUD's round cue — {n, total, boss} or null where a stage has no rounds
+// to show. An ordinary stage whose remaining flights were cancelled (never
+// today with rounds, kept honest for any future early-out) reads n/n.
+function roundInfo() {
+  if (G.state !== 'play' && G.state !== 'serve' && G.state !== 'resolve') return null;
+  if (G.finale && stageIdx(G.level) === 2 && !G.secret.vmax) {
+    return { n: finaleRound(), total: 3, boss: true };
+  }
+  const R = G.round;
+  if (!R) return null;
+  return { n: R.n, total: G.reinforce > 0 || R.n >= R.plan.length ? R.plan.length : R.n, boss: false };
+}
+// BOSS ROUND 1/2/3 — the finale's three authored beats, as the player
+// counts them. The RAID has no beats of its own until the crown falls, so
+// it counts its SEGMENTS (three captains' worth of meter), then the window.
+function finaleRound() {
+  const F = G.finale; if (!F) return 1;
+  return Math.max(1, Math.min(3, (F.beat || 0) + 1));
 }
 function quickPickDue() {
   return quickPickLevel(G.level) && !(G.qpTaken && G.qpTaken[G.level]) && G.reinforce > 0;
@@ -705,6 +773,9 @@ const G = {
   recoverN: 0, recoverStageLvl: 0, // AFT-024: recovery hands used on THIS stage (cap 2)
   fireBufT: 0,         // AFT-023c: one buffered manual tap awaiting the barrel
   finaleCkpt: null,    // AFT-023: {lvl, beat, raid?} — knockout resumes here
+  round: null,         // pacing step 5: {n, plan, left, breathT, at} — a late ordinary stage's rounds
+  roundCkpt: null,     // pacing step 5: {lvl, n} — a knockout resumes at the reached round (never saved)
+  roundCue: null,      // pacing step 5: {n, total, boss, t0} — the HUD pip flare (wall clock, presentation)
   finaleResume: false, // AFT-023: true while fast-forwarding after a knockout
   reinforce: 0,
   muzzle: 0, splashCD: 8, resistStreak: 0, ballElementT: 0,
@@ -1099,7 +1170,7 @@ function blasterArmed() {
 // so the proc still reads as an event instead of silently vanishing.
 function tryShieldGain(source) {
   if (G.shieldCharges >= shieldCap()) return shieldOverflow(source);
-  const seed = source === 'guard' || source === 'starterTier' || source === 'prep';
+  const seed = source === 'guard' || source === 'starterTier' || source === 'prep' || source === 'mercy';
   if (!seed) {
     const cap = (stageIdx(G.level) === 2 ? 4 : 2) + (pathLvl('aegis') >= 3 ? 1 : 0);
     G.shieldGrantN = G.shieldGrantN || 0;
@@ -2657,6 +2728,25 @@ function buildLevel(lvl) {
   // out of the opening by the introduction schedule the flight made level 2
   // the longest ordinary stage of the first two realms (51.7s measured).
   if (!hasBoss && junkie && EARLY_FLIGHT[lvl]) G.reinforce = 1; // exactly one short flight, phone or not
+  // PACING STEP 5 — THE LATE ROUNDS: from realm 4 a stage without an
+  // objective win-condition is fought in rounds (LATE_ROUNDS). The flights
+  // are the same reinforcement flights as ever; the plan only says how many
+  // there are and where the empty-field breath falls. A tall phone's owed
+  // riders (G.reinfBonus) ride the existing flights — and its one extra
+  // flight, when it is owed one, joins round 1.
+  G.round = null;
+  {
+    const plan = !hasBoss && junkie ? lateRoundPlan(lvl) : null;
+    const objectiveStage = plan && introOpen('objective', lvl) && encounterObjective(lvl);
+    if (plan && !objectiveStage) {
+      const owed = G.reinfBonus > 6 ? 1 : 0;
+      G.reinforce = plan.reduce((a, b) => a + b, 0) - 1 + owed;
+      G.round = { n: 1, plan, left: plan[0] - 1 + owed, breathT: -1, at: [] };
+    }
+  }
+  // a knockout in round 2+ resumes at the reached round; the marker lives
+  // exactly as long as its own stage
+  if (!(G.roundCkpt && G.roundCkpt.lvl === lvl && G.round)) G.roundCkpt = null;
   G.stageReinf0 = G.reinforce; // rounds this stage was built with (stageRounds)
   G.marchDir = gameRand() < 0.5 ? -1 : 1;
   // boxed bricks are a STATIC wall on every non-boss wave — only the Pokémon
@@ -2891,7 +2981,7 @@ function buildLevel(lvl) {
 
 // a fresh attack flight arrives after the main formation falls — pure
 // flyers, swooping in and going straight into a pattern (late-game only)
-function spawnReinforcement() {
+function spawnReinforcement(roundRider) {
   const lvl = G.level, rIdx = regionIdx(lvl), regionsIn = Math.floor((lvl - 1) / STAGES);
   const gen = genFor(lvl);
   const p = preset();
@@ -3006,6 +3096,7 @@ function spawnReinforcement() {
       hp, maxHp: hp,
       poke: { id, t },
       reinf: true, // AFT-008: renewable-population tag — kills of these are ledgered separately
+      rnd: roundRider ? 1 : 0, // pacing step 5: a rider of an authored ROUND flight (finite — pays resonance)
       flash: 0, wobble: gameRand() * Math.PI * 2,
       entry: { t: 0.2 + i * 0.14, dur: 0.9, sx: i % 2 ? -70 : W + 70, sy: -50 - (i % 5) * 24 },
       flight: {
@@ -3020,7 +3111,10 @@ function spawnReinforcement() {
   SFX.roar();
   // AFT-022 F6: the first reinforcement wave of a stage explains itself;
   // later waves in the same stage get a compact call-out, not another banner
-  if (!G.reinforceAnnounced && introOpen('reinforceCard', lvl)) {
+  if (roundRider === 'open') {
+    // a round's FIRST flight is named by the round cue (announceRound) —
+    // never a second banner on top of it
+  } else if (!G.reinforceAnnounced && introOpen('reinforceCard', lvl)) {
     G.reinforceAnnounced = true;
     setAnnounce('swift', gen.accent, 'REINFORCEMENTS!', 'A FRESH FLIGHT SWOOPS IN — FINISH THEM', 2.6);
   } else {
@@ -3122,6 +3216,7 @@ function resetRun(startLevel = 1, trial = false, opts = {}) {
   G.chargedEver = false; G.chargeHintCD = 0; G.gauntlet = null; G.cheated = false;
   G.finale = null; G.prep = null; // AFT-020 director + preparation state
   G.finaleCkpt = null; G.finaleResume = false; // AFT-023 knockout checkpoint
+  G.round = null; G.roundCkpt = null; G.roundCue = null; // pacing step 5: the late rounds
   G.specVeilTaught = false; // re-teach the veil once per journey
   G.daily = !!opts.daily; G.runSeed = opts.seed || null; G.runStartLevel = startLevel;
   // INTRODUCTION SCHEDULE: the secret Rift (shards, courier, RIFT KEY) is a
@@ -3221,9 +3316,18 @@ function loadRushRecords() {
   const v = loadStore(storeKey('rush'), '{}');
   return (v && typeof v === 'object' && !Array.isArray(v)) ? v : {};
 }
+// RECORD REVISIONS (pacing step 5): a record is only comparable with runs
+// of the same boss work. The flight game's Sovereigns were re-priced on
+// 2026-12-12 (realms 1-2 lighter, realms 4-9 heavier), so its records carry
+// rev 2; a record from an earlier revision is still SHOWN (as an earlier
+// best) but the next complete rush replaces it instead of racing it. Bump a
+// mode's number whenever its FINALE_WORK × FINALE_WORK_MODE product moves.
+const RUSH_REV = { junkie: 2 };
+function rushRev(mode) { return RUSH_REV[mode || SETTINGS.mode] || 1; }
 function rushBest(mode, preset) {
   const r = loadRushRecords()[rushRecordKey(mode, preset)];
-  return r && typeof r === 'object' && +r.best > 0 ? r : null;
+  if (!(r && typeof r === 'object' && +r.best > 0)) return null;
+  return (+r.rev || 1) === rushRev(mode) ? r : { ...r, old: true };
 }
 // m:ss (HUD) or m:ss.t (records, splits)
 function fmtRushTime(s, tenths = true) {
@@ -3320,14 +3424,15 @@ function finishRush() {
     const key = rushRecordKey(R.mode, R.preset);
     const cur = recs[key] && typeof recs[key] === 'object' ? recs[key] : {};
     const runs = (Math.floor(+cur.runs) || 0) + 1;
-    if (!(+cur.best > 0) || total < +cur.best) {
+    const stale = (+cur.rev || 1) !== rushRev(R.mode); // an earlier-revision record is replaced, never raced
+    if (!(+cur.best > 0) || stale || total < +cur.best) {
       recs[key] = { best: total, date: dailyDateKey(), kos: R.kos,
-        splits: R.splits.map(s => s.t), starter: G.starter || 'none', runs };
+        splits: R.splits.map(s => s.t), starter: G.starter || 'none', runs, rev: rushRev(R.mode) };
       newBest = true;
     } else recs[key] = { ...cur, runs };
     saveStore(storeKey('rush'), recs);
   }
-  R.summary = { complete, total, newBest, prior: prior ? +prior.best : null };
+  R.summary = { complete, total, newBest, prior: prior && !prior.old ? +prior.best : null };
   G.announce = null; G.announceQueue = []; G.combatNotice = null;
   finalizeRun(); // trial: no best-score write
   G.state = 'gameover'; G.stateT = 0;

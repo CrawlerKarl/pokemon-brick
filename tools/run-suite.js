@@ -294,6 +294,12 @@ const SCENES = [
     expect: `G.state==='upgrade' && !!G.quickPick && G.upgradeChoices.length===2 && !G.bricks.some(b=>!b.dead) && G.enemyShots.length===0` },
   { name: 'early-clear', js: `draftSel=null; upgradeTreeOpen=false; DEV.launch({level:2,mode:'junkie',diff:'normal',seed:'SHOT'}); paused=false; G.freeze=0; for(let i=0;i<10;i++)update(1/60); G.reinforce=0; G.powerups.length=0; for(const b of G.bricks){if(!b.dead)b.dead=true;} for(let i=0;i<600 && G.state!=='upgrade';i++){paused=false; G.freeze=0; G.dramaticT=0; update(1/60);} for(let i=0;i<70;i++){paused=false; G.freeze=0; update(1/60);}`,
     expect: `G.state==='upgrade' && !!G.resultsStrip && !!G.upgradeChoices && !G.results` },
+  // PACING STEP 5: the late rounds — ROUND 2/3 in the HUD breadcrumb after an
+  // empty-field breath, and a finale reading BOSS ROUND 2/3 from its beats
+  { name: 'late-round', js: `draftSel=null; upgradeTreeOpen=false; DEV.launch({level:22,mode:'junkie',diff:'normal',seed:'SHOT',upg:'arsenal:3,aegis:2'}); paused=false; G.freeze=0; for(let i=0;i<30;i++)update(1/60); for(let g=0;g<600 && G.round && G.round.n<2;g++){for(const b of G.bricks){if(!b.dead&&!b.barrier&&!b.crosser&&!b.friendly)b.dead=true;} G.powerups.length=0; for(let i=0;i<4;i++){paused=false; G.freeze=0; G.dramaticT=0; update(1/60);}} for(let i=0;i<100;i++){paused=false; G.freeze=0; G.dramaticT=0; update(1/60);}`,
+    expect: `G.state==='play' && G.level===22 && G.round && G.round.n===2 && roundInfo().total===3 && !G.upgradeChoices && G.bricks.some(b=>b.rnd&&!b.dead)` },
+  { name: 'boss-round', js: `draftSel=null; upgradeTreeOpen=false; DEV.launch({level:27,mode:'junkie',diff:'normal',seed:'SHOT',upg:'arsenal:4,aegis:3'}); paused=false; G.freeze=0; G.reveal=null; for(let i=0;i<60;i++)update(1/60); jumpToGauntletRound(1); G.reveal=null; for(let i=0;i<120;i++){paused=false; G.freeze=0; G.reveal=null; update(1/60);}`,
+    expect: `G.state==='play' && G.level===27 && roundInfo() && roundInfo().boss && roundInfo().n===2 && roundInfo().total===3` },
   // AFT-009R: the realm AETHER FORGE action menu
   { name: 'forge-menu', js: `DEV.launch({level:6,mode:'junkie',diff:'normal',seed:'SHOT',upg:'arsenal:2,impact:2'}); paused=false; G.freeze=0; G.starterLvl=2; for(let i=0;i<10;i++)update(1/60); G.reveal=null; G.state='upgrade'; G.stateT=1; G.clearedStage=2; G.upgradeChoices=null; G.forge={step:'menu'};`,
     expect: `G.state==='upgrade' && !!G.forge && forgeActions().length >= 1` },

@@ -8141,9 +8141,18 @@ function drawHudTitle(BL, scoreR) {
     : (G.trial ? 'TRIAL · ' : '') + gen.name + ' ' + (stg + 1) + '/3';
   if (BL.narrow) {
     const x0 = BL.scoreX;
-    const x1 = BL.pause ? BL.pause.x - BL.pause.r - 8 : W - 14 - SAFE_R;
+    let x1 = BL.pause ? BL.pause.x - BL.pause.r - 8 : W - 14 - SAFE_R;
+    // THE ROUND CUE (pacing step 5) takes the line's right end; the stage
+    // title yields to its short form before the cue gives up a pixel
+    const cueW = drawRoundCue(x1, BL.crumbY, 'right');
+    if (cueW) x1 -= cueW + 10;
     ctx.font = `800 ${UI.small}px Orbitron, sans-serif`;
-    const t = ctx.measureText(waveText).width > (x1 - x0) ? shortText : waveText;
+    // beside a round cue the crumb has less room: it steps down through
+    // shorter AUTHORED forms (realm + stage, then the realm alone — the cue
+    // already says which round of it) before fitLabel may ever ellipsize
+    const forms = [waveText, shortText];
+    if (cueW && !G.secret.vmax && !rushHead) forms.push((G.trial ? 'TRIAL · ' : '') + gen.name, gen.name);
+    const t = forms.find(f => ctx.measureText(f).width <= (x1 - x0)) || forms[forms.length - 1];
     const tb = fitLabel(t, x0, BL.crumbY, { size: UI.small, min: 9, weight: 800, color: UI.sub,
       align: 'left', maxW: x1 - x0, zone: 'topHud' });
     claimSurface('waveTitle', tb.x0, SAFE_T + BL.crumbY - 7, tb.w, 14);
@@ -8156,7 +8165,56 @@ function drawHudTitle(BL, scoreR) {
     claimSurface('waveTitle', tb.x0, SAFE_T + BL.cy - 10, tb.w, 20);
     fitLabel('BEST ' + G.best, BL.scoreX + 1, BL.crumbY, { size: UI.small, min: 9, weight: 700, color: UI.mute,
       align: 'left', maxW: Math.max(60, scoreR - BL.scoreX), zone: 'topHud' });
+    drawRoundCue((x0 + x1) / 2, BL.crumbY, 'center'); // under the title
   }
+}
+// THE ROUND CUE (pacing step 5): "ROUND 2/3" / "BOSS ROUND 2/3" with one pip
+// per round — won rounds filled in the realm's colour, the live round lit,
+// rounds to come hollow. A pip flares for a beat when a round is won or
+// opens (wall clock — presentation only). It lives in the top bar's
+// breadcrumb line: fixed place, out from under the thumb, never mid-screen.
+// Returns its width (0 when the stage has no rounds to show).
+function drawRoundCue(x, y, align) {
+  const RI = typeof roundInfo === 'function' ? roundInfo() : null;
+  if (!RI || RI.total < 2) return 0;
+  const accent = genFor(G.level).accent || UI.player;
+  const text = (RI.boss ? 'BOSS ROUND ' : 'ROUND ') + RI.n + '/' + RI.total;
+  ctx.save();
+  ctx.font = `800 ${UI.small}px Orbitron, sans-serif`;
+  const tw = Math.ceil(ctx.measureText(text).width);
+  const pip = 7, gap = 4, pipsW = RI.total * pip + (RI.total - 1) * gap;
+  const w = pipsW + 8 + tw;
+  const x0 = align === 'right' ? x - w : x - w / 2;
+  // the flare: 0.9s after a round is won or opens (dormant when motion is off)
+  const C = G.roundCue;
+  let fl = 0;
+  if (C && typeof performance !== 'undefined' && !SETTINGS.reduceFlash && !(G.freeze > 100)) {
+    const age = (performance.now() - C.t0) / 1000;
+    if (age >= 0 && age < 0.9) fl = 1 - age / 0.9;
+  }
+  const py = y - pip / 2;
+  for (let i = 0; i < RI.total; i++) {
+    const px = x0 + i * (pip + gap);
+    const won = i + 1 < RI.n, live = i + 1 === RI.n;
+    const hot = fl > 0 && C && i + 1 === C.n;
+    if (hot) {
+      ctx.globalAlpha = 0.55 * fl;
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.5;
+      const g = 2 + 5 * (1 - fl);
+      roundRect(px - g, py - g, pip + g * 2, pip + g * 2, 3 + g * 0.5); ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+    roundRect(px, py, pip, pip, 2);
+    if (won) { ctx.fillStyle = accent; ctx.fill(); }
+    else if (live) { ctx.fillStyle = '#ffffff'; ctx.fill(); }
+    else { ctx.strokeStyle = 'rgba(210,222,240,0.55)'; ctx.lineWidth = 1; ctx.stroke(); }
+  }
+  ctx.textBaseline = 'middle';
+  fitLabel(text, x0 + pipsW + 8, y, { size: UI.small, min: 9, weight: 800, color: UI.ink,
+    align: 'left', maxW: tw + 2, zone: 'topHud' });
+  ctx.restore();
+  claimSurface('roundCue', x0, SAFE_T + y - 7, w, 14);
+  return w;
 }
 // The ONE persistent HP component: a backed plate in the bar's right
 // cluster — HP current/max, then one segment per life (a continuous rail
@@ -10737,7 +10795,7 @@ function drawTrial() {
     const best = rushBest(SETTINGS.mode, SETTINGS.preset);
     const modeName = ((MODES.find(m => m.key === SETTINGS.mode) || {}).label || SETTINGS.mode).toUpperCase();
     const diffName = ((DIFFICULTY_UI[SETTINGS.preset] || {}).name || SETTINGS.preset).toUpperCase();
-    const sub = rb.h >= 40 ? (best ? 'BEST ' + fmtRushTime(best.best) + (rb.w >= 220 ? ' · ' + modeName + ' ' + diffName : '')
+    const sub = rb.h >= 40 ? (best ? (best.old ? 'EARLIER BEST ' : 'BEST ') + fmtRushTime(best.best) + (rb.w >= 220 ? ' · ' + modeName + ' ' + diffName : '')
       : '9 ' + rushFinaleWord() + ' · TIMED') : null;
     uiButton(rb, rushName(), { accent: UI.gold, sub, size: 12 });
   }
@@ -12251,7 +12309,7 @@ function drawRushSummary() {
   const diffName = ((DIFFICULTY_UI[R.preset] || {}).name || R.preset).toUpperCase();
   const info = 'COMBAT ' + fmtRushTime(R.t) + ' · ' + R.kos + ' KNOCKOUT' + (R.kos === 1 ? '' : 'S')
     + (R.penalty ? ' (+' + R.penalty + 'S)' : '') + ' · ' + modeName + ' ' + diffName
-    + (S.complete && !S.newBest && best ? ' · BEST ' + fmtRushTime(best.best) : '')
+    + (S.complete && !S.newBest && best && !best.old ? ' · BEST ' + fmtRushTime(best.best) : '')
     + (G.cheated ? ' · CHEATS — NOT RECORDED' : '');
   const cols = L.narrow ? 1 : 3, rows = Math.ceil(RUSH_FINALES / cols);
   const short = L.ph < 420;

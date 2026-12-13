@@ -544,12 +544,13 @@ window.__BOT = {
         objective: G.objective ? { type: G.objective.type, done: !!G.objective.done, failed: !!G.objective.failed, progress: +(G.objective.progress || 0).toFixed(2) } : null,
         reinforce: G.reinforce, gauntletPhase: G.gauntlet ? G.gauntlet.phase : null,
         codaHold: !!(G.finale && G.finale.codaHold),
+        fy: Math.round(G.fy), shipY: Math.round(shipY()), round: G.round ? G.round.n + '/' + G.round.plan.length : null,
         pendingShard: G.secret && G.secret.pendingShard != null,
         powerups: G.powerups.length,
         live: G.bricks.filter(b => !b.dead && !b.barrier).slice(0, 8).map(b => ({
           id: b.poke && b.poke.id, hp: Math.round(b.hp), max: b.maxHp,
           f: ['isBoss', 'subBoss', 'mythic', 'dormant', 'crosser', 'friendly', 'gridTerminal', 'stoodDown', 'hourOut', 'totem', 'umbrix', 'vesselSealed', 'vesselRoute', 'raidBound', 'chaseLinked', 'entry', 'guard'].filter(k => b[k]).join(','),
-          x: Math.round(b.bx + G.fx), y: Math.round(b.by + G.fy),
+          x: Math.round(b.bx + G.fx), y: Math.round(b.by + G.fy), row: b.row, hy: Math.round(b.hy || 0),
         })),
       };
     }
@@ -607,18 +608,18 @@ function buildScenarios(quick) {
     // second run on a defensive draft policy for build diversity.
     S.push({
       name: 'C-continuous-run', group: 'C', continuous: true, draft: 'commit',
-      launch: { level: 1, mode: 'junkie', diff: 'normal', seed: 'BASE-RUN', starter: 'fire', real: 1 },
-      simCap: 45 * 60,
+      launch: { level: 1, mode: 'junkie', diff: 'normal', seed: 'BASE-RUN' + (process.env.BASE_SEEDX || ''), starter: 'fire', real: 1 },
+      simCap: +(process.env.BASE_SIMCAP || 45 * 60), // (BASE_SIMCAP=<s> shortens a tuning probe)
     });
     S.push({
       name: 'C-continuous-run-S2', group: 'C', continuous: true, draft: 'spread',
-      launch: { level: 1, mode: 'junkie', diff: 'normal', seed: 'BASE-RUN2', starter: 'water', real: 1 },
-      simCap: 45 * 60,
+      launch: { level: 1, mode: 'junkie', diff: 'normal', seed: 'BASE-RUN2' + (process.env.BASE_SEEDX || ''), starter: 'water', real: 1 },
+      simCap: +(process.env.BASE_SIMCAP || 45 * 60), // (BASE_SIMCAP=<s> shortens a tuning probe)
     });
     S.push({
       name: 'C-continuous-run-S3', group: 'C', continuous: true, draft: 'commit',
-      launch: { level: 1, mode: 'junkie', diff: 'normal', seed: 'BASE-RUN3', starter: 'none', real: 1 },
-      simCap: 45 * 60,
+      launch: { level: 1, mode: 'junkie', diff: 'normal', seed: 'BASE-RUN3' + (process.env.BASE_SEEDX || ''), starter: 'none', real: 1 },
+      simCap: +(process.env.BASE_SIMCAP || 45 * 60), // (BASE_SIMCAP=<s> shortens a tuning probe)
     });
     // D — VESSEL PROBES on the region-5 finale. AFT-023: three seeds per
     // vessel — single finale cells are chaotic (±3s knob-independent swings
@@ -914,13 +915,28 @@ function evaluateBudgets(out) {
       // probes): L1 23-30s, L4 21-27s, L5 18-32s at 1280×900.
       const ri = Math.floor((lvl - 1) / 3);
       const floor = ri <= 1 ? 14 : 19;
+      // PACING STEP 5 (the late rounds, 2026-12-12) — DELIBERATE re-centres,
+      // each named in docs/PACING_PLAN.md §4 (option C, "budgets to
+      // re-centre") and measured there:
+      //  · the non-finale CEILING is per-realm: 90s through realm 5, 100s
+      //    for realms 6-9, whose stages are now three rounds (measured over
+      //    three seeds: L16 45-63s, L19 50-72s, L22 48-75s, L25 67-83s);
+      //  · the TARGET bands follow the round count: two-round stages
+      //    (realms 4-5) 30-50s, realm 6's three rounds 40-62s, realms 7-9
+      //    48-80s. The four OBJECTIVE stages (L10 escort, L14 lanes, L17
+      //    defend, L23 undercard) have no rounds — completing the objective
+      //    ends them, as always — and keep their AFT-023 bands.
+      // The 19s trivialization floor (14s in the opening) is unchanged.
+      const ceil = ri >= 5 ? 100 : 90;
       if (t < floor) fails.push(s.name + ': non-finale cleared in ' + f1(t) + 's (<' + floor + 's floor)');
-      else if (t > 90) fails.push(s.name + ': non-finale took ' + f1(t) + 's (>90s)');
+      else if (t > ceil) fails.push(s.name + ': non-finale took ' + f1(t) + 's (>' + ceil + 's)');
       else {
         // AFT-023 RISING CURVE: ordinary-stage targets scale with the act —
-        // opening 15-26s (realms 1-2), early 20-32s (realm 3), mid 26-48s,
-        // late 34-65s (warn-only inside the rails)
-        const band = ri <= 1 ? [15, 26] : ri <= 2 ? [20, 32] : ri <= 5 ? [26, 48] : [34, 65];
+        // opening 15-26s (realms 1-2), early 20-32s (realm 3), then by rounds
+        const objectiveStage = [10, 14, 17, 23].includes(lvl);
+        const band = ri <= 1 ? [15, 26] : ri <= 2 ? [20, 32]
+          : objectiveStage ? (ri <= 5 ? [26, 48] : [34, 65])
+          : ri <= 4 ? [30, 50] : ri === 5 ? [40, 62] : [48, 80];
         if (t < band[0] || t > band[1]) warns.push(s.name + ': ' + f1(t) + 's outside the ' + band.join('–') + 's ' + (ri <= 1 ? 'opening' : ri <= 2 ? 'early' : ri <= 5 ? 'mid' : 'late') + '-act target band');
       }
     }
@@ -1053,7 +1069,7 @@ function evaluateBudgets(out) {
   const earnedShields = s => {
     const sb = s.report.totals.shieldsBySource || {};
     return Object.entries(sb).reduce((a, [k, v]) =>
-      a + (k === 'guard' || k === 'starterTier' || k === 'prep' ? 0 : v), 0);
+      a + (k === 'guard' || k === 'starterTier' || k === 'prep' || k === 'mercy' ? 0 : v), 0);
   };
   for (const s of S.filter(x => x.group === 'A' || x.group === 'B')) {
     const aegisLvl = Math.max(

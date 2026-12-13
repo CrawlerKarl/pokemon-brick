@@ -814,14 +814,68 @@ phone — flag anything only verifiable there.
   daily or BOSS RUSH. It is in the AFT-026 breather guard and DORMANT under
   the suite unless `window.__SUITE_QUICK` (older fixtures clear level 1 by
   hand). **Do not add a third point, and do not let resonance, a timer or a
-  kill count open one** — the late-game rounds (next task) are a breath, not
-  a decision; `stageRounds()`/`quickPickLevel()` (state.js) are the hooks.
+  kill count open one.** THE LATE ROUNDS (pacing step 5) deliberately carry
+  NO mid-stage hand: a round break is a breath, not a decision — the plan's
+  cadence wants decisions per minute to FALL late (about 2.5/min in realm 1,
+  under 1/min from realm 7), and a longer stage earns a WIDER hand instead
+  (`attuneStageCap()` = 55 + 15 per round past the first; an authored
+  round's riders pay resonance — `br.rnd` — while SURVIVE top-ups and bonus
+  flocks still pay nothing). `stageRounds()`/`quickPickLevel()`/`roundInfo()`
+  (state.js) are the hooks.
   A campaign in the flight game is therefore 28-29 decisions (26-27 + 2). A finale
   KNOCKOUT deals a RECOVERY HAND (banked resonance cashed in, capped 2
   per stage) over the already-built retry: it installs via
   `resumeRecoveryDraft` (never `buildLevel`, which would undo the AFT-023
   round resume) and it DROPS any armed reveal — **a draft freezes
   `update()`, so an entrance armed behind one can never finish.**
+- **THE LATE GAME IS FOUGHT IN ROUNDS (pacing step 5, owner 2026-12-12:
+  "in later rounds it makes sense to have multiple rounds of three and three
+  rounds of bosses").** From realm 4 the flight game's ordinary stages run
+  `LATE_ROUNDS[realm index]` (state.js) — flights per round: realms 4-5 two
+  rounds `[2,2]`, realm 6 `[2,2,2]`, realm 7 `[2,1,1]`, realms 8-9
+  `[3,3,2]`; round 1's first flight is the opening formation and a tall
+  phone's one owed flight joins round 1. `G.round = {n, plan, left, breathT}`
+  is built by `buildLevel`; flights INSIDE a round chain at once (as
+  reinforcements always did), and when a round's last flight falls the clear
+  block runs `advanceRoundBreak` (update.js): stray fire dissolves, the HUD
+  pips step, the field is EMPTY for `ROUND_BREATH` (1.2s) — play never
+  stops, nothing opens, pickups keep falling — then the next round's first
+  flight arrives under ONE top-lane strip (`ROUND 2/3`). Depth is
+  sequential: never more simultaneous actors, the ≤26 cap and every threat
+  budget untouched, no new `gameRand` site (the break is sim-time only; the
+  pip flare alone rides the wall clock). **A stage whose OBJECTIVE is its
+  win condition has no rounds** (L10 escort, L14 lanes, L17 defend, L23
+  undercard — completing the objective still ends the stage; the goal pill
+  is its cue), and realms 1-3 keep the quick opening's shapes. **Every
+  finale reads BOSS ROUND 1/2/3** from its three authored beats
+  (`finaleRound()` = `G.finale.beat + 1`; `startFinaleBeat` flares the pip)
+  — formats, mastery, the Forge and the knockout resume are untouched. The
+  cue is `drawRoundCue` in the HUD breadcrumb line (phones: right end of the
+  crumb, which steps down through shorter authored forms before it may
+  ellipsize; wide: under the title) — never mid-screen. Rounds belong to the
+  STAGE: trials, resumed checkpoints and the Time Spiral meet the same
+  rounds; the daily is BREAKER (none); BOSS RUSH plays only finales (BOSS
+  ROUND pips, armory unchanged) and its flight records carry `rev 2`
+  (`RUSH_REV` — an earlier-revision record is shown as EARLIER BEST and
+  replaced, never raced; bump it whenever a mode's finale work moves).
+  Nothing is saved (schema v5 untouched): a knockout in round 2+ resumes AT
+  that round (`G.roundCkpt`, `resumeStageRound` — the rebuilt opening
+  retires silently, paying no kills, score or resonance), the
+  ordinary-stage sibling of the finale checkpoint. Late flight Sovereigns
+  carry more work through `FINALE_WORK_MODE.junkie` (realms 4-9: ×1.3, 1.25,
+  1.25, 1.1, 1.15, 1.2 — measured ceilings: at ×1.3-1.6 the L24 raid and
+  the L27 chase turned weak builds into 12-25 knockout spirals; do not
+  raise the last three without nine continuous journeys of evidence).
+  Two guards came out of the same measurement and must stay: (1) **the
+  flight game's finale drift is BOUNDED** (`G.fy ≤ 16% of H` in junkie,
+  update.js) — row<0 actors are exempt from the danger line there, so the
+  "whisper of pressure" descent was unbounded and a long finale sank its
+  bosses below the ship, where no shot reaches (an unwinnable stall,
+  present before this work); (2) **SOVEREIGN MERCY has a second half**:
+  from the 3rd knockout on one finale the retry also opens under a seeded
+  ward (`tryShieldGain('mercy')`, one per knockout past the second, max 2 —
+  a seed source, outside the income budget). Suite: 'LATE ROUNDS'; gate
+  scenes 'late-round' and 'boss-round'.
 - **THE OPENING IS FAST AND PLAIN (pacing steps 3-4 + THE INTRODUCTION
   SCHEDULE, owner 2026-12-12: "fewer things interrupting the game and coming
   on screen as explanations towards the beginning… a lot of people will just
@@ -895,7 +949,8 @@ phone — flag anything only verifiable there.
   1.6s; a knockout retry opens with 2.5s invuln + 2.2s fire grace.
   SOVEREIGN MERCY: from the 3rd knockout on one finale the boss pool
   eases 8%/defeat (floor −25%) via `G.finaleCkpt.kos` — deterministic,
-  never persisted, gone on clear or leave.
+  never persisted, gone on clear or leave — and (pacing step 5) the retry
+  opens under one seeded ward per knockout past the second (max 2).
 - **Progression: paths + mastery + checkpoints.** Drafts advance the same
   6-path × 4-tier tree (two distinct offense paths; PRISM owns type-matchup mastery); junkie re-skins tiers as
   Pokémon items (`JUNKIE_ITEMS`). **The old BOND utility spoke is the
