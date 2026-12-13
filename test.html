@@ -4158,7 +4158,7 @@ window.requestAnimationFrame = function () { return 0; };
             G.upgradeChoices = new Array(n).fill(null);
             const S = upgradeLayout(), tag = w + '×' + h + ' hand ' + n + ': ';
             if (S.n !== n) bad.push(tag + 'layout dealt ' + S.n + ' slots');
-            const parts = { head: S.head, ctx: S.ctx, show: S.show, meta: S.meta, route: S.route, confirm: S.confirm };
+            const parts = { head: S.head, ctx: S.ctx, show: S.show, meta: S.meta, route: S.route, confirm: S.confirm, reroll: S.reroll, tree: S.tree };
             for (let i = 0; i < n; i++) parts['card' + i] = S.card(i);
             for (const [k, r] of Object.entries(parts)) {
               if (!r) continue;
@@ -4172,9 +4172,14 @@ window.requestAnimationFrame = function () { return 0; };
               if (!S.hero || S.hero.y < S.show.y - 0.5 || S.meta.y + S.meta.h > S.show.y + S.show.h + 0.5) bad.push(tag + 'showcase sections escape the panel');
               if (S.route && (S.route.y < S.hero.y + S.hero.h - 0.5 || S.route.y + S.route.h > S.meta.y + 0.5)) bad.push(tag + 'route is not between the hero and the rail');
               if (!S.route && S.hero.y + S.hero.h > S.meta.y + 0.5) bad.push(tag + 'hero overlaps the rail');
-              if (S.hero.h < 78) bad.push(tag + 'hero under its minimum height');
+              if (S.hero.h < 74) bad.push(tag + 'hero under its minimum height');
+              if (S.keys) { // the phone hand: keys below, the body between hero and route/rail
+                const bEnd = S.route ? S.route.y : S.meta.y;
+                if (!S.body || S.body.h < 108 || S.body.y < S.hero.y + S.hero.h - 0.5 || S.body.y + S.body.h > bEnd + 0.5) bad.push(tag + 'showcase body misplaced or under 108px');
+                for (let i = 0; i < n; i++) { const k = S.card(i); if (k.h < 44 || k.w < 120) bad.push(tag + 'key ' + i + ' tap target ' + (k.w | 0) + '×' + (k.h | 0)); }
+              }
             }
-            if (S.card(0).h < 58) bad.push(tag + 'card under 58px');
+            if (S.card(0).h < (S.keys ? 44 : 58)) bad.push(tag + 'card under its minimum height');
           }
           G.upgradeChoices = uc0;
         }
@@ -6890,6 +6895,14 @@ window.requestAnimationFrame = function () { return 0; };
       assert(L.show && L.hero && L.meta.inset && L.meta.h >= 46, '390×844 has no showcase above the cards');
       assert(L.route && L.route.inset && L.route.rows >= 1, 'the showcase carries no route rows at 390×844');
       {
+        // the phone hand is a series of KEYS: nothing chosen → the showcase's
+        // subject is YOUR BUILD (focus -1) and INSTALL has nothing to install;
+        // a tap's selection is what the showcase reads
+        assert(L.keys && L.body && L.card(0).h >= 44 && L.card(0).w < L.head.w, 'the 390×844 hand is not a grid of keys');
+        const mx0 = mouseX; mouseX = -999; draftSel = null;
+        assert(draftFocusIndex(L) === -1, 'nothing selected, yet the showcase focused an offer');
+        draftSel = 1; assert(draftFocusIndex(L) === 1, 'the showcase did not follow the selection');
+        draftSel = null; mouseX = mx0;
         const snap = JSON.stringify({ p: G.path, u: G.upg, s: G.stacks, f: G.focus }), r0 = RUN_RNG_STATE;
         for (let i = 0; i < G.upgradeChoices.length; i++) { draftSel = i; drawDraftSheet(); }
         draftSel = null; G.forge = { step: 'menu' }; const uc = G.upgradeChoices; G.upgradeChoices = null; drawDraftSheet();

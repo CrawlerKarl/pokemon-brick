@@ -1395,28 +1395,36 @@ phone — flag anything only verifiable there.
   "low band between the formation and the ship" was exactly under it.
   Mouse play and short landscape keep their old placements. The system's
   reduce-motion setting also switches the UI transitions off.
-- **The draft screen's upper band is THE SHOWCASE (owner, 2026-12-13: "use
-  more of the blank space up at the top where there's just the thin
-  horizontal line").** Every hand — stage dividend, quick pick, recovery,
-  rush armory, Forge steps — and the Forge menu share `upgradeLayout()`
-  (input.js). On a tall phone the room above the cards is ONE lit panel
-  (`L.show`) in three sections: the HERO (`L.hero`, `drawDraftHero` — the
-  FOCUSED offer = inspected card, else hovered, else the first: large
-  medallion, rank pips, name, and its see-line / delta; on the Forge menu
-  the subject is YOUR BUILD), WHERE IT LEADS (`L.route`, `inset`), and the
-  BUILD RAIL (`L.meta`, `drawBuildRail` — six paths × four rank pips, the
-  rank the offer would fill breathing in its colour, FOCUS at the right).
-  The journey is one compact line (`drawJourneyMini`) sharing `L.ctx` with
-  the prompt; desktop folds it into the rail. Under the showcase the row
-  cards are LEAN (tag, name, effect pills — `DRAFT_SHOW`); the card the hero
-  shows lifts. It degrades in steps, never by overlapping: `mode` show →
-  rail → pill as the hand grows or the phone shrinks (cards never under
-  58px, the hero never under 78); short landscape keeps the one-line pill.
-  The layout deals the hand's REAL size (2–5) — never pad a two-card hand
-  to three slots. The showcase inspects and orients: no tap targets, no
-  install, no `gameRand`, nothing written back (suite-asserted, with the
-  no-overlap sweep for hands of 2–5 at every viewport). The hero's see-line
-  is must-read copy: it wraps to three lines, never ellipsizes.
+- **The hand is a series of KEYS and THE SHOWCASE does the reading (owner,
+  2026-12-13: "use more of the blank space up at the top", then "it should
+  just be a series of buttons and when you tap each one all of the
+  information appears big and bold where it currently is… it feels
+  duplicative").** Every hand — stage dividend, quick pick, recovery, rush
+  armory, secret, Forge steps — shares `upgradeLayout()` (input.js). On a
+  tall phone (`L.keys`) the offers are compact KEYS (`drawDraftKey`: badge +
+  kind tag + name, NOTHING else) in a two-column grid at the thumb, an odd
+  last key spanning the row, never under 44px. Above them ONE lit panel
+  (`L.show`) owns all the copy, in sections that tile it: the HERO
+  (`L.hero` — medallion, tag, rank pips, path · rank, the name large), the
+  BODY (`L.body`, `drawDraftBody` — the effect as big pills, the see-line
+  wrapped to three lines, the delta, the synergy), WHERE IT LEADS
+  (`L.route`, `inset`) and the BUILD RAIL (`L.meta`, `drawBuildRail` — six
+  paths × four rank pips, the rank the offer would fill breathing, FOCUS at
+  the right). **Nothing is printed twice** — a key never carries effect
+  text, and the showcase never repeats on a key. The showcase reads ONLY
+  what the player chose (`draftFocusIndex`: the selection, or the mouse's
+  hover): until then its subject is YOUR BUILD (installed ranks listed, one
+  quiet "tap an option" line) and INSTALL stays PICK A CARD. The selected
+  key is the kit's lit tile + travelling ring + a check, and it always
+  NAMES its upgrade (never colour alone). The journey is one compact line
+  (`drawJourneyMini`) sharing `L.ctx` with the prompt. The FORGE MENU keeps
+  its described rows (a tap there chooses at once, so the row must say what
+  it does) under a YOUR BUILD hero. Desktop and short landscape keep full
+  column cards (each card is its own showcase — also no duplication) under
+  the rail, with the journey folded into the rail on desktop. The layout
+  deals the hand's REAL size (2–5). The showcase takes no taps, installs
+  nothing, never calls `gameRand`, writes nothing back (suite-asserted,
+  with the no-overlap sweep for hands of 2–5 at every viewport).
 - **Two faces, one rule (the type system, owner 2026-12-12: "the letters
   just run into each other… too many words on the screen").** Orbitron is
   a wide DISPLAY face; below title size, and at weight 800–900, its strokes
