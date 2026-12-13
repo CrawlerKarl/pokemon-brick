@@ -7486,7 +7486,7 @@ window.requestAnimationFrame = function () { return 0; };
             if (!D) { bad.push(sk + ' r' + r + ' ' + c.key + ' has no dossier'); continue; }
             walk(D, ' r' + r + ' ' + c.key);
             if (!D.attacks.length) bad.push(sk + ' r' + r + ' ' + c.key + ' lists no attacks');
-            if (!D.typeText.includes(typeWord())) bad.push(sk + ' ' + c.key + ' type line skips the skin type word');
+            if (!D.typeText.includes(typeFamily(c.t) ? typeLabel(c.t) : typeWord())) bad.push(sk + ' ' + c.key + ' type line skips the skin type word');
             if (sk === 'aetherfall' && /\bMEGA\b|POKÉ|POKE/i.test(JSON.stringify(D))) bad.push('aetherfall ' + c.key + ' leaks another skin\'s words');
             if (D.record.winText !== 'NOT YET DEFEATED' && !(D.record.wins > 0)) bad.push(sk + ' ' + c.key + ' empty record reads wrong');
           }
@@ -8095,6 +8095,123 @@ window.requestAnimationFrame = function () { return 0; };
       assert(!G.combatNotice, 'the matchup notice re-taught in a later realm');
     } finally { gameRand = gr0; SETTINGS.mode = m0; G.powerups = []; G.announce = null; G.announceQueue = []; G.combatNotice = null; }
     return 'super + weak marks · taught once a run · docked toast · 0 gameRand';
+  });
+
+  // THE FIVE ELEMENTS (docs/ELEMENTS_PLAN.md): a family skin answers every
+  // matchup question from ONE ring; the classic charts stay the pokemon
+  // edition's answer, bit for bit.
+  test('ELEMENTS: 18 keys → 5 families on one ring; classic charts untouched; badges + cues draw; plain stage 1; deterministic', async () => {
+    await resetBetween();
+    const s0 = SKIN, m0 = SETTINGS.mode, st0 = SETTINGS.starter, gr0 = gameRand;
+    const keys = Object.keys(EFFECTIVE);
+    // ---- the classic edition: the helpers ARE the charts
+    assert(SKIN.id === 'pokemon' && !elementFams(), 'the pokemon edition must carry no family table');
+    for (const a of keys) for (const d of keys) {
+      assert(typeBeats(a, d) === EFFECTIVE[a].includes(d), 'classic typeBeats drifted: ' + a + '→' + d);
+      assert(typeResists(a, d) === RESIST[a].includes(d), 'classic typeResists drifted: ' + a + '→' + d);
+    }
+    for (const a of keys) {
+      assert(typeBeatsList(a) === EFFECTIVE[a] && typeWeakList(a) === RESIST[a], 'classic lists must be the chart rows themselves');
+      assert(typeCounters(a).join() === keys.filter(e => EFFECTIVE[e].includes(a)).join(), 'classic counters drifted for ' + a);
+      assert(typeLabel(a) === a.toUpperCase() && typeGlyph(a) === a && typeFamily(a) === null, 'classic label/glyph drifted for ' + a);
+    }
+    assert(typeLine('fire') === 'FIRE TYPE' && drawFamBadge(ctx, 'fire', 10, 10, 8, 0) === false, 'classic identity line / no badge');
+    let badges = 0, gold = 0, grey = 0, draws = 0, hashA, hashB;
+    try {
+      SKIN = SKINS.aetherfall;
+      const F = elementFams();
+      assert(F && F.order.length === 5 && new Set(F.order).size === 5, 'AETHERFALL must carry five distinct element families');
+      // every engine key maps; every family is complete and self-consistent
+      for (const k of STARTER_KEYS) assert(F.order.includes(F.of[k]), 'type key ' + k + ' maps to no family');
+      assert(keys.every(k => F.of[k]) && Object.keys(F.of).length === 18, 'the family map must cover exactly the 18 engine keys');
+      const cols = new Set(), glyphs = new Set();
+      for (const f of F.order) {
+        const I = F.fams[f];
+        assert(I && I.name && /^#[0-9a-f]{6}$/i.test(I.color) && I.glyph && F.of[I.rep] === f, 'family ' + f + ' is incomplete');
+        assert(keys.filter(k => F.of[k] === f).length >= 3, 'family ' + f + ' is too thin');
+        cols.add(I.color); glyphs.add(I.glyph);
+      }
+      assert(cols.size === 5 && glyphs.size === 5, 'each family needs its own colour AND its own glyph (shape + colour)');
+      // THE RULE: each beats exactly one, is weak to exactly one, and the two
+      // statements are the same fact read from both ends
+      SETTINGS.mode = 'junkie'; G.mode = 'junkie'; G.level = 2;
+      for (const f of F.order) {
+        assert(F.order.includes(famBeats(f)) && famBeats(f) !== f && famWeakTo(famBeats(f)) === f, 'ring broken at ' + f);
+        assert(F.order.filter(g => famBeats(g) === f).length === 1, f + ' must be beaten by exactly one family');
+      }
+      for (const a of keys) for (const d of keys) {
+        const fa = F.of[a], fd = F.of[d];
+        assert(typeBeats(a, d) === (famBeats(fa) === fd), 'typeBeats is not the ring: ' + a + '→' + d);
+        assert(typeResists(a, d) === typeBeats(d, a), 'beats/resists must be one fact: ' + a + '↔' + d);
+        if (fa === fd) assert(!typeBeats(a, d) && !typeResists(a, d), 'same element must be even: ' + a + '/' + d);
+      }
+      assert(typeLabel('ghost') === 'STORM' && typeLabel('fire') === 'EMBER' && typeWord() === 'ELEMENT', 'the lexicon must speak the five elements');
+      assert(typeLine('fire') === 'EMBER · BEATS GROVE' && typeGlyph('dragon') === 'tide', 'identity line / glyph');
+      assert(typeBeatsList('steel').join() === 'grass' && typeWeakList('steel').join() === 'water' && typeCounters('bug').join() === 'fire',
+        'family lists answer with ONE representative type');
+      // THE OPENING IS PLAIN: stage 1 of the flight game SHOWS no element UI,
+      // and the gate is presentation only — the damage rule never moves
+      G.level = 1;
+      assert(!elementsShown() && typeBeats('fire', 'grass') && typeResists('fire', 'water'), 'stage 1 hides the UI but keeps the rule');
+      G.mode = 'classic'; assert(elementsShown(), 'the schedule gates the flight game only'); G.mode = 'junkie';
+      G.level = 2; assert(elementsShown(), 'stage 2 shows the elements');
+      // ---- in play: damage, deflection, badges, cues
+      SETTINGS.starter = 'fire';
+      const fight = () => {
+        mouseX = W / 2; lastMouseY = H * 0.8;
+        resetRun(5, true, { seed: 'ELEMENTS' });
+        G.state = 'play'; paused = false; G.freeze = 0;
+        for (let i = 0; i < 300; i++) { mouseX = W / 2 + Math.sin(i / 31) * W * 0.3; if (G.state === 'serve') G.state = 'play'; update(1 / 60); }
+        let h = G.score | 0;
+        for (const b of G.bricks) if (!b.dead) h = (h * 31 + ((b.hp * 10 + b.bx * 7 + b.by * 13) | 0)) | 0;
+        return h;
+      };
+      // (one warm-up first: the suite reaches this test with whatever input /
+      // heat state the previous test left, which resetRun does not own)
+      fight(); hashA = fight(); hashB = fight();
+      assert(hashA === hashB, 'a seeded family-skin fight must be deterministic (' + hashA + ' vs ' + hashB + ')');
+      assert(attackElement() === 'fire' && shotEffect('water') === 1 && shotEffect('bug') === -1 && shotEffect('electric') === 0 && shotEffect('fire') === 0,
+        'enemy fire must read the same ring (TIDE hurts EMBER · GROVE glances off · STORM/EMBER even)');
+      const live = G.bricks.filter(b => !b.dead && !b.dormant && b.poke.id > 0);
+      assert(live.length >= 3, 'need a live field');
+      live[0].poke = Object.assign({}, live[0].poke, { t: 'fairy' });  // GROVE — EMBER beats it
+      live[1].poke = Object.assign({}, live[1].poke, { t: 'dark' });   // TIDE — resists EMBER
+      live[2].poke = Object.assign({}, live[2].poke, { t: 'ghost' });  // STORM — even
+      for (const b of live.slice(0, 3)) { b.hp = b.maxHp = 80; b.shellArmor = 0; b.specVeil = false; b.effFxK = null; b.effFxT = null; }
+      const hit = (b) => { const h0 = b.hp; G.seCD = 0; G.time += 0.5; damageBrick(b, 4, b.bx + G.fx, b.by + G.fy, 'fire', {}); return h0 - b.hp; };
+      const dS = hit(live[0]), dW = hit(live[1]), dN = hit(live[2]);
+      assert(live[0].effFxK === 'super' && live[1].effFxK === 'weak' && live[2].effFxK == null, 'marks must follow the ring');
+      assert(dS > dN * 1.9 && dW < dN * 0.6, 'damage must follow the ring (beat ' + dS + ' · even ' + dN + ' · resisted ' + dW + ')');
+      assert(elemMatchState('fairy') === 1 && elemMatchState('dark') === 2 && elemMatchState('ghost') === 0, 'cue states');
+      G.ballElement = 'electric'; G.ballElementT = 20; // a pickup changes the attack → the cues follow at once
+      assert(elemMatchState('dark') === 1 && elemMatchState('rock') === 2, 'cues must follow the live attack after a pickup');
+      G.ballElement = null;
+      // every family × state bakes real pixels, once
+      const sprites = new Map();
+      for (const f of F.order) for (const st of [0, 1, 2]) {
+        const cv = famBadgeSprite(f, st);
+        assert(cv === famBadgeSprite(f, st), 'badge must be baked once');
+        const px = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data;
+        let n = 0; for (let i = 3; i < px.length; i += 4) if (px[i] > 40) n++;
+        assert(n > 400, 'badge ' + f + '/' + st + ' baked empty');
+        sprites.set(cv, st);
+      }
+      for (const b of live) { b.entry = null; b.introAlpha = 1; }
+      const di0 = ctx.drawImage;
+      ctx.drawImage = function (img) { if (sprites.has(img)) { badges++; const st = sprites.get(img); if (st === 1) gold++; else if (st === 2) grey++; } return di0.apply(this, arguments); };
+      gameRand = () => { draws++; return gr0(); };
+      try { render(); } finally { ctx.drawImage = di0; gameRand = gr0; }
+      const shown = G.bricks.filter(b => !b.dead && !b.dormant && b.poke.id > 0 && !b.friendly && !b.barrier).length;
+      assert(badges >= shown + 2, 'every enemy wears a badge and the dock shows the readout (' + badges + ' drawn, ' + shown + ' enemies)');
+      assert(gold >= 2 && grey >= 1, 'beats (gold) and resisted (grey) cues must draw (' + gold + '/' + grey + ')');
+      assert(draws === 0, 'badges drew from gameRand (' + draws + ')');
+      // stage 1: no badges on enemies at all
+      G.level = 1; badges = 0;
+      ctx.drawImage = function (img) { if (sprites.has(img)) badges++; return di0.apply(this, arguments); };
+      try { render(); } finally { ctx.drawImage = di0; }
+      assert(badges <= 1, 'stage 1 must show no enemy badges (' + badges + ')');
+    } finally { SKIN = s0; SETTINGS.mode = m0; SETTINGS.starter = st0; gameRand = gr0; G.ballElement = null; G.tip = null; G.tipQueue = []; }
+    return '18→5 · ring holds both ways · same element even · classic charts identical · stage 1 shows nothing, rule unmoved · damage/deflect/marks by family · 15 baked badges · gold+grey cues · 0 gameRand · seed-identical';
   });
 
   test('light cues: routine feedback is light, procs name themselves once, instructions still print, sim untouched', async () => {

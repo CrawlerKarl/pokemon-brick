@@ -245,6 +245,32 @@ phone — flag anything only verifiable there.
   binding sigils (`drawRelicPlate`/`drawBindingSigil`) so no Pokémon-shaped
   symbol reaches an AETHERFALL screen. **A player-facing string that only
   reads right in one skin is a bug.**
+- **AETHERFALL has FIVE ELEMENTS on one ring, not 18 aspects (owner,
+  2026-12-12: "way too many combinations to learn"; docs/ELEMENTS_PLAN.md).**
+  `EMBER ▸ GROVE ▸ STONE ▸ STORM ▸ TIDE ▸ EMBER` — each beats the next (×2,
+  and its light shots bounce off you) and is weak to the one behind it (×¼);
+  everything else, same element included, is even. `SKIN.elementFamilies`
+  (aetherfall.js: `order`, `fams`, `of`) maps all 18 ENGINE type keys onto
+  the five; keys, storage, rosters and boss kits are untouched. **Never read
+  `EFFECTIVE`/`RESIST` directly** — every matchup question goes through
+  `typeBeats` / `typeResists` / `typeBeatsList` / `typeWeakList` /
+  `typeCounters` (data.js), which fall back to the classic charts when a skin
+  has no family table (that fallback IS the pokemon edition; the suite's
+  ELEMENTS test compares all 324 pairs). Player-facing type rendering goes
+  through `typeLabel` / `typeLine` / `typeGlyph`, and the active AETHERFALL
+  boot repaints `TYPE_COLORS` to the five family colours so shots, hulls and
+  pickups speak the same five. **Every enemy wears a baked element badge**
+  (`famBadgeSprite` / `drawEnemyBadge`, render.js: a solid colour token with
+  a dark glyph — shape AND colour): a gold ring + up-chevron means the LIVE
+  attack beats it, grey + down-chevron means it resists; the dock chip shows
+  `YOUR ELEMENT ▸ what it beats` as two badges. A new enemy draw path must
+  call `drawEnemyBadge`; a new element glyph must be a SOLID silhouette (a
+  `destination-out` cut-out punches a hole through the badge disc). Stage 1
+  of the flight game SHOWS no element UI (`INTRO_SCHEDULE.matchups`, read by
+  `elementsShown()`) — presentation only; the damage rule is live from the
+  first shot so the gate can never move a seed. The ring is
+  taught ONCE by the `elements` Field Guide page, drawn as a ring. Gold is
+  reserved for "good for you" — which is why STORM is violet, not yellow.
 - **A skin may reskin whole PHRASES of shared copy via `SKIN.lexicon` +
   `lex(s)` (data.js).** The overdrive is MEGA in engine copy but AETHER SURGE /
   SURGE to an AETHERFALL player. `SKIN.lexicon` is an ORDERED `[regex,

@@ -180,8 +180,8 @@ function playerType() {
 function shotEffect(shotType) {
   const pt = playerType();
   if (!shotType || !pt) return 0;
-  if ((EFFECTIVE[shotType] || []).includes(pt)) return 1;
-  if ((RESIST[shotType] || []).includes(pt)) return -1;
+  if (typeBeats(shotType, pt)) return 1;
+  if (typeResists(shotType, pt)) return -1;
   return 0;
 }
 // SPACE JUNKIE: the ship's vertical position — everywhere the game asks
@@ -1183,6 +1183,7 @@ function romanTier(t) { return t >= 3 ? 'III' : t === 2 ? 'II' : ''; }
 const ANNOUNCE_PRIO = { boss: 5, trial: 4, objective: 3, region: 2, info: 1 };
 const ANNOUNCE_SINGLETON = { boss: true, trial: true };
 function setAnnounce(icon, color, name, desc, dur = 2.0, sub = null, spriteId = null, spriteShiny = false, hero = false, kind = null) {
+  icon = typeGlyph(icon); // a type key draws as its ELEMENT glyph on a family skin (identity elsewhere)
   a11yAnnounce(String(name) + (desc ? '. ' + desc : '')); // AFT-021 P8: the narration channel
   // untagged hero cards are boss-lane drama by convention (the reveal path)
   const k = kind || (hero ? 'boss' : 'info');
@@ -1448,8 +1449,8 @@ function applyPower(p, srcType) {
   if (srcType) {
     G.ballElement = srcType;
     G.ballElementT = 20; // elements wear off — a stale bad matchup shouldn't last forever
-    const strong = (EFFECTIVE[srcType] || []).slice(0, 3).map(typeLabel).join(', ');
-    const weak = (RESIST[srcType] || []).slice(0, 2).map(typeLabel).join(', ');
+    const strong = typeBeatsList(srcType).slice(0, 3).map(typeLabel).join(', ');
+    const weak = typeWeakList(srcType).slice(0, 2).map(typeLabel).join(', ');
     sub = typeLabel(srcType) + ' ' + ((SKIN.strings && SKIN.strings.orbWord) || 'BALL') + (strong ? ' — 2× vs ' + strong : '') + (weak ? ' · ¼× vs ' + weak : '');
   }
   // shooter modes read the paddle-free label (`sname`/`sdesc`) when a power
@@ -3581,7 +3582,7 @@ function bossDossier(key) {
   return {
     key, id: c.id, realm: c.realm, realmName: g.name, accent: g.accent || '#90a4ae',
     role: c.role, roleWord, name, epithet, type: c.t,
-    typeText: typeLabel(c.t) + ' ' + typeWord(),
+    typeText: typeLine(c.t),
     phases: lex(phases), attacks, attacksTitle, cue: lex(cue),
     finale: { title: fp.title || g.name, format: fmt,
       // a beat carries its tip only where the format authored one
