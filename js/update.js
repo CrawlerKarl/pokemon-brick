@@ -103,7 +103,7 @@ function tickEffects(dt) {
       G.ballElement = null;
       // SPACE JUNKIE: a temporary type change reverts to the pilot's base type
       if (G.mode === 'junkie' && G.state === 'play') {
-        addFloater(G.paddle.x, shipY() - 52, 'BACK TO ' + typeLabel(pilotInfo().t) + ' ' + typeWord(), TYPE_COLORS[pilotInfo().t], 12);
+        addFloater(G.paddle.x, shipY() - 52, 'BACK TO ' + typeLabel(pilotInfo().t) + (elementFams() ? '' : ' ' + typeWord()), TYPE_COLORS[pilotInfo().t], 12);
         tone(340, 0.14, 'sine', 0.04, -80);
       }
     }
@@ -172,7 +172,7 @@ function tickEffects(dt) {
       const counts = {};
       for (const br of G.bricks) if (!br.dead && !br.dormant && !br.barrier) counts[br.poke.t] = (counts[br.poke.t] || 0) + 1;
       const dom = Object.keys(counts).sort((a, b) => counts[b] - counts[a])[0];
-      const counter = dom && Object.keys(TYPE_COLORS).find(t => (EFFECTIVE[t] || []).includes(dom));
+      const counter = dom && typeCounters(dom)[0];
       if (counter) {
         if (counter !== attackElement()) {
           procName('ascension', G.paddle.x, shipY() - 66, 'ASCENSION · ' + typeLabel(counter), TYPE_COLORS[counter], 12);
@@ -702,7 +702,7 @@ function damageBrick(br, dmg, sx, sy, element, meta = {}) {
   // type effectiveness: super effective ×2 (PRISM AMPLIFY pushes it further),
   // resisted ×¼ — unless the OMNI LENS capstone ignores resistances outright
   if (element && dmg < 90) {
-    if ((EFFECTIVE[element] || []).includes(br.poke.t)) {
+    if (typeBeats(element, br.poke.t)) {
       dmg *= 2 * (upgN('amplify') ? 1.3 : 1);
       if (upgN('amplify')) buildPulse('amplify', 700);
       // AURORA DRIVE: super-effective hits feed the Mega ring (gold motes)
@@ -716,16 +716,17 @@ function damageBrick(br, dmg, sx, sy, element, meta = {}) {
       effMark(br, 'super', TYPE_COLORS[element] || '#ffd54f', sx, sy);
       if (G.seCD <= 0) {
         // PRISM AMPLIFY proc: the notice itself reports the boosted multiplier
-        if (effTeach(upgN('amplify') ? 'amp' : 'super') && !fieldTip('super', { icon: element, color: '#ffd54f',
+        if (effTeach(upgN('amplify') ? 'amp' : 'super') && !(elementFams() ? (elementsShown() && fieldTip('elements', elementsLesson(br)))
+          : fieldTip('super', { icon: element, color: '#ffd54f',
           name: 'SUPER EFFECTIVE', desc: 'YOUR ' + typeWord() + ' BEATS ITS ' + typeWord() + ' — DOUBLE DAMAGE',
-          sub: 'GOLD ARROWS OVER A CREATURE MEAN YOUR HITS LAND HARD', subject: br })) {
+          sub: 'GOLD ARROWS OVER A CREATURE MEAN YOUR HITS LAND HARD', subject: br }))) {
           setCombatNotice(upgN('amplify') ? 'SUPER EFFECTIVE · AMPLIFIED 2.6×' : 'SUPER EFFECTIVE · 2× DAMAGE',
             upgN('amplify') ? '#80e8ff' : '#ffd54f');
         }
         SFX.superFx();
         G.seCD = 0.45;
       }
-    } else if ((RESIST[element] || []).includes(br.poke.t) && (upgN('prismX') || G.secretUpg.lens)) {
+    } else if (typeResists(element, br.poke.t) && (upgN('prismX') || G.secretUpg.lens)) {
       // OMNI LENS proc: this hit WOULD have been resisted — say the capstone
       // just pierced it, so the upgrade never feels like a silent no-op
       effMark(br, 'pierce', '#b39ddb', sx, sy);
@@ -734,18 +735,19 @@ function damageBrick(br, dmg, sx, sy, element, meta = {}) {
         if (effTeach('lens')) setCombatNotice('OMNI LENS · RESIST PIERCED', '#b39ddb', 1.1);
         G.seCD = 0.45;
       }
-    } else if ((RESIST[element] || []).includes(br.poke.t)) {
+    } else if (typeResists(element, br.poke.t)) {
       // resisted hits barely scratch — gentler on Easy, brutal beyond
       dmg *= SETTINGS.preset === 'easy' ? 0.5 : 0.25;
       effMark(br, 'weak', '#c9d6e6', sx, sy);
       if (G.seCD <= 0) {
         // AFT-023: the advice must be actionable IN THIS MODE — the shooter
         // modes have no ball; their answer is an element pickup
-        if (effTeach('weak') && !fieldTip('weak', { icon: 'shield', color: '#b0bec5',
+        if (effTeach('weak') && !(elementFams() ? (elementsShown() && fieldTip('elements', elementsLesson(br)))
+          : fieldTip('weak', { icon: 'shield', color: '#b0bec5',
           name: 'RESISTED', desc: 'IT SHRUGS OFF YOUR ' + typeWord() + ' — A QUARTER DAMAGE',
           sub: 'CATCH A FALLING ' + ((SKIN.strings && SKIN.strings.orbWord) || 'ORB') + ' TO CHANGE ' + (G.mode === 'classic' ? 'YOUR BALL' : 'YOUR ATTACK'),
-          subject: br })) setCombatNotice(G.mode === 'classic' ? 'RESISTED · CHANGE BALL TYPE'
-          : 'RESISTED · CATCH AN ELEMENT PICKUP', '#b0bec5');
+          subject: br }))) setCombatNotice(G.mode === 'classic' ? lex('RESISTED · CHANGE BALL TYPE')
+          : elementFams() ? 'RESISTED · AIM FOR THE GOLD RINGS' : 'RESISTED · CATCH AN ELEMENT PICKUP', '#b0bec5');
         tone(180, 0.1, 'sine', 0.04, -60);
         G.seCD = 0.45;
       }
@@ -1735,7 +1737,7 @@ function collectPickup(pu) {
     // tier stops being an invisible multiplier on a timer nobody reads
     if (upgN('attune')) procName('attune', pu.x, pu.y - 22, 'ATTUNED · +50% DURATION', '#4dd0e1', 11);
     celestialSector('t');   // CELESTIAL GUARDIAN: a type event
-    const strong = (EFFECTIVE[pu.p.t] || []).slice(0, 3).map(typeLabel).join(', ');
+    const strong = typeBeatsList(pu.p.t).slice(0, 3).map(typeLabel).join(', ');
     setAnnounce(pu.p.t, TYPE_COLORS[pu.p.t], typeLabel(pu.p.t) + ' ' + ((SKIN.strings && SKIN.strings.orbWord) || 'BALL'),
       strong ? '2× vs ' + strong : 'ELEMENT CHANGED', 1.8);
   } else if (pu.p.key === 'pokeball') {
@@ -2915,6 +2917,13 @@ function beginMeteorRain() {
   procName('meteor', G.paddle.x, shipY() - 74, 'METEOR MATRIX!', '#40c4ff', 14);
 }
 // the wave's most useful attacking elements: up to n types that are super-
+// THE ONE ELEMENTS LESSON (family skins): the ring, drawn as a ring, taught
+// once — whichever matchup hit comes first, strong or resisted, opens it.
+function elementsLesson(br) {
+  return { ring: true, icon: 'target', color: '#ffd54f', name: 'THE FIVE ELEMENTS',
+    desc: 'EACH ELEMENT BEATS THE NEXT ONE ALONG — DOUBLE DAMAGE',
+    sub: 'A GOLD RING ON AN ENEMY BADGE MEANS YOUR ATTACK BEATS IT. GREY MEANS IT RESISTS YOU.', subject: br };
+}
 // effective against the most common living enemy types (ascension,
 // prismstorm, chorus and the celestial ward all tune with this)
 function counterElements(n = 1) {
@@ -2923,7 +2932,7 @@ function counterElements(n = 1) {
   const doms = Object.keys(counts).sort((a, b) => counts[b] - counts[a]).slice(0, n);
   const out = [];
   for (const dom of doms) {
-    const counter = Object.keys(TYPE_COLORS).find(t => (EFFECTIVE[t] || []).includes(dom));
+    const counter = typeCounters(dom)[0];
     if (counter && !out.includes(counter)) out.push(counter);
   }
   return out;
@@ -3022,6 +3031,7 @@ function releaseBatteryBeam() {
 // favorable-type companion strike on the strongest targets — once per wave
 function chorusRecord(t) {
   if (!upgN('chorus') || G.chorusUsed || !t) return;
+  t = typeFamily(t) || t; // family skins: three different ELEMENTS, as the card says
   if (!G.chorusTypes.includes(t)) G.chorusTypes.push(t);
   if (G.chorusTypes.length < 3) return;
   G.chorusUsed = true;
@@ -6015,7 +6025,7 @@ function update(dt) {
       // in junkie the CURRENT attack type is what matters — walled off means
       // most of the field resists what you're firing right now
       const curEl = jkOrbs ? attackElement() : G.ballElement;
-      const resisted = curEl ? alive.filter(b => (RESIST[curEl] || []).includes(b.poke.t)).length : 0;
+      const resisted = curEl ? alive.filter(b => typeResists(curEl, b.poke.t)).length : 0;
       const struggling = curEl && resisted >= alive.length * (jkOrbs ? 0.35 : 0.5);
       // orbs are a rescue mechanic, not a scheduled shower: quick when you're
       // genuinely walled off, otherwise scarce
@@ -6026,10 +6036,20 @@ function update(dt) {
         const counts = {};
         for (const b of alive) counts[b.poke.t] = (counts[b.poke.t] || 0) + 1;
         const domType = Object.entries(counts).sort((a, b) => b[1] - a[1])[0][0];
-        const cands = Object.keys(EFFECTIVE).filter(el => EFFECTIVE[el].includes(domType) && el !== curEl);
-        const el = cands.length ? cands[Math.floor(gameRand() * cands.length)] : 'normal';
+        let cands = typeCounters(domType).filter(el => el !== curEl);
+        let el;
+        if (elementFams()) {
+          // FAMILY skins: answer the biggest family on screen that the live
+          // attack does not already beat — and offer nothing at all when the
+          // player is already holding the right element (no filler orbs)
+          const fc = {}, curF = typeFamily(curEl);
+          for (const b of alive) { const f = typeFamily(b.poke.t); if (f) fc[f] = (fc[f] || 0) + 1; }
+          const tgt = Object.entries(fc).sort((a, b) => b[1] - a[1]).map(e => e[0]).find(f => famBeats(curF) !== f);
+          const w = tgt ? famWeakTo(tgt) : null;
+          el = w && w !== curF ? famInfo(w).rep : null;
+        } else el = cands.length ? cands[Math.floor(gameRand() * cands.length)] : 'normal';
         const orbX = 50 + gameRand() * (W - 100), orbRot = gameRand() * 6; // draws spent before the schedule gate
-        if (introOpen('orbs')) G.powerups.push({ x: orbX, y: -20, vy: 62, p: { key: 'element', t: el }, rot: orbRot, orb: true });
+        if (el && introOpen('orbs')) G.powerups.push({ x: orbX, y: -20, vy: 62, p: { key: 'element', t: el }, rot: orbRot, orb: true });
       }
     } else {
       G.elementOrbCD = 8;
