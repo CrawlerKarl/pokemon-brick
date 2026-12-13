@@ -1395,6 +1395,28 @@ phone — flag anything only verifiable there.
   "low band between the formation and the ship" was exactly under it.
   Mouse play and short landscape keep their old placements. The system's
   reduce-motion setting also switches the UI transitions off.
+- **The draft screen's upper band is THE SHOWCASE (owner, 2026-12-13: "use
+  more of the blank space up at the top where there's just the thin
+  horizontal line").** Every hand — stage dividend, quick pick, recovery,
+  rush armory, Forge steps — and the Forge menu share `upgradeLayout()`
+  (input.js). On a tall phone the room above the cards is ONE lit panel
+  (`L.show`) in three sections: the HERO (`L.hero`, `drawDraftHero` — the
+  FOCUSED offer = inspected card, else hovered, else the first: large
+  medallion, rank pips, name, and its see-line / delta; on the Forge menu
+  the subject is YOUR BUILD), WHERE IT LEADS (`L.route`, `inset`), and the
+  BUILD RAIL (`L.meta`, `drawBuildRail` — six paths × four rank pips, the
+  rank the offer would fill breathing in its colour, FOCUS at the right).
+  The journey is one compact line (`drawJourneyMini`) sharing `L.ctx` with
+  the prompt; desktop folds it into the rail. Under the showcase the row
+  cards are LEAN (tag, name, effect pills — `DRAFT_SHOW`); the card the hero
+  shows lifts. It degrades in steps, never by overlapping: `mode` show →
+  rail → pill as the hand grows or the phone shrinks (cards never under
+  58px, the hero never under 78); short landscape keeps the one-line pill.
+  The layout deals the hand's REAL size (2–5) — never pad a two-card hand
+  to three slots. The showcase inspects and orients: no tap targets, no
+  install, no `gameRand`, nothing written back (suite-asserted, with the
+  no-overlap sweep for hands of 2–5 at every viewport). The hero's see-line
+  is must-read copy: it wraps to three lines, never ellipsizes.
 - **Two faces, one rule (the type system, owner 2026-12-12: "the letters
   just run into each other… too many words on the screen").** Orbitron is
   a wide DISPLAY face; below title size, and at weight 800–900, its strokes
