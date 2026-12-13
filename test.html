@@ -4148,6 +4148,36 @@ window.requestAnimationFrame = function () { return 0; };
             if (r && ov(U.route, r)) bad.push(w + '×' + h + ' draft route overlaps ' + k);
           }
         }
+        // 2026-12-13 THE SHOWCASE: every hand size (2–5 cards) keeps the
+        // context line, the showcase (hero · route · build rail), the cards
+        // and the action bar in one non-overlapping stack inside the viewport
+        {
+          const ov = (a, b) => a.x < b.x + b.w - 0.5 && a.x + a.w > b.x + 0.5 && a.y < b.y + b.h - 0.5 && a.y + a.h > b.y + 0.5;
+          const uc0 = G.upgradeChoices;
+          for (let n = 2; n <= 5; n++) {
+            G.upgradeChoices = new Array(n).fill(null);
+            const S = upgradeLayout(), tag = w + '×' + h + ' hand ' + n + ': ';
+            if (S.n !== n) bad.push(tag + 'layout dealt ' + S.n + ' slots');
+            const parts = { head: S.head, ctx: S.ctx, show: S.show, meta: S.meta, route: S.route, confirm: S.confirm };
+            for (let i = 0; i < n; i++) parts['card' + i] = S.card(i);
+            for (const [k, r] of Object.entries(parts)) {
+              if (!r) continue;
+              if (r.x < -0.5 || r.y < -0.5 || r.x + r.w > w + 0.5 || r.y + r.h > h + 0.5) bad.push(tag + k + ' leaves the viewport');
+            }
+            const keys = Object.keys(parts).filter(k => parts[k] && !(S.show && (k === 'meta' || k === 'route')));
+            for (let i = 0; i < keys.length; i++) for (let j = i + 1; j < keys.length; j++) {
+              if (ov(parts[keys[i]], parts[keys[j]])) bad.push(tag + keys[i] + ' overlaps ' + keys[j]);
+            }
+            if (S.show) { // the showcase's sections tile it: hero, then route, then the rail
+              if (!S.hero || S.hero.y < S.show.y - 0.5 || S.meta.y + S.meta.h > S.show.y + S.show.h + 0.5) bad.push(tag + 'showcase sections escape the panel');
+              if (S.route && (S.route.y < S.hero.y + S.hero.h - 0.5 || S.route.y + S.route.h > S.meta.y + 0.5)) bad.push(tag + 'route is not between the hero and the rail');
+              if (!S.route && S.hero.y + S.hero.h > S.meta.y + 0.5) bad.push(tag + 'hero overlaps the rail');
+              if (S.hero.h < 78) bad.push(tag + 'hero under its minimum height');
+            }
+            if (S.card(0).h < 58) bad.push(tag + 'card under 58px');
+          }
+          G.upgradeChoices = uc0;
+        }
         // constellation nodes may OVERFLOW small viewports by design (the
         // compact chart enforces a big minimum scale and pans instead) — the
         // guarantee is that the camera can bring every node inside the map box
@@ -6855,6 +6885,19 @@ window.requestAnimationFrame = function () { return 0; };
       drawBuildMetaRow(L);
       G.upgradeChoices.slice(0, 3).forEach((c, i) => drawAttunementCard(c, L.card(i), i, 1));
       assert(ERR.length === e0, 'card render threw: ' + ERR.slice(e0).join(' | '));
+      // 2026-12-13 THE SHOWCASE: a tall phone's upper band is the hero +
+      // route + build rail, and drawing it never touches the build or the RNG
+      assert(L.show && L.hero && L.meta.inset && L.meta.h >= 46, '390×844 has no showcase above the cards');
+      assert(L.route && L.route.inset && L.route.rows >= 1, 'the showcase carries no route rows at 390×844');
+      {
+        const snap = JSON.stringify({ p: G.path, u: G.upg, s: G.stacks, f: G.focus }), r0 = RUN_RNG_STATE;
+        for (let i = 0; i < G.upgradeChoices.length; i++) { draftSel = i; drawDraftSheet(); }
+        draftSel = null; G.forge = { step: 'menu' }; const uc = G.upgradeChoices; G.upgradeChoices = null; drawDraftSheet();
+        G.forge = null; G.upgradeChoices = uc;
+        UIM.lens.delete('draft-card'); UI_RINGS.length = 0; // leave no travelling selection behind
+        assert(JSON.stringify({ p: G.path, u: G.upg, s: G.stacks, f: G.focus }) === snap && RUN_RNG_STATE === r0, 'drawing the showcase changed the build or the RNG');
+        assert(ERR.length === e0, 'showcase render threw: ' + ERR.slice(e0).join(' | '));
+      }
       return '3 hands × full anatomy · stacked fit at 390×844 · meta row + INSTALL contained';
     } finally { W = w0; H = h0; G.upgradeChoices = null; resize(); }
   });
