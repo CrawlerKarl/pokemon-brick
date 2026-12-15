@@ -4,7 +4,7 @@ The target is an illustrated arcade adventure for phones and desktop. Keep the 2
 
 ## Implementation sequence
 
-Phase status is updated here at each milestone. See [progress](CINEMATIC_PROGRESS.md) for evidence and [handoff](NEXT_SESSION_HANDOFF.md) for interrupted work.
+All twelve implementation phases and the setup checkpoint are saved locally. The [playtest guide and visual comparisons](cinematic/REVIEW.md) cover the changes, verification and remaining device checks. See [progress](CINEMATIC_PROGRESS.md) for evidence and [handoff](NEXT_SESSION_HANDOFF.md) for interrupted work.
 
 | Phase | Status | Deliverable and acceptance test |
 |---|---|---|
@@ -20,7 +20,7 @@ Phase status is updated here at each milestone. See [progress](CINEMATIC_PROGRES
 | 9 | Verified • remaining soft targets logged | Starfighter near misses, counterfire, coordinated elites. Breaker precision returns, linked brick puzzles and last-brick help, no hostile fire. Blaster manual cooling, vulnerable armor and wall reach. Compare weak builds, short encounters and late rounds with baseline. |
 | 10 | Verified | Optional between-stage risks, hidden challenges and deterministic variants. Crest cosmetics, path synergies, personal bests, highlights and seeded challenges. Preserve ordinary campaign, retries, daily integrity, export/import and checkpoint compatibility. |
 | 11 | Browser suite passed | Extend current score, ambience and boss transitions. Distinct elemental, upgrade and victory cues. Preserve title choice, mix limits, visual alternatives and mute controls. |
-| 12 | Final capture and validation | Run full regression, three-mode comparative pacing, portrait/landscape recordings, memory and throttled performance checks, save/import and offline tests. Document remaining physical-device checks. Build locally without publishing. |
+| 12 | Local gate passed • device pending | Run full regression, three-mode comparative pacing, portrait/landscape recordings, memory and throttled performance checks, save/import and offline tests. Document remaining physical-device checks. Build locally without publishing. |
 
 ## Engineering and verification
 
