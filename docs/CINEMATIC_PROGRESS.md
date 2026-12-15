@@ -62,3 +62,9 @@ Next — Run the three continuous sets again under labels retry-A, retry-B, retr
 Field music follows combo, Surge and boss beats. Quiet ambient response once per phrase. Element, transition, install and victory sounds use existing budgets. Corrected 223-scenario matrix passed. Additional retries pending.
 
 Next — node tools/cinematic-review.js --film captures 672 frames to .gate-shots/cinematic. Compile docs/cinematic/encode.swift and verify.swift with swiftc. From that folder run encode "$PWD/showreel.mp4" 672 then verify "$PWD/showreel.mp4".
+
+## 2026-12-15 08:18 EST · 9 • traced the lost rite
+
+Trace at 130s in C-S3 had activeRite 1 and only totem 2 alive. It was waiting for a missing predecessor, not losing root progress. Removed the speculative root change. Advance past an empty slot without credit. Added tests for rite, raid, gear, skill and save.
+
+Next — Repeat BASE_ONLY=C-continuous BASE_SEEDX=C npm run baseline -- --label fixed-C and run npm test. Video is encoded and verified, 22.4 seconds, 672 frames.

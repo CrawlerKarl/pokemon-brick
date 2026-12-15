@@ -4806,7 +4806,10 @@ function updateRite(dt) {
   if (F.beat === 0) {
     if ((R.activeRite || 0) < 3 && F.beatT >= R.armAt) {
       const active = G.bricks.find(b => !b.dead && b.totem && b.riteOrder === R.activeRite);
-      if (active && !active.riteArmed) {
+      // A burst can remove a sleeping totem before its turn. Advance past
+      // an empty slot without awarding a mark or postponing the next rite.
+      if (!active) R.activeRite=(R.activeRite||0)+1;
+      else if (!active.riteArmed) {
         active.riteArmed = true;
         R.activeRite++;
         R.armAt += R.interlude;
@@ -4822,12 +4825,7 @@ function updateRite(dt) {
       b.riteRoot += dt / 9;
       if (b.riteRoot >= 1) {
         b.riteRoot = 0;
-        // After four full cycles, keep progress across closures. Players
-        // still land every strike, including the slower no-partner build.
-        if (F.beatT>=36 && journeyRewards()) {
-          if (!b.rootEased) setCombatNotice('ROOTS WEAKEN · HITS NOW HOLD','#a2ffd5',2.2);
-          b.rootEased=true;
-        } else if (b.riteHits > 0) {
+        if (b.riteHits > 0) {
           b.riteHits = 0;
           setCombatNotice(riteWord('failWord', 'THE RITE RESISTS'), '#b0bec5', 1.4);
         }
