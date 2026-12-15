@@ -134,8 +134,134 @@ const RealmView = (() => {
         ctx.beginPath();ctx.ellipse(px,py,3.6*z,1.5*z,t*z+i,0,Math.PI*2);ctx.fill();
       } else ctx.fillRect(px,py,1.2*z, z*(rise?2:4));
     }
+    if (!menu && fx<2) weather(a,stage,t,beat);
     if (fx<2) landmark(a.kind, x, y, r, t*speed, power, stage, o, f);
     ctx.globalAlpha=1; ctx.globalCompositeOperation='source-over';
+  }
+  // Moving scenery lives behind actors. The same event clock drives the
+  // landmark at the horizon, its reflection and the response at both edges.
+  function weather(a,stage,t,beat) {
+    const clear=G.state==='resolve' ? Math.min(1,(G.resolve?.t||0)*1.8) : 0;
+    const phase=stage===2?Math.min(1,.38+.24*beat+(G.reveal?.t||0)*.22):stage*.22;
+    const stress=phase*(1-clear), unit=Math.min(W,H), tau=2*Math.PI;
+    const flare=SETTINGS.reduceFlash?0:clear*.24+(beat && !clear ? Math.max(0,1-G.finale.beatT)*.18 : 0);
+    ctx.save();ctx.strokeStyle=ctx.fillStyle=a.light;
+    if(flare>0) {
+      ctx.globalAlpha=flare;
+      ctx.drawImage(glowDisc(a.light),-W*.25,H*.41,W*1.5,H*.8);
+    }
+    const edge=(side,i)=>side>0 ? W-i : i;
+    const alpha=.13+stress*.24+clear*.21;
+    for(const side of [-1,1]){
+      ctx.save();
+      ctx.translate(edge(side,0),0);ctx.scale(-side,1);
+      ctx.globalAlpha=alpha;
+      switch(a.kind) {
+        case 'ward':
+        case 'gale': {
+          const forest=a.kind==='ward';
+          if(stage>0) {
+            ctx.beginPath();
+            for(let i=0;i<24;i++){
+              const y=H*((i*.618+t*(.6+.06*(i%4)))%1);
+              const x=unit*(.02+.36*((i*.738+1-y/H*.17)%1));
+              ctx.moveTo(x,y);ctx.lineTo(x+(forest?-3:side*13),y+(forest?10:4));
+            }
+            ctx.globalAlpha=alpha*.54;ctx.stroke();
+          }
+          for(let i=0;i<3;i++){
+            const x=unit*(.04+i*.049), len=H*(.18+.085*((i+(side>0?1:0))%3));
+            ctx.save();ctx.translate(x,0);
+            ctx.rotate((forest?.06:.13+stress*.14)*Math.sin(t*1.2+i+side));
+            ctx.globalAlpha=alpha;ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(5,len*.65,0,len);ctx.stroke();
+            ctx.translate(0,len);ctx.globalAlpha=alpha+.19;
+            if(forest){
+              for(let k=0;k<5;k++){
+                ctx.beginPath();ctx.ellipse(k%2?-3:4,-k*8,5,2,k%2?-1:1,0,tau);ctx.fill();
+              }
+            } else {
+              ctx.fillStyle='#ff9448';ctx.fillRect(-4,-5,8,12);
+              ctx.fillStyle='#ffe5a5';ctx.fillRect(-1,-5,2,12);ctx.fillRect(-4,9,8,1);
+              ctx.drawImage(glowDisc('#ffad51'),-22,-22,44,44);
+            }
+            ctx.restore();
+          }
+          break;
+        }
+        case 'swell':
+          for(let i=0;i<5;i++){
+            const y=H*(.84-.17*stress+i*.016+.018*Math.sin(t+i));
+            ctx.beginPath();ctx.moveTo(0,y);ctx.bezierCurveTo(W*.2,y-27,W*.28,y+22,W*.5,y+8);ctx.stroke();
+          }
+          for(let i=0;i<11;i++){
+            ctx.beginPath();ctx.arc(unit*(.05+.073*Math.sin(i*5+t*.6)),H*(1-(i*.618+t*.097)%1),1+i%4,0,tau);ctx.stroke();
+          }
+          break;
+        case 'clock': {
+          ctx.translate(unit*.045,H*.59);
+          ctx.rotate(t*(beat===1?-.26:.17));
+          const r=unit*.135;
+          for(let i=0;i<24;i++){
+            ctx.rotate(tau/24);ctx.fillRect(r,0,i%3?4:9,i%3?1:3);
+          }
+          ctx.beginPath();ctx.arc(0,0,r,0,tau);ctx.moveTo(0,r*.67);ctx.lineTo(0,0);ctx.lineTo(-r*.88,-r*.28);ctx.stroke();
+          break;
+        }
+        case 'grid':
+          for(let i=0;i<7;i++){
+            const x=unit*(i*.022+.01),y=H*(.55+Math.sin(i*1.43)*.09);
+            ctx.globalAlpha=alpha;ctx.fillStyle='#060928';ctx.globalCompositeOperation='source-over';
+            ctx.fillRect(x,y,unit*.021,H*.3);
+            ctx.fillStyle=a.light;ctx.globalCompositeOperation='lighter';
+            for(let j=0;j<13;j++) if((j+i*7)%5!==0 && (beat!==1 || clear || i===2)) {
+              ctx.globalAlpha=(j===Math.floor(t*5+i)%13?.69:.24)+clear*.23;
+              ctx.fillRect(x+1,y+3+j*6,unit*.011,2);
+            }
+          }
+          break;
+        case 'glass':
+          for(let i=0;i<6;i++){
+            const x=unit*(.03+.09*((i*37)%11)/11),y=H*(.15+i*.11)+6*Math.sin(t+i);
+            ctx.save();ctx.translate(x+stress*(i%2?12:-12),y);
+            ctx.rotate(.33*Math.sin(i+t*.62)+stress*i*.14);
+            ctx.beginPath();ctx.moveTo(-9,-32);ctx.lineTo(8,-12);ctx.lineTo(-4,30);ctx.closePath();ctx.stroke();
+            ctx.globalAlpha=alpha*.4;ctx.fill();ctx.restore();
+          }
+          break;
+        case 'eclipse': {
+          if(side>0)break;
+          const r=unit*.115;
+          ctx.translate(W*.21,H*.56);
+          ctx.globalAlpha=.62;ctx.drawImage(glowDisc(a.light),-r*1.9,-r*1.9,r*3.8,r*3.8);
+          ctx.beginPath();ctx.arc(0,0,r,0,tau);ctx.stroke();
+          ctx.clip();ctx.globalCompositeOperation='source-over';ctx.fillStyle='#0c0e26';
+          ctx.globalAlpha=.84;ctx.beginPath();ctx.arc(r*(1.28-1.4*stress+.06*Math.sin(t)),0,r*.98,0,tau);ctx.fill();
+          break;
+        }
+        case 'crown':
+          for(let i=0;i<9;i++){
+            ctx.save();
+            const k=(t*.25+i*.618)%1;
+            ctx.translate(unit*(.03+.013*i),H*(.43+.24*Math.sin(i*2)+stress*k*.35));
+            ctx.rotate(-.33+i*k*stress);
+            ctx.globalAlpha=alpha*(1-k*.7);
+            ctx.beginPath();ctx.moveTo(-5,-11);ctx.lineTo(5,-5);ctx.lineTo(7,8);ctx.lineTo(-3,11);ctx.closePath();ctx.stroke();ctx.fill();
+            ctx.restore();
+          }
+          break;
+        case 'orbit':
+          for(let i=0;i<10;i++){
+            const k=t*.23+tau*i/10;
+            const d=unit*(.09+stress*(i%3+1)*.035);
+            const x=unit*.065+d*Math.cos(k),y=H*.56+d*Math.sin(k);
+            ctx.beginPath();ctx.arc(x,y,2+i%3,0,tau);ctx.fill();
+            ctx.beginPath();ctx.arc(unit*.065,H*.56,d,k+.06,k+.52+clear*.1);ctx.stroke();
+          }
+          break;
+      }
+      ctx.restore();
+    }
+    ctx.restore();
   }
   function landmark(kind,x,y,r,t,p,stage,o,f) {
     const tau = Math.PI*2;

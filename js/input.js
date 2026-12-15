@@ -797,9 +797,11 @@ function upgradeLayout() {
     const route = rows ? { x: F.x, y: body.y + bodyH, w: F.w, h: routeH, rows, rowH: RH, cols: false, inset: true } : null;
     const meta = { x: F.x, y: sBot - railH, w: F.w, h: railH, inset: true };
     const cr = sTop - 6 - regionTop;
+    const compare = SKIN.id==='aetherfall' && G.mode==='junkie' && pilotInfo().id>0 && cr-ctxH>=99
+      ? {x:F.x,y:regionTop+ctxH,w:F.w,h:cr-ctxH} : null;
     return { stacked, short, n, forgeMenu, head, bar, reroll, confirm, tree, card, map: null, mode: 'keys', keys: true,
       show, hero, body, route, meta,
-      ctx: ctxH ? { x: F.x, y: regionTop + Math.max(0, (cr - ctxH) * 0.5), w: F.w, h: ctxH } : null };
+      compare, ctx: ctxH ? { x: F.x, y: regionTop + (compare ? 0 : Math.max(0, (cr - ctxH) * 0.5)), w: F.w, h: ctxH } : null };
   }
   if (stacked) {
     // THE SHOWCASE (2026-12-13): the upper band is ONE designed panel — the

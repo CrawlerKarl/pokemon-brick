@@ -38,3 +38,9 @@ Next — Begin the paced gameplay work while completing boss effects and gear. S
 Counterfire on a graze and elite pairs on the same threat budget. Accurate returns power link damage, late wall help, tapered bonuses on slow fights, vent and charge timing. Fast gate logging under .gate-shots/cinematic/fast3.log.
 
 Next — npm run baseline -- --label cinematic-after then BASE_ONLY=C-continuous BASE_SEEDX=B and C with labels cinematic-B and cinematic-C. Inspect timings against control. Finish worlds, gear, route and music.
+
+## 2026-12-15 08:11 EST · 5–8 • live environments and hardware
+
+Nine unique weather routines use the same beat, windup and resolve clocks as combat. Six projected mounts for the flying vessel. Confirmed draft placement at 412×775. Control matrix and extra seeds still running (see after.log, B.log, C.log).
+
+Next — Rerun node tools/cinematic-review.js with weather installed, keep the evidence per realm, check route state and score.

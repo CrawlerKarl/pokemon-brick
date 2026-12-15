@@ -4030,6 +4030,7 @@ function startFinaleBeat(i) {
   if (i > F.beat && typeof roundCue === 'function') roundCue(i + 1, 3, true, false); // pacing step 5: BOSS ROUND pips
   if (i > F.beat && !G.finaleResume) resEvent('beat'); // AFT-009R P2: an earned beat is resonance (never re-paid on a knockout resume)
   F.beatClocks[F.beatKey] = +(((F.beatClocks[F.beatKey] || 0) + F.beatT)).toFixed(1);
+  if (i>F.beat && !G.finaleResume) CinemaFX.emit(W/2,H*.32,genFor(G.level).type,'phase',1.25);
   F.beat = i; F.beatT = 0;
   const fmt = FINALE_FORMATS[F.format] || FINALE_FORMATS.ladder;
   F.beatKey = fmt.beats[i] || ('beat' + i);

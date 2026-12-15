@@ -25,7 +25,7 @@ function fieldCue() {
 }
 function fieldTitle(cue,x,y,w) {
   const col = cue.color || UI.player;
-  const t = fitLabel('◆ ' + cue.text, x,y, {size: W<560?11:13,min:9,weight:850,
+  const t = fitLabel('◆ ' + String(cue.text).split(' — ')[0], x,y, {size: W<560?11:13,min:9,weight:850,
     family:'system-ui',color:col,align:'left',maxW:w,zone:'topHud'});
   ctx.fillStyle=col;ctx.globalAlpha=.55;
   ctx.fillRect(x,y+8, Math.min(w,t.w)*Math.min(1,Math.max(0,cue.t/(cue.max||1))),1);
@@ -144,6 +144,95 @@ function constellationStage(x,y,r,col,t) {
       if(j%3===0) {
         ctx.beginPath();ctx.moveTo(d-5,0);ctx.lineTo(d,3);ctx.lineTo(d+6,0);ctx.lineTo(d,-3);ctx.fill();
       }
+    }
+  }
+  ctx.restore();
+}
+
+// Mounts are in hull-relative coordinates. A draft projects the offered rank
+// without applying a pick, even for a frame. The pilot's original hitbox wins.
+function vesselMounts(x,y,size,tilt,offer=null) {
+  if (SKIN.id!=='aetherfall' || G.mode!=='junkie') return;
+  const key=offer?.pathKey, rank=k=>Math.min(4,pathLvl(k)+(key===k?1:0));
+  const still=UI_SYS_STILL||SETTINGS.reduceShake||SETTINGS.reduceFlash;
+  const time=still?0:offer?UIM.now:G.time;
+  const trim=SETTINGS.affinity==='dark'?'#cdadff':SETTINGS.affinity==='light'?'#ffea93':'#e2faff';
+  ctx.save();ctx.translate(x,y);ctx.rotate(tilt);ctx.scale(size/100,size/100);
+  ctx.lineJoin='round';
+  function plate(k,points) {
+    const fx=G.upgradeFx, installing=!still && !offer && fx?.pathKey===k;
+    const ease=installing?Math.max(0,fx.t/fx.max)**3:0;
+    ctx.save();ctx.translate(8*ease,12*ease);
+    ctx.fillStyle='#172442';ctx.strokeStyle=PATHS[k].color;
+    ctx.lineWidth=key===k ? 3 : 1.65;
+    ctx.beginPath();
+    for(let j=0;j<points.length;j+=2)ctx.lineTo(points[j],points[j+1]);
+    ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.fillStyle=trim;
+    ctx.beginPath();ctx.moveTo(points[0],points[1]);ctx.lineTo(points[2],points[3]);
+    ctx.lineTo(points[4],points[5]);ctx.fill();
+    ctx.restore();
+  }
+  const wings=rank('arsenal'), guard=rank('aegis'), core=rank('impact'), vein=rank('prism'), jets=rank('surge'), orbit=rank('bond');
+  for(const side of [-1,1]) {
+    ctx.save();ctx.scale(side,1);
+    if(wings)plate('arsenal',[21,4,45+wings*3,-17-wings*2,41,9,48,17,17,16]);
+    if(guard)plate('aegis',[24,11,46,12,45,19,32,24+guard*3,14,25]);
+    if(core) {
+      plate('impact',[0,-47-core*2,9,-39,7,-30,0,-18]);
+      ctx.beginPath();ctx.arc(0,-33,12+core,-1.6,1.6);ctx.strokeStyle=PATHS.impact.color;ctx.lineWidth=3;ctx.stroke();
+    }
+    if(vein)for(let i=0;i<vein;i++)plate('prism',[24+i*5,-11,32+i*5,-30+i*3,31+i*5,-10,24+i*5,-4]);
+    if(jets)plate('surge',[14,17,28,23,26,32+jets*3,19,35+jets*3,14,30]);
+    if(orbit) {
+      const a=time*.8;
+      ctx.translate(Math.cos(a)*(48+orbit*2),Math.sin(a)*33);
+      ctx.rotate(a);
+      plate('bond',[-3,-6,4,-10,1,0,4,8,-4,4]);
+    }
+    ctx.restore();
+  }
+  ctx.restore();
+}
+function draftVessel(x,y,r,offer) {
+  if(SKIN.id!=='aetherfall'||G.mode!=='junkie'||(offer && (!offer.pathKey || offer.reforge || offer.stack || offer.web || offer.secret))) return false;
+  const id=pilotInfo().id, im=id>0 && affinityVesselImage(id,true);
+  if (!im || !im.complete || !im.naturalWidth) return false;
+  const col=PATHS[offer?.pathKey]?.color || UI.player;
+  ctx.save();
+  constellationStage(x,y,r*1.13,col,uiMotionLive()?UIM.now:0);
+  ctx.drawImage(glowDisc(col),x-r,y-r,r*2,r*2);
+  vesselMounts(x,y,r*1.74,0,offer);
+  ctx.drawImage(im,x-r*.87,y-r*.87,r*1.74,r*1.74);
+  ctx.restore();
+  return true;
+}
+function techniqueTip() {
+  if(SKIN.id!=='aetherfall')return 'NOTHING INSTALLED YET';
+  return G.mode==='classic'?'A CENTER RETURN POWERS YOUR NEXT HIT'
+    :G.mode==='blaster'?'REST HALF A SECOND BETWEEN TAPS TO VENT'
+    :'DODGE CLOSE TO POWER YOUR NEXT HIT';
+}
+
+// Broken segments tell damage from a windup, which closes toward the actor.
+// Never replace the warning lane or draw on top of a hostile projectile.
+function sovereignHalo(br,x,y,size) {
+  if (SKIN.id!=='aetherfall'||effectsLevel()>=2||!br.maxHp) return;
+  const w=lifeWindup?.get(br)||0, hp=Math.max(0,br.hp/br.maxHp);
+  const still=SETTINGS.reduceFlash||SETTINGS.reduceShake||UI_SYS_STILL;
+  const angle=still ? 0 : G.time*(.09+.035*(br.phase||0));
+  const r=size*(.56-.11*w);
+  ctx.save();ctx.translate(x,y);ctx.rotate(angle);
+  ctx.lineWidth=1.25;
+  ctx.strokeStyle=ctx.fillStyle=w>.4?'#ffb78f':REALM_ART[regionIdx(G.level)].light;
+  for(let i=0;i<12;i++){
+    ctx.rotate(Math.PI/6);
+    const lost=i>=hp*12;
+    ctx.globalAlpha=lost?.10:.21+.36*w;
+    ctx.beginPath();ctx.arc(0,0,r,.035,.48);ctx.stroke();
+    if(!lost){
+      ctx.beginPath();ctx.moveTo(r-3,0);ctx.lineTo(r+3,-3);
+      ctx.lineTo(r+7+8*w,0);ctx.lineTo(r+3,3);ctx.fill();
     }
   }
   ctx.restore();

@@ -2512,6 +2512,7 @@ function drawBossMon(br, x, y) {
   const phCol = lastStand ? '#ff1744' : ph === 2 ? '#ff8a65' : col;
   const t = G.time;
   const s = Math.max(br.w * 1.15, br.h * 1.9);
+  sovereignHalo(br,x,y,s);
   // PHASE MORPH (AETHERFALL): the outgoing look L0 eases into the new one L1
   const mk = bossMorphK(br), morph = mk >= 0, me = morph ? morphEase(mk) : 1;
   const L1 = morph ? bossMonLook(br, ph, bossLookB) : null;
@@ -4001,6 +4002,7 @@ function drawPilotRig(x, py, preview = false) {
   ctx.closePath(); ctx.fill();
   ctx.restore();
   drawPilotUpgradeHardware(x, y, s, preview);
+  if (!threatNear) vesselMounts(x,y,s,tilt);
   // ---- the pilot itself, with a pseudo-3D treatment: a soft drop shadow
   // below-right, an element-colored rim light behind, and — when firing —
   // a real ATTACK animation: the mon lunges nose-up with squash & stretch
@@ -13557,7 +13559,7 @@ function drawDraftBody(L, c) {
       fitLabel(skinPathName(k) + ' ' + n + '/4', x + w, y, { size: 9.5, min: 8, weight: 800, color: P.color, align: 'right', maxW: Math.max(40, x + w - lb.x1 - 10) });
       y += rh;
     }
-    if (!owned.length) fitLabel('NOTHING INSTALLED YET', B.x + B.w / 2, (B.y + hintY) / 2, { size: 12, min: 9, weight: 800, color: UI.sub, maxW: w });
+    if (!owned.length) fitLabel(techniqueTip(), B.x + B.w / 2, (B.y + hintY) / 2, { size: 12, min: 9, weight: 800, color: UI.sub, maxW: w });
     else if (owned.length > rows.length && rows.length) fitLabel('+' + (owned.length - rows.length) + ' MORE', x + w, y - rh / 2 + 2, { size: 9, min: 8, weight: 800, color: UI.sub, align: 'right', maxW: 80 });
     const pulse = SETTINGS.reduceFlash ? 1 : 0.7 + 0.3 * Math.sin(UIM.now * 3);
     ctx.globalAlpha *= pulse;
@@ -13714,7 +13716,7 @@ function drawDraftHero(L, c) {
   if (!c) { // the build itself is the subject (the Forge's action menu)
     const owned = PATH_KEYS.filter(k => pathLvl(k) > 0).sort((a, b) => pathLvl(b) - pathLvl(a));
     const lead = owned[0], col = lead ? PATHS[lead].color : UI.player;
-    drawHeroMedallion(bx, by, r, lead ? PATHS[lead].tiers[pathLvl(lead) - 1].icon : 'star', col);
+    if (!draftVessel(bx,by,r,null)) drawHeroMedallion(bx, by, r, lead ? PATHS[lead].tiers[pathLvl(lead) - 1].icon : 'star', col);
     const ranks = owned.reduce((s, k) => s + pathLvl(k), 0);
     const y0 = by - 22;
     fitLabel('YOUR BUILD', tx, y0, { size: 9, min: 8, weight: 800, color: UI.sub, align: 'left', maxW: tw });
@@ -13734,7 +13736,7 @@ function drawDraftHero(L, c) {
   const live = uiMotionLive(), dt = live ? UIM.now - draftHeroT0 : 9;
   const pop = uiPop(dt, 0.26), e = uiEnter(dt, 0.2);
   ctx.save(); uiPopApply({ a: 1, s: pop.s }, bx, by);
-  drawHeroMedallion(bx, by, r, m.icon, m.color);
+  if (!draftVessel(bx,by,r,c)) drawHeroMedallion(bx, by, r, m.icon, m.color);
   ctx.restore();
   ctx.globalAlpha *= e.a; ctx.translate(e.dy * 0.6, 0);
   const tierPip = (c.pathKey && c.tierIdx != null && !c.web && !c.stack && !c.secret && !c.reforge) ? c.tierIdx : -1;
@@ -13964,6 +13966,15 @@ function drawDraftSheet() {
     const C = L.ctx;
     if (C) {
       const two = C.h >= 40;
+      if (L.compare) {
+        const D=L.compare, card=G.upgradeChoices[draftFocusIndex(L)];
+        const dual=!!(card && card.pathKey && !card.web && !card.reforge && !card.stack && !card.secret);
+        const y=D.y+(D.h-16)/2;
+        for(const [x,c] of dual ? [[D.x+D.w*.29,null],[D.x+D.w*.71,card]] : [[D.x+D.w/2,null]]) {
+          if(draftVessel(x,y,Math.min(50,(D.h-24)*.41),c)) fitLabel(c?'WITH '+skinPathName(c.pathKey):'EQUIPPED',x,D.y+D.h-9,
+            {size:10,min:8,weight:800,color:c?PATHS[c.pathKey].color:UI.sub,maxW:D.w*.4});
+        }
+      }
       const showP = !!prompt, showJ = !secretDraft && (two || !prompt);
       const n = (showP ? 1 : 0) + (showJ ? 1 : 0);
       let y = C.y + C.h / 2 - (n - 1) * 10;
