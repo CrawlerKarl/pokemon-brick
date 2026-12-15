@@ -116,3 +116,9 @@ Next — Continue with the next missing realm in docs/cinematic/after. After Cra
 The moon eclipses the horizon during the rite. Full effects, 412×775. All three stages saved in docs/cinematic/after/Atolls.jpg.
 
 Next — Continue with the next missing realm in docs/cinematic/after. After Cradle check gate-ship.log, ship-film.log and the verification summary.
+
+## 2026-12-15 08:22 EST · 8F • Crucible
+
+Ember fragments fall as the arena breaks apart. Full effects, 412×775. All three stages saved in docs/cinematic/after/Crucible.jpg.
+
+Next — Continue with the next missing realm in docs/cinematic/after. After Cradle check gate-ship.log, ship-film.log and the verification summary.
