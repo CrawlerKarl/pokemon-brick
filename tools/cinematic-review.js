@@ -65,6 +65,22 @@ async function main(){
           }
         }
       }
+      // Finish with both wall modes at a wide aspect ratio.
+      await viewport(1000,510); await wait(150);
+      for(const [l,mode,y] of [[2,'classic',55],[5,'blaster',679]]){
+        await launch(l,mode);
+        if(mode==='classic')await ev('window.take=[];true');
+        for(let i=0;i<84;i++){
+          const url=await ev(`(()=>{__shotPlay(2/60);G.freeze=999;render();
+            if(${y}===55){let tile=document.createElement('canvas');tile.width=1000;tile.height=510;tile.getContext('2d').drawImage(canvas,0,0,1000,510);take.push(tile);return null}
+            const b=film.getContext('2d');b.fillStyle='#0a0e1b';b.fillRect(0,0,1296,1248);
+            b.fillStyle='#f2ecda';b.font='700 21px Orbitron';
+            b.fillText('BREAKER',98,39);b.fillText('BLASTER',98,663);
+            b.drawImage(take[${i}],98,55,1100,561);b.drawImage(canvas,98,679,1100,561);
+            return film.toDataURL('image/jpeg',.95)})()`);
+          if(url)save('f'+(n++)+'.jpg',url);
+        }
+      }
       console.log('Frames:',n);
     } else {
       for(const [w,h] of [[412,775],[667,375],[1280,800],[360,740],[390,844]]) {

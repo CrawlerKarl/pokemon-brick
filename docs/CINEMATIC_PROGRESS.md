@@ -56,3 +56,9 @@ Next — Run npm run baseline -- --label cinematic-final for the corrected balan
 Voyage hunt, crowned target and countdown, mode highlights, crest decorations and campaign split records. Resume preserves original save and zero Focus. Seed C exposed a 907s rite. Raid checkpoint lost its final segment on beat transition. Repaired both.
 
 Next — Run the three continuous sets again under labels retry-A, retry-B, retry-C. Verify timeouts. Add suite coverage for campaign isolation, save restore and skill windows. Work on score and final review.
+
+## 2026-12-15 08:16 EST · 11–12 • live score and capture
+
+Field music follows combo, Surge and boss beats. Quiet ambient response once per phrase. Element, transition, install and victory sounds use existing budgets. Corrected 223-scenario matrix passed. Additional retries pending.
+
+Next — node tools/cinematic-review.js --film captures 672 frames to .gate-shots/cinematic. Compile docs/cinematic/encode.swift and verify.swift with swiftc. From that folder run encode "$PWD/showreel.mp4" 672 then verify "$PWD/showreel.mp4".

@@ -1251,6 +1251,7 @@ function beginUpgradeInstallFx(icon, color, name, pathKey = null, tierIdx = 0, b
   // and drawn larger (drawUpgradeInstallFx reads the flag)
   const dur = big ? 3.4 : 2.4;
   G.upgradeFx = { icon, color, name, pathKey, tierIdx, t: dur, max: dur, big };
+  fieldSound('install');
 }
 // Mew VMAX bounty: ONE draft, TWO picks. After the first install the SAME
 // hand stays open minus the picked card — a single choose-2 event, never two

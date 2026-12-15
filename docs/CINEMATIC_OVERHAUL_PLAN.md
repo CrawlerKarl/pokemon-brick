@@ -19,7 +19,7 @@ Phase status is updated here at each milestone. See [progress](CINEMATIC_PROGRES
 | 8 | Portrait and wide artwork ready | Finish each remaining realm individually. 8A Drowned Expanse, 8B Foundry Peaks, 8C Chrome Sprawl, 8D Spire of Glass, 8E Rift Atolls, 8F Crucible, 8G Sundered Cradle. Three stage-specific states, reactive details, finales, fallback, screenshots and a checkpoint per realm. |
 | 9 | Implemented • timing under review | Starfighter near misses, counterfire, coordinated elites. Breaker precision returns, linked brick puzzles and last-brick help, no hostile fire. Blaster manual cooling, vulnerable armor and wall reach. Compare weak builds, short encounters and late rounds with baseline. |
 | 10 | Implemented • save tests pending | Optional between-stage risks, hidden challenges and deterministic variants. Crest cosmetics, path synergies, personal bests, highlights and seeded challenges. Preserve ordinary campaign, retries, daily integrity, export/import and checkpoint compatibility. |
-| 11 | Pending | Extend current score, ambience and boss transitions. Distinct elemental, upgrade and victory cues. Preserve title choice, mix limits, visual alternatives and mute controls. |
+| 11 | Implemented • audio gate pending | Extend current score, ambience and boss transitions. Distinct elemental, upgrade and victory cues. Preserve title choice, mix limits, visual alternatives and mute controls. |
 | 12 | Pending | Run full regression, three-mode comparative pacing, portrait/landscape recordings, memory and throttled performance checks, save/import and offline tests. Document remaining physical-device checks. Build locally without publishing. |
 
 ## Engineering and verification

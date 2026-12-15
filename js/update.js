@@ -1129,6 +1129,7 @@ function damageBrick(br, dmg, sx, sy, element, meta = {}) {
   if (br.hp <= 0) {
     br.dead = true;
     if (br.marked) payHunt(br);
+    fieldSound('break',element || br.poke.t);
     statsKill();
     resKill(br); // AFT-009R P2: a non-renewable kill is resonance
     if (br.reinf) statsKillRenew(); // renewable-population kill (AFT-008 farm audit)
@@ -4037,7 +4038,10 @@ function startFinaleBeat(i) {
   if (i > F.beat && typeof roundCue === 'function') roundCue(i + 1, 3, true, false); // pacing step 5: BOSS ROUND pips
   if (i > F.beat && !G.finaleResume) resEvent('beat'); // AFT-009R P2: an earned beat is resonance (never re-paid on a knockout resume)
   F.beatClocks[F.beatKey] = +(((F.beatClocks[F.beatKey] || 0) + F.beatT)).toFixed(1);
-  if (i>F.beat && !G.finaleResume) CinemaFX.emit(W/2,H*.32,genFor(G.level).type,'phase',1.25);
+  if (i>F.beat && !G.finaleResume) {
+    CinemaFX.emit(W/2,H*.32,genFor(G.level).type,'phase',1.25);
+    fieldSound('phase');
+  }
   F.beat = i; F.beatT = 0;
   const fmt = FINALE_FORMATS[F.format] || FINALE_FORMATS.ladder;
   F.beatKey = fmt.beats[i] || ('beat' + i);
@@ -8543,6 +8547,7 @@ function beginStageResolution() {
     }
   }
   G.resolve = R;
+  if (stageIdx(G.level)===2) fieldSound('victory');
   G.state = 'resolve'; G.stateT = 0;
   // AFT-021 P8: each completion verb SOUNDS different — a dispersal
   // whooshes away, a rescue chimes upward, a stand-down powers off
