@@ -128,3 +128,9 @@ Next — Continue with the next missing realm in docs/cinematic/after. After Cra
 The outer orbits contract when the battle ends. Full effects, 412×775. All three stages saved in docs/cinematic/after/Cradle.jpg.
 
 Next — Continue with the next missing realm in docs/cinematic/after. After Cradle check gate-ship.log, ship-film.log and the verification summary.
+
+## 2026-12-15 08:23 EST · 7 and 12 • enlarged text
+
+Verified draft and map at 135% text, motion and flashes reduced. Fixed the cropped draft prompts and metadata. Nine triptychs saved. Full-effects film encoded and verified at 1296×1248. Browser gate passed before last label change.
+
+Next — npm test > .gate-shots/cinematic/complete.log 2>&1 verifies and rebuilds after the text change. Copy .gate-report.json to docs/cinematic/after/gate.json on success. Package dist without its Git metadata and record the final summary.

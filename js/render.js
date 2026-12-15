@@ -13596,18 +13596,19 @@ function drawDraftBody(L, c) {
   ctx.restore();
 }
 // the compact journey: nine pips + one short label, centred on cx
+function compactDraftText() { return SKIN.id==='aetherfall' && (SETTINGS.textScale>1.1 || W<380); }
 function drawJourneyMini(cx, y, maxW, o = {}) {
   const N = SKIN.gens.length;
   const completed = Math.min(N, Math.floor((Math.max(1, G.level) - 1) / STAGES));
   const current = Math.min(N - 1, regionIdx(Math.max(1, G.level)));
   const regWord = (SKIN.strings && SKIN.strings.regionWord) || 'REGION';
   const txt = completed >= N ? 'ALL 9 ' + regWord + 'S CLEARED'
-    : o.short ? regWord + ' ' + (current + 1) + '/9 · STAGE ' + (stageIdx(G.level) + 1) + '/3'
+    : (o.short || compactDraftText()) ? regWord + ' ' + (current + 1) + '/9 · STAGE ' + (stageIdx(G.level) + 1) + '/3'
       : SKIN.gens[current].name + ' · STAGE ' + (stageIdx(G.level) + 1) + '/3';
   const step = 11, pw = (N - 1) * step;
   ctx.save();
   ctx.font = '800 9px Orbitron, sans-serif';
-  const tw = Math.min(ctx.measureText(txt).width + 4, maxW - pw - 14);
+  const tw = Math.min(ctx.measureText(txt).width * (SKIN.id==='aetherfall' ? SETTINGS.textScale || 1 : 1) + 4, maxW - pw - 14);
   const align = o.align || 'center';
   let x = align === 'right' ? cx - (pw + 14 + tw) : align === 'left' ? cx : cx - (pw + 14 + tw) / 2;
   ctx.fillStyle = 'rgba(255,255,255,0.14)'; ctx.fillRect(x, y - 0.5, pw, 1);
@@ -13763,7 +13764,8 @@ function drawDraftHero(L, c) {
     }
     hx += 42;
   }
-  const headTxt = slim ? (m.head || '') : tierPip >= 0 ? skinPathName(c.pathKey) : (m.head || '');
+  const headTxt = slim && tierPip>=0 && compactDraftText() ? 'RANK '+(tierPip+1)+'/4'
+    : slim ? (m.head || '') : tierPip >= 0 ? skinPathName(c.pathKey) : (m.head || '');
   fitLabel(headTxt, hx, y1, { size: 9, min: 8, weight: 800, color: UI.sub, align: 'left', maxW: Math.max(30, tx + tw - hx) });
   const y2 = y1 + (tight ? 19 : 22);
   fitLabel(m.name, tx, y2 + (slim ? 3 : 0), { size: slim ? 21 : R.h >= 96 ? 19 : tight ? 15 : 17, min: 11, weight: 900, color: UI.ink, align: 'left', maxW: tw });
@@ -13937,7 +13939,7 @@ function drawDraftSheet() {
   } else if (G.quickPick) {
     // THE QUICK PICK: say plainly that nothing is attacking while you read
     title = 'QUICK PICK'; sub = 'FIRST WAVE DOWN';
-    prompt = 'THE SKY IS CLEAR — THE NEXT WAVE WAITS FOR YOUR CHOICE';
+    prompt = compactDraftText() ? 'PICK ONE TO CONTINUE' : 'THE SKY IS CLEAR — THE NEXT WAVE WAITS FOR YOUR CHOICE';
   } else {
     title = bounty ? 'RIFT BOUNTY' : G.mode === 'junkie' ? lex('CHOOSE A HELD ITEM') : 'CHOOSE AN UPGRADE';
     sub = wasBossStage ? clearedGen.name + ' CLEARED' : 'STAGE CLEAR'; bonus = stageBonus;
@@ -13977,7 +13979,7 @@ function drawDraftSheet() {
         const dual=!!(card && card.pathKey && !card.web && !card.reforge && !card.stack && !card.secret);
         const y=D.y+(D.h-16)/2;
         for(const [x,c] of dual ? [[D.x+D.w*.29,null],[D.x+D.w*.71,card]] : [[D.x+D.w/2,null]]) {
-          if(draftVessel(x,y,Math.min(50,(D.h-24)*.41),c)) fitLabel(c?'WITH '+skinPathName(c.pathKey):'EQUIPPED',x,D.y+D.h-9,
+          if(draftVessel(x,y,Math.min(50,(D.h-24)*.41),c)) fitLabel(c?(compactDraftText()?skinPathName(c.pathKey):'WITH '+skinPathName(c.pathKey)):'EQUIPPED',x,D.y+D.h-9,
             {size:10,min:8,weight:800,color:c?PATHS[c.pathKey].color:UI.sub,maxW:D.w*.4});
         }
       }
@@ -14058,7 +14060,7 @@ function drawDraftSheet() {
     const fixedHand = secretDraft || !!G.quickPick; // a quick pick is two fixed cards
     uiButton(L.reroll, forgeBackBtn ? '‹ BACK' : fixedHand ? 'FIXED' : 'REROLL', {
       accent: forgeBackBtn ? UI.sub : UI.gold, disabled: !canRR || !!G.quickPick,
-      sub: forgeBackBtn ? 'FORGE MENU' : fixedHand ? 'NO REROLL' : (G.focus || 0) > 0 ? 'FOCUS ' + G.focus + key('R') : 'NO FOCUS' });
+      sub: forgeBackBtn ? 'FORGE MENU' : fixedHand ? (compactDraftText()?'LOCKED':'NO REROLL') : (G.focus || 0) > 0 ? 'FOCUS ' + G.focus + key('R') : 'NO FOCUS' });
     const selC = draftSel != null && G.upgradeChoices[draftSel];
     const selM = selC ? draftCardModel(selC) : null;
     uiButton(L.confirm, selM ? 'INSTALL' : 'PICK A CARD', { primary: true, accent: selM ? selM.color : UI.player, disabled: !selM,
