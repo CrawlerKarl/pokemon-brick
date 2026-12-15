@@ -186,7 +186,8 @@ const AUTOPILOT = `window.__shotPlay = function (secs) {
   return G.state;
 };`;
 
-(async () => {
+module.exports = { serveDir, launchChrome, AUTOPILOT };
+if (require.main === module) (async () => {
   const out = arg('out', path.join(os.tmpdir(), 'shot.png'));
   const q = arg('q', 'skin=aetherfall');
   const [vw, vh] = String(arg('vp', '390x844')).split('x').map(Number);

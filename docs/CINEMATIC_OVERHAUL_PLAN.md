@@ -8,11 +8,11 @@ Phase status is updated here at each milestone. See [progress](CINEMATIC_PROGRES
 
 | Phase | Status | Deliverable and acceptance test |
 |---|---|---|
-| 0 | Verified • pacing report running | Commit this plan, asset register and recovery record. Tag workshop baseline. Capture original screenshots, suite, package, pacing and performance results. Separate existing failures from regressions. |
-| 1 | Verified for portrait, wide in verification | Extend Canvas scenery with a realm manifest, cached illustrated skies, region weather, animated depth, event lighting and procedural fallback. Async decode, eviction and late-load guard. Preserve deterministic play, reduced effects and offline asset verification. |
+| 0 | Verified | Commit this plan, asset register and recovery record. Tag workshop baseline. Capture original screenshots, suite, package, pacing and performance results. Separate existing failures from regressions. |
+| 1 | Verified both orientations | Extend Canvas scenery with a realm manifest, cached illustrated skies, region weather, animated depth, event lighting and procedural fallback. Async decode, eviction and late-load guard. Preserve deterministic play, reduced effects and offline asset verification. |
 | 2 | In progress | Greenspell. Enchanted woodland, luminous vegetation and ward stones at arrival, rain and ward reactions in challenge, Oracle storm at finale. Inspect all three modes and conditions. |
 | 3 | In progress | Belltower. Monastery dusk, crosswind and lantern motion, bells lighting towers, Zephyrion storm. Compare video and frame cost across six opening stages. |
-| 4 | Implemented • visual review pending | Ember sparks, Grove leaves, Stone crystal debris, Storm arcs and Tide ripples. Recoil, shield and critical feedback, engine trails, brick fractures, Surge and finishing blows. Protect hostile shot visibility. |
+| 4 | Implemented • gate passed | Ember sparks, Grove leaves, Stone crystal debris, Storm arcs and Tide ripples. Recoil, shield and critical feedback, engine trails, brick fractures, Surge and finishing blows. Protect hostile shot visibility. |
 | 5 | Pending | Connect all nine existing finale encounters to foreshadowing, skippable reveals, phase changes, anticipation, damage and defeat. Forest wards, temple gale, rising sea, reversed clock, grid blackout, fractured reflections, eclipse, crumbling arena and reassembled cosmos. Verify no duplicate transitions. |
 | 6 | Pending | Reflect Volley, Impact, Prism, Aegis, Surge and Relic in wings, emitter, conduits, armor, engines and orbiting gear. Show installations, previews and inspection for all 18 classes, three forms and both affinities. Keep collisions unchanged. |
 | 7 | In progress | Illustrated title and vessel showcase, live modes, compact notices and protected status lane. Improve upgrade preview, Codex, dossier, map, results, settings and accessible controls. Test small screens and enlarged text. |

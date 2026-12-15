@@ -26,3 +26,9 @@ Next — Create dedicated wide paintings, fix compact HUD and check all nine env
 Full portrait gate 170/170, 699 images offline, 2.93 boss layers. Compact notices, engine trails, five families, shield feedback and brick fissures passed the fast gate. Wide art now uses separate paintings. Title, Codex, reveal and map integrate the realm art. Syntax passed. Wide scene verification pending.
 
 Next — Run the wide and portrait gallery and full gate. Continue with boss reactions, preview hardware, gameplay, replay and sound.
+
+## 2026-12-15 08:06 EST · 1–4 • portrait and wide review
+
+node tools/cinematic-review.js captured 27 stages, both walls in stages 1–6 and four other screen sizes. Full gate 170/170. 708 offline images, 12.1 MiB and 2.95 full / 2.92 minimum overdraw.
+
+Next — Begin the paced gameplay work while completing boss effects and gear. Save fresh matrix with npm run baseline -- --label cinematic-after. Film with node tools/cinematic-review.js --film after visual review.
