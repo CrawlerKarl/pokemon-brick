@@ -92,3 +92,9 @@ Next — Preserve each of the other seven comparisons in its own commit. Then ch
 Rising water and bubbles respond to the siege. Full effects, 412×775. All three stages saved in docs/cinematic/after/Drowned.jpg.
 
 Next — Continue with the next missing realm in docs/cinematic/after. After Cradle check gate-ship.log, ship-film.log and the verification summary.
+
+## 2026-12-15 08:22 EST · 8B • Foundry
+
+The dial reverses at the middle beat. Full effects, 412×775. All three stages saved in docs/cinematic/after/Foundry.jpg.
+
+Next — Continue with the next missing realm in docs/cinematic/after. After Cradle check gate-ship.log, ship-film.log and the verification summary.
