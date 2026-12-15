@@ -1035,7 +1035,7 @@ function damageBrick(br, dmg, sx, sy, element, meta = {}) {
     const mate = G.bricks.find(b => !b.dead && b !== br && b.behavior === 'link' && b.linkGroup === br.linkGroup);
     if (mate) {
       ringFx(mate.bx + G.fx, mate.by + G.fy, '#ce93d8', 4, 30, 2, 0.3);
-      damageBrick(mate, Math.max(0.5, dmg * 0.35), mate.bx + G.fx, mate.by + G.fy, null,
+      damageBrick(mate, Math.max(0.5, dmg * (meta.precise ? .85 : .35)), mate.bx + G.fx, mate.by + G.fy, null,
         { linked: true, ignoreShield: true });
     }
   }
@@ -7083,7 +7083,7 @@ function update(dt) {
         SFX.paddle();
       } else {
         const rel = (b.x - G.paddle.x) / (pw / 2);
-        const ang = -Math.PI / 2 + rel * 1.05;
+        const ang = returnAngle(b,rel,py);
         // classic breakout pacing: bounces nudge speed up on Normal+ (Easy stays steady)
         const sp = SETTINGS.preset === 'easy'
           ? Math.min(Math.hypot(b.vx, b.vy), ballSp())
@@ -7189,7 +7189,8 @@ function update(dt) {
             if (upgN('prismstorm') && ++G.prismN >= 12) { G.prismN = 0; G.prismReady = true; }
             if (upgN('warmachine')) G.railPressure = Math.min(1, G.railPressure + 0.03);
           }
-          damageBrick(br, dmg, b.x, b.y, G.ballElement, { source: 'ball' });
+          damageBrick(br, dmg * (b.precise ? 1.18 : 1), b.x, b.y, G.ballElement, { source: 'ball', precise: b.precise });
+          b.precise=false;
           if (G.fx_fire) fireballExplosion(b.x, b.y, G.fx_fire.tier);
           awardRally(b, b.x, b.y);
         }
@@ -7305,7 +7306,9 @@ function update(dt) {
       if (br.vesselSealed || (br.raidBound && !br.raidFreed) || br.stoodDown) continue;
       const bx = br.bx + G.fx, by = br.by + G.fy;
       // charged shots are fat, so they connect over a wider span
-      const xtol = br.w / 2 + (L.charged ? L.r * 0.5 : 0) + (L.heavy ? 6 : 0);
+      const rim = G.mode==='blaster' && SKIN.id==='aetherfall' && !br.isBoss &&
+        (bx<paddleW()/2 || bx>W-paddleW()/2) ? 4 : 0;
+      const xtol = br.w / 2 + rim + (L.charged ? L.r * 0.5 : 0) + (L.heavy ? 6 : 0);
       // LIGHT CUES: a CHARGED bolt lights every creature it passes or hits —
       // a presentation stamp only render reads (the sim never does)
       if (L.charged && Math.abs(L.y - by) < br.h / 2 + 20 && Math.abs(L.x - bx) < xtol + 34) br.litT = G.time;
@@ -7353,6 +7356,7 @@ function update(dt) {
           continue;
         }
         if (br.shellArmor && L.charged) {
+          L.cracked=br;
           br.shellArmor = false; // the shell CRACKS off — the mon is exposed
           statsShellCrack();
           burst(bx, by, '#e0e0e0', 18, 240, 0.5);
@@ -7410,6 +7414,7 @@ function update(dt) {
           dmg += G.starterLvl >= 3 ? 2 : 1;
           burst(L.x, L.y, '#ffab66', 6, 130, 0.3);
         }
+        dmg=techniqueHit(br,L,bx,dmg);
         // JUNKIE-mode bolts carry the pilot's element; the base blaster stays neutral
         damageBrick(br, dmg, L.x, L.y, L.element || (L.basic ? null : 'electric'),
           { source: L.charged ? 'charge' : L.basic ? 'bolt' : 'other' });
@@ -7839,7 +7844,16 @@ function update(dt) {
         // four elites at once (30+ landed heavies in one siege finale).
         // Junkie keeps 5 (its threat budget governs separately).
         if (alive.length && activeTel < (G.mode === 'blaster' ? 3 : blaster ? 5 : 3) && !classicWall) {
-          const shooter = alive[Math.floor(gameRand() * alive.length)];
+          let shooter = alive[Math.floor(gameRand() * alive.length)];
+          // An elite calls on one wingmate for the next scheduled warning.
+          // Share the existing threat budget, warning time and shot clock.
+          if (G.mode==='junkie' && SKIN.id==='aetherfall' && !G.finale && G.level>=10) {
+            const lead=G.tech.cover;
+            G.tech.cover=null;
+            if (lead && alive.includes(lead)) {
+              shooter=alive.find(b=>b!==lead && b.flight?.sq===lead.flight.sq) || shooter;
+            } else if (shooter.elite>=2 && shooter.flight?.sq!=null) G.tech.cover=shooter;
+          }
           if (G.mode === 'junkie') {
             const pattern = starEnemyPattern(shooter);
             const threat = patternThreat(pattern);
@@ -8225,6 +8239,7 @@ function update(dt) {
         continue;
       }
     }
+    nearMiss(s,py,hitW,hitH);
     if (!s.dead && G.invuln <= 0 && s.y > py - hitH && s.y < py + hitH &&
         Math.abs(s.x - G.paddle.x) < hitW) {
       // SALVAGE DRONES (classic): a stored drone intercepts the shot short of you
@@ -8745,4 +8760,72 @@ function advancePickups(dt, ts, fallMul = 1) {
     } else if (!pu.dead && pu.y > H + 30) pu.dead = true;
   }
   compactInPlace(G.powerups, p => !p.dead);
+}
+
+// The skill windows run on simulation time. Their rewards never consult the
+// renderer, wall clock or random stream. A retry starts a fresh set of windows.
+function resetTechnique() {
+  G.tech = { grazeAt:-2, counterUntil:-1, lastTap:-2, count:0, alone:0, cover:null };
+}
+function skillCue(label,col) {
+  G.tech.count++;
+  procName('technique',G.paddle.x,shipY()-42,label,col,12);
+}
+function nearMiss(s,py,hitW,hitH) {
+  if (G.mode!=='junkie' || SKIN.id!=='aetherfall' || G.invuln>0 || s.dead || s.grazed ||
+      s.y<py+hitH || s.y>py+hitH+9 || !(s.vy>0)) return;
+  s.grazed=true;
+  const d=Math.abs(s.x-G.paddle.x)-hitW;
+  if (d<0 || d>9 || G.time-G.tech.grazeAt<1.5) return;
+  G.tech.grazeAt=G.time;
+  G.tech.counterUntil=G.time+1.6;
+  skillCue('GRAZE · COUNTER READY','#98ffdf');
+  ringFx(s.x,py+hitH,'#98ffdf',2,15,1,.23);
+}
+function ventTap(auto) {
+  if (G.mode!=='blaster' || SKIN.id!=='aetherfall') return;
+  const rest=G.time-G.tech.lastTap;
+  G.tech.lastTap=auto ? -2 : G.time;
+  if (!auto && rest>=.52 && rest<=.84 && G.heat>=.36) {
+    G.heat=Math.max(0,G.heat-.12);
+    skillCue('VENT · HEAT −12%','#8aeaff');
+  }
+}
+function returnAngle(b,rel,py) {
+  const aim=-Math.PI/2+rel*1.05;
+  if (G.mode!=='classic'||SKIN.id!=='aetherfall') return aim;
+  b.precise=Math.abs(rel)<=.145;
+  if (b.precise) skillCue('PERFECT RETURN','#ffe8a7');
+  if (G.finale) return aim;
+  let last=null;
+  for(const br of G.bricks) {
+    if(br.dead||br.dormant||br.friendly)continue;
+    if(last||br.isBoss||br.subBoss){ G.tech.alone=0; return aim; }
+    last=br;
+  }
+  if (!last || ++G.tech.alone<3) return aim;
+  const direct=Math.atan2(Math.min(-1,last.by+G.fy-py),last.bx+G.fx-b.x);
+  // Gradually help a stalled wall. Preserve speed and the player's spin.
+  const limit=Math.min(1.3,.23*(G.tech.alone-2));
+  return aim+Math.max(-limit,Math.min(limit,direct-aim));
+}
+function techniqueHit(br,L,bx,dmg) {
+  if (SKIN.id!=="aetherfall" || G.mode==="classic") return dmg;
+  if (G.mode==='blaster' && L.charged && L.cracked===br && Math.abs(L.x-bx)<=br.w*.2) {
+    skillCue('CORE BREAK','#ffe196');
+    return dmg*1.35;
+  }
+  if (G.mode!=='junkie') return dmg;
+  if ((L.basic || L.charged) && G.tech.counterUntil>=G.time && !shieldGeneratorFor(br)) {
+    G.tech.counterUntil=-1;
+    CinemaFX.emit(bx,L.y,'electric','break');
+    dmg*=pathLvl('impact') && pathLvl('prism') ? 1.5 : 1.32;
+  }
+  // A long, underpowered late encounter gradually exposes its targets.
+  if (G.level>=19 && !G.daily && !G.rush && !G.trial) {
+    const elapsed=statsCur()?.t || 0;
+    const over=elapsed-(stageIdx(G.level)===2 ? 95 : 76);
+    if (over>0) dmg*=1+Math.min(.36,over*.012);
+  }
+  return dmg;
 }

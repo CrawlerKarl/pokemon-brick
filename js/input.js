@@ -2057,6 +2057,7 @@ function fireAction(auto = false) {
     }
   }
   G.blasterCD = cd;
+  ventTap(auto);
   // AFT-023c: a tap that fires DIRECTLY while another tap is still queued
   // consumed the window the queued tap was waiting for — refresh the queued
   // tap's lifetime so the owed shot survives the new cooldown and releases

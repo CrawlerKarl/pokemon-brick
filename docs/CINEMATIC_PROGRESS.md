@@ -32,3 +32,9 @@ Next — Run the wide and portrait gallery and full gate. Continue with boss rea
 node tools/cinematic-review.js captured 27 stages, both walls in stages 1–6 and four other screen sizes. Full gate 170/170. 708 offline images, 12.1 MiB and 2.95 full / 2.92 minimum overdraw.
 
 Next — Begin the paced gameplay work while completing boss effects and gear. Save fresh matrix with npm run baseline -- --label cinematic-after. Film with node tools/cinematic-review.js --film after visual review.
+
+## 2026-12-15 08:08 EST · 9 • flight, return and vent skills
+
+Counterfire on a graze and elite pairs on the same threat budget. Accurate returns power link damage, late wall help, tapered bonuses on slow fights, vent and charge timing. Fast gate logging under .gate-shots/cinematic/fast3.log.
+
+Next — npm run baseline -- --label cinematic-after then BASE_ONLY=C-continuous BASE_SEEDX=B and C with labels cinematic-B and cinematic-C. Inspect timings against control. Finish worlds, gear, route and music.
