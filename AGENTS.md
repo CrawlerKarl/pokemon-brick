@@ -31,8 +31,8 @@ assistant, whatever tool you run in.
      committed fixtures in `docs/baselines/` (restore them with
      `git checkout -- docs/baselines`).
 5. If you add or remove art, update the expected count in the
-   **`AFT-011 standalone art package`** step of `tools/run-suite.js` (today
-   690 production WebPs plus the realm plates) and run
+   **`AFT-011 standalone art package`** step of `tools/run-suite.js` (it
+   counts the production WebPs, realm plates included) and run
    `npm run verify-assets`.
 6. List every balance change in the PR with its numbers: damage multipliers,
    Focus/resonance income, boss work (`FINALE_WORK*`), stage timings, and the
