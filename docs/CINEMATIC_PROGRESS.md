@@ -104,3 +104,9 @@ Next — Continue with the next missing realm in docs/cinematic/after. After Cra
 Windows darken when the grid goes out. Full effects, 412×775. All three stages saved in docs/cinematic/after/Chrome.jpg.
 
 Next — Continue with the next missing realm in docs/cinematic/after. After Cradle check gate-ship.log, ship-film.log and the verification summary.
+
+## 2026-12-15 08:22 EST · 8D • Glass
+
+Floating shards separate as the hunt advances. Full effects, 412×775. All three stages saved in docs/cinematic/after/Glass.jpg.
+
+Next — Continue with the next missing realm in docs/cinematic/after. After Cradle check gate-ship.log, ship-film.log and the verification summary.
