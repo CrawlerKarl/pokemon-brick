@@ -168,7 +168,7 @@ function vesselMounts(x,y,size,tilt,offer=null) {
     ctx.beginPath();
     for(let j=0;j<points.length;j+=2)ctx.lineTo(points[j],points[j+1]);
     ctx.closePath();ctx.fill();ctx.stroke();
-    ctx.fillStyle=trim;
+    ctx.fillStyle=trim;ctx.globalAlpha*=key===k?.87:.53;
     ctx.beginPath();ctx.moveTo(points[0],points[1]);ctx.lineTo(points[2],points[3]);
     ctx.lineTo(points[4],points[5]);ctx.fill();
     ctx.restore();
@@ -196,8 +196,8 @@ function vesselMounts(x,y,size,tilt,offer=null) {
 }
 function draftVessel(x,y,r,offer) {
   if(SKIN.id!=='aetherfall'||G.mode!=='junkie'||(offer && (!offer.pathKey || offer.reforge || offer.stack || offer.web || offer.secret))) return false;
-  const id=pilotInfo().id, im=id>0 && affinityVesselImage(id,true);
-  if (!im || !im.complete || !im.naturalWidth) return false;
+  const id=pilotInfo().id, im=id>0 && affinityVesselSprite(id,true,false);
+  if (!im) return false;
   const col=PATHS[offer?.pathKey]?.color || UI.player;
   ctx.save();
   constellationStage(x,y,r*1.13,col,uiMotionLive()?UIM.now:0);

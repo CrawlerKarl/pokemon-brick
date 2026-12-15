@@ -60,6 +60,38 @@ const RealmView = (() => {
       : [[0,.48],[.32,.31],[.56,.29],[.695,.5],[.78,.15],[.92,.21],[1,.65]];
     for (const [p, a] of stops) shade.addColorStop(p, 'rgba(3,5,23,' + Math.min(.85, a + stage * .055) + ')');
     c.fillStyle = shade; c.fillRect(0,0,w,h);
+    if (!menu) {
+      // Hold the horizon in three distinct lighting states, even when the
+      // effects ladder has stopped weather and parallax. Baked once per stage.
+      const sky=c.createLinearGradient(0,0,w*.17,h);
+      const rim=['#55ebb8','#ec92ff','#41daff','#ff563b','#29f6ff','#ff99eb','#8685ff','#ff644c','#ffbe64'][index];
+      if (stage===0) {
+        sky.addColorStop(0,art.light+'03');sky.addColorStop(.57,art.light+'00');
+        sky.addColorStop(.79,'#ffcf9224');sky.addColorStop(1,'#ffcf9200');
+      } else if (stage===1) {
+        sky.addColorStop(0,'#2839ad39');sky.addColorStop(.42,'#16185206');
+        sky.addColorStop(.72,art.light+'37');sky.addColorStop(1,art.light+'00');
+      } else {
+        sky.addColorStop(0,rim+'37');sky.addColorStop(.32,rim+'00');
+        sky.addColorStop(.55,rim+'08');sky.addColorStop(.8,rim+'54');sky.addColorStop(1,rim+'06');
+      }
+      c.globalCompositeOperation='screen';c.fillStyle=sky;c.fillRect(0,0,w,h);
+      if(stage===2) {
+        // Two rays from a low sun graze the skyline, outside the boss lane.
+        const px=w*(art.x<.5?.27:.73);
+        const corona=c.createRadialGradient(px,h*.78,0,px,h*.78,h*.29);
+        corona.addColorStop(0,art.light+'76');corona.addColorStop(.33,rim+'29');corona.addColorStop(1,rim+'00');
+        c.fillStyle=corona;c.fillRect(0,h*.48,w,h*.52);
+        const beam=c.createLinearGradient(0,h*.48,0,h*.78);
+        beam.addColorStop(0,art.light+'00');beam.addColorStop(1,art.light+'21');
+        c.fillStyle=beam;
+        for (const offset of [-.14,.21]){
+          c.beginPath();c.moveTo(px,h*.78);c.lineTo(px+w*offset,h*.48);
+          c.lineTo(px+w*(offset+.055),h*.48);c.fill();
+        }
+      }
+      c.globalCompositeOperation='source-over';
+    }
     if (boss) {
       const side = Math.min(w * .88, h * .76);
       c.globalAlpha = stage === 1 ? .095 : .047;

@@ -74,3 +74,9 @@ Next — Repeat BASE_ONLY=C-continuous BASE_SEEDX=C npm run baseline -- --label 
 Offline gate now requires every one of the 690 original paths and the 18 plates. The stress review checks rotation, sim pause, blocked network images and stale loads under throttling. The 22.4s film is saved outside the build.
 
 Next — npm test > .gate-shots/cinematic/gate-final.log 2>&1 runs the full suite including the standalone build. Also inspect stress.log, fixed-C.log and release-cinema.log under .gate-shots/cinematic. Record review stills by realm.
+
+## 2026-12-15 08:21 EST · 2–7 and 9–12 • nine journeys
+
+B 1308.2, 2673.3, 1766.5s and C 1660.4, 2349.6, 2331.5s all clear. 174/174, offline and stress passed. Final lighting now cached even on minimum and appearance preview uses the active affinity blend. Redo media and gate after this finish.
+
+Next — Run npm test to gate-ship.log. Run node tools/cinematic-review.js --boards then --film and re-encode the 672-frame silent clip with a fresh name. Confirm release-cinema.log and create per-realm review checkpoints.

@@ -42,8 +42,22 @@ async function main(){
       await wait(150);
     };
     const snap=()=>ev("render();canvas.toDataURL('image/png')");
+    if(process.argv.includes('--boards')||process.argv.includes('--film'))await ev("SETTINGS.fx='full';true");
     save('title.png',await snap());
-    if (process.argv.includes('--stress')) {
+    if (process.argv.includes('--boards')) {
+      // Three real render snapshots per realm, without DEV overlays.
+      await ev("window.board=document.createElement('canvas');board.width=1236;board.height=775;true");
+      for(let r=0;r<9;r++){
+        for(let stage=0;stage<3;stage++){
+          const lvl=1+r*3+stage;
+          await launch(lvl,'junkie');
+          if (!await ev(`render();board.getContext('2d').drawImage(canvas,${stage*412},0,412,775);RealmView.cache.size<=2 && !FRAME_ERR.n`))throw Error('stage '+lvl);
+        }
+        const id=await ev('REALM_ART['+r+'].id');
+        save(id+'.jpg',await ev("board.toDataURL('image/jpeg',.94)"));
+        console.log('Verified triptych',id);
+      }
+    } else if (process.argv.includes('--stress')) {
       const samples=[];
       await send('Emulation.setCPUThrottlingRate',{rate:3});
       for(const [width,height,level] of [[360,740,3],[667,375,6],[390,844,24],[1280,800,27],[412,775,1]]){
@@ -78,7 +92,7 @@ async function main(){
       await send('Network.setBlockedURLs',{urls:[]});
       await ev('(async()=>{failedSky.retry=0;await RealmView.prepare(2).im.decode();return true})()');
       await wait(100);
-      if(!await ev('failedSky.onload();RealmView.cache.get(2)!==failedSky && RealmView.cache.get(2).ready'))throw Error('late decode');
+      if(!await ev('failedSky.im.onload();RealmView.cache.get(2)!==failedSky && RealmView.cache.get(2).ready'))throw Error('late decode');
       fs.writeFileSync(path.join(dir,'stress.json'),JSON.stringify({cpu:3,frames:90,blockedImageFallback:true,samples},null,2)+'\n');
     } else if (process.argv.includes('--film')) {
       // 7 cuts at 30 fps, drawn to a single fixed-size contact frame.
