@@ -2319,6 +2319,9 @@ window.requestAnimationFrame = function () { return 0; };
     await runFrames(500, () => {
       for (const pu of G.powerups) pu.dead = true;
       for (const b of G.bricks) if (!b.dead && b.guard) b.dead = true;
+      // the mastery read is about the three clocks the test woke — keep
+      // incidental redirected fire from felling one during the wind-down
+      for (const b of G.bricks) if (!b.dead && b.sibylAwake) b.fhp = 3;
       return (G.state !== 'play' && G.state !== 'resolve') ? false : undefined;
     });
     assert(G.state !== 'play', 'the hourglass clears once both actors fall (state ' + G.state + ')');
@@ -9311,7 +9314,7 @@ window.requestAnimationFrame = function () { return 0; };
     }
     return 'one mark, one payment, v5 resume and export, four exclusions';
   }));
-  test('Technique windows • assisted fire, graze cooldown, link returns and last brick', () => voyageSandbox(() => {
+  test('Technique windows • assisted fire, graze cooldown, link returns, no ball steering', () => voyageSandbox(() => {
     resetRun(1,true,{seed:'tech'});
     G.invuln=0; G.time=3;
     const shot={x:G.paddle.x+17,y:111,vy:110};
@@ -9326,8 +9329,9 @@ window.requestAnimationFrame = function () { return 0; };
     G.mode='classic';G.bricks=[{bx:W*.8,by:100}];G.fx=G.fy=0;
     const ball={x:W*.3};
     const first=returnAngle(ball,0,H*.9);returnAngle(ball,0,H*.9);
-    assert(ball.precise && returnAngle(ball,0,H*.9)>first,'gradual help');
-    return 'one close dodge, one counter, deliberate vent and aimed third return';
+    // BREAKER stays the player's aim: a precise return is rewarded, never steered
+    assert(ball.precise && returnAngle(ball,0,H*.9)===first,'no ball steering');
+    return 'one close dodge, one counter, deliberate vent and an unsteered precise return';
   }));
   test('Fittings • every vessel, form, affinity and path projects without applying a rank', () => voyageSandbox(() => {
     const affinity=SETTINGS.affinity;

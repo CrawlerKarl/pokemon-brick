@@ -1284,7 +1284,7 @@ phone — flag anything only verifiable there.
   automation and localhost unless the URL carries `?sw` — the gate asserts
   ZERO registrations and runs a real offline-boot check on the dist. Keep
   every URL RELATIVE (both sites live under a Pages sub-path) and keep icons
-  OUT of `art/aetherfall-production` (the 690-WebP art gate counts that dir).
+  OUT of `art/aetherfall-production` (the 708-WebP art gate counts that dir — 690 + the 18 realm plates).
 - **BOSS RUSH is a trial on the campaign's economy (AFT-027 / AFT-014).**
   `startBossRush()` = `resetRun(3, true, { rush: true })` + ONE object,
   `G.rush` (null otherwise; never touches `gameRand`). Between finales the
@@ -1471,6 +1471,23 @@ phone — flag anything only verifiable there.
   `bgGen` carries +100 in flight, so `ambientRecipe`'s stage reads 0 there
   (challenge weather never showed in flight); `FLIGHT_WEATHER` takes its
   stage from `G.level` instead.
+- **REALM PLATES + JOURNEY REWARDS (the cinematic overhaul, 2026-12-15).**
+  `js/realms.js` (`REALM_ART`, `RealmView`) draws a painted plate per realm
+  (`art/aetherfall-production/realms/*.webp`, portrait + `-wide`) behind
+  menus, the voyage and play in AETHERFALL — but a realm with a FLIGHTSCAPE
+  painter keeps its scrolling flyover in the flight game (`drawBackground`;
+  today realm 1). `js/cinematic.js` holds presentation-only layers (CinemaFX
+  bursts, engine trails, brick fissures, vessel MOUNTS, Sovereign HP halo,
+  hunt crown) — none may touch `gameRand`. Skill windows (`G.tech`, update.js
+  tail): flight GRAZE → next hit ×1.32 (×1.5 with IMPACT + PRISM), BLASTER
+  rhythm VENT + CORE BREAK, BREAKER PERFECT return (+18% ball damage). **No
+  ball steering in BREAKER** and **no hidden late-stage damage ramp** (both
+  removed in review: the calm game is the player's aim, and a ramp that
+  trials skip cannot be measured by the matrix). The docked toast stays the
+  in-play card (the breadcrumb takeover was removed), realm songs carry no
+  chime lead, and `bossMusicHeat()` stays the only music-heat bridge. THE
+  CROWN HUNT is opt-in on the voyage map (`huntOffer`/`acceptHunt`/
+  `payHunt`, state.js) and rides the v5 checkpoint as `hunt`.
 - **Enemy motion is ONE clean move per body, and it is measured (AFT-028).**
   The owner's "they feel drunk" was layered, unrelated motion. Rules that
   hold now: a rider HOLDING FORMATION is upright (bank deadzone, cap 0.07
