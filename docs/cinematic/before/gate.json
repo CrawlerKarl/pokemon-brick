@@ -1,0 +1,410 @@
+{
+  "steps": [
+    {
+      "name": "syntax check (npm run check)",
+      "ok": true,
+      "detail": "16 modules",
+      "ms": 2058
+    },
+    {
+      "name": "asset verification",
+      "ok": true,
+      "detail": "",
+      "ms": 322
+    },
+    {
+      "name": "PWA static contract (workshop)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "invariant suite",
+      "ok": true,
+      "detail": "169/169 passed",
+      "ms": 29978
+    },
+    {
+      "name": "workshop boot: pokemon",
+      "ok": true,
+      "detail": "world assembled, 0 errors",
+      "ms": 2642
+    },
+    {
+      "name": "service worker guard (pokemon)",
+      "ok": true,
+      "detail": "0 registrations under the gate"
+    },
+    {
+      "name": "workshop boot: aetherfall",
+      "ok": true,
+      "detail": "world assembled, 0 errors",
+      "ms": 2585
+    },
+    {
+      "name": "service worker guard (aetherfall)",
+      "ok": true,
+      "detail": "0 registrations under the gate"
+    },
+    {
+      "name": "vocabulary scan (no player-facing MEGA)",
+      "ok": true,
+      "detail": "lex(\"MEGA READY!\") → \"SURGE READY!\""
+    },
+    {
+      "name": "build-dist + RESIDUE: none",
+      "ok": true,
+      "detail": "",
+      "ms": 11092
+    },
+    {
+      "name": "PWA static contract (dist)",
+      "ok": true,
+      "detail": "690 WebP precached"
+    },
+    {
+      "name": "offline boot (dist, service worker)",
+      "ok": true,
+      "detail": "OFFLINE OK: 690 art files warmed; offline boot OK {\"title\":\"AETHERFALL\",\"ctl\":true,\"online\":true}"
+    },
+    {
+      "name": "AFT-011 standalone art package",
+      "ok": true,
+      "detail": "690 WebP · 0 PNG · 10.3 MB"
+    },
+    {
+      "name": "dist boot + vocabulary scan",
+      "ok": true,
+      "detail": "compact 320×568@6×: 894ms/1.47MB · mid 390×844@4×: 200ms/1.47MB · large 430×932@3×: 188ms/1.47MB · campaign peak 13.69MB · 0 art failures · 0 MEGA",
+      "ms": 12777
+    },
+    {
+      "name": "mobile scenes + fitted-label containment",
+      "ok": true,
+      "detail": "78 scenes · 78 screenshots → .gate-shots/",
+      "ms": 19845
+    },
+    {
+      "name": "artifact storms (wave + boss)",
+      "ok": true,
+      "detail": "wave 3.44ms · boss 1.97ms (grad 0.4 · blur 1 · 4.53 screens/frame; lean blur 1; min 2.73 screens; probe 40 shots → blur 2.5)",
+      "ms": 2446
+    }
+  ],
+  "failures": [],
+  "suite": {
+    "passed": 169,
+    "total": 169,
+    "failed": []
+  },
+  "aft011": {
+    "phoneProfiles": [
+      {
+        "profile": {
+          "name": "compact",
+          "width": 320,
+          "height": 568,
+          "cpu": 6
+        },
+        "art": {
+          "stream": {
+            "firstPaintMs": 815.7999999970198,
+            "firstFrameMs": 893.6999999880791,
+            "requests": 17,
+            "ready": 17,
+            "pending": 0,
+            "failed": 0,
+            "peakPending": 17,
+            "artSettledMs": 961.7000000029802
+          },
+          "memory": {
+            "decodedMB": 1.47,
+            "spriteCanvases": 15,
+            "previews": 1,
+            "reveals": 0,
+            "weapons": 1,
+            "bucketsMB": {
+              "sprites": 1.02,
+              "previews": 0.39,
+              "reveals": 0,
+              "weapons": 0.06
+            },
+            "jsHeapMB": 11.6
+          },
+          "realm": 1,
+          "viewport": {
+            "w": 320,
+            "h": 568,
+            "touch": true
+          }
+        }
+      },
+      {
+        "profile": {
+          "name": "mid",
+          "width": 390,
+          "height": 844,
+          "cpu": 4
+        },
+        "art": {
+          "stream": {
+            "firstPaintMs": 138.69999998807907,
+            "firstFrameMs": 199.59999999403954,
+            "requests": 17,
+            "ready": 17,
+            "pending": 0,
+            "failed": 0,
+            "peakPending": 17,
+            "artSettledMs": 211.69999998807907
+          },
+          "memory": {
+            "decodedMB": 1.47,
+            "spriteCanvases": 15,
+            "previews": 1,
+            "reveals": 0,
+            "weapons": 1,
+            "bucketsMB": {
+              "sprites": 1.02,
+              "previews": 0.39,
+              "reveals": 0,
+              "weapons": 0.06
+            },
+            "jsHeapMB": 16.66
+          },
+          "realm": 1,
+          "viewport": {
+            "w": 390,
+            "h": 844,
+            "touch": true
+          }
+        }
+      },
+      {
+        "profile": {
+          "name": "large",
+          "width": 430,
+          "height": 932,
+          "cpu": 3
+        },
+        "art": {
+          "stream": {
+            "firstPaintMs": 93.69999998807907,
+            "firstFrameMs": 187.69999998807907,
+            "requests": 17,
+            "ready": 17,
+            "pending": 0,
+            "failed": 0,
+            "peakPending": 17,
+            "artSettledMs": 147.3999999910593
+          },
+          "memory": {
+            "decodedMB": 1.47,
+            "spriteCanvases": 15,
+            "previews": 1,
+            "reveals": 0,
+            "weapons": 1,
+            "bucketsMB": {
+              "sprites": 1.02,
+              "previews": 0.39,
+              "reveals": 0,
+              "weapons": 0.06
+            },
+            "jsHeapMB": 26.4
+          },
+          "realm": 1,
+          "viewport": {
+            "w": 430,
+            "h": 932,
+            "touch": true
+          }
+        }
+      }
+    ],
+    "realmMemory": [
+      {
+        "decodedMB": 13.5,
+        "spriteCanvases": 45,
+        "previews": 0,
+        "reveals": 10,
+        "weapons": 1,
+        "bucketsMB": {
+          "sprites": 3.44,
+          "previews": 0,
+          "reveals": 10,
+          "weapons": 0.06
+        },
+        "jsHeapMB": 11.74
+      },
+      {
+        "decodedMB": 13.5,
+        "spriteCanvases": 45,
+        "previews": 0,
+        "reveals": 10,
+        "weapons": 1,
+        "bucketsMB": {
+          "sprites": 3.44,
+          "previews": 0,
+          "reveals": 10,
+          "weapons": 0.06
+        },
+        "jsHeapMB": 12.87
+      },
+      {
+        "decodedMB": 13.5,
+        "spriteCanvases": 45,
+        "previews": 0,
+        "reveals": 10,
+        "weapons": 1,
+        "bucketsMB": {
+          "sprites": 3.44,
+          "previews": 0,
+          "reveals": 10,
+          "weapons": 0.06
+        },
+        "jsHeapMB": 16.65
+      },
+      {
+        "decodedMB": 13.63,
+        "spriteCanvases": 47,
+        "previews": 0,
+        "reveals": 10,
+        "weapons": 1,
+        "bucketsMB": {
+          "sprites": 3.56,
+          "previews": 0,
+          "reveals": 10,
+          "weapons": 0.06
+        },
+        "jsHeapMB": 11.12
+      },
+      {
+        "decodedMB": 11.34,
+        "spriteCanvases": 45,
+        "previews": 0,
+        "reveals": 8,
+        "weapons": 1,
+        "bucketsMB": {
+          "sprites": 3.28,
+          "previews": 0,
+          "reveals": 8,
+          "weapons": 0.06
+        },
+        "jsHeapMB": 14.87
+      },
+      {
+        "decodedMB": 11.34,
+        "spriteCanvases": 45,
+        "previews": 0,
+        "reveals": 8,
+        "weapons": 1,
+        "bucketsMB": {
+          "sprites": 3.28,
+          "previews": 0,
+          "reveals": 8,
+          "weapons": 0.06
+        },
+        "jsHeapMB": 18.1
+      },
+      {
+        "decodedMB": 13.69,
+        "spriteCanvases": 48,
+        "previews": 0,
+        "reveals": 10,
+        "weapons": 1,
+        "bucketsMB": {
+          "sprites": 3.63,
+          "previews": 0,
+          "reveals": 10,
+          "weapons": 0.06
+        },
+        "jsHeapMB": 18.69
+      },
+      {
+        "decodedMB": 13.69,
+        "spriteCanvases": 48,
+        "previews": 0,
+        "reveals": 10,
+        "weapons": 1,
+        "bucketsMB": {
+          "sprites": 3.63,
+          "previews": 0,
+          "reveals": 10,
+          "weapons": 0.06
+        },
+        "jsHeapMB": 15.56
+      },
+      {
+        "decodedMB": 13.69,
+        "spriteCanvases": 48,
+        "previews": 0,
+        "reveals": 10,
+        "weapons": 1,
+        "bucketsMB": {
+          "sprites": 3.63,
+          "previews": 0,
+          "reveals": 10,
+          "weapons": 0.06
+        },
+        "jsHeapMB": 16.72
+      }
+    ],
+    "campaignPeakMB": 13.69
+  },
+  "scenes": {
+    "shots": 78,
+    "failures": []
+  },
+  "storm": {
+    "ok": true,
+    "wave": {
+      "avg": 3.44,
+      "p95": 6.1,
+      "grad": 0,
+      "blur": 2,
+      "layers": 4.94,
+      "shotsAvg": 0
+    },
+    "bossFull": {
+      "avg": 1.97,
+      "p95": 3.1,
+      "grad": 0.4,
+      "blur": 1,
+      "layers": 4.53,
+      "shotsAvg": 0
+    },
+    "bossLean": {
+      "avg": 1.78,
+      "p95": 3.3,
+      "grad": 0.4,
+      "blur": 1,
+      "layers": 4.45,
+      "shotsAvg": 0
+    },
+    "bossMin": {
+      "avg": 2.15,
+      "p95": 3.8,
+      "grad": 0.4,
+      "blur": 1,
+      "layers": 2.73,
+      "shotsAvg": 0
+    },
+    "probe": {
+      "avg": 1.61,
+      "p95": 2.2,
+      "grad": 0,
+      "blur": 2.5,
+      "layers": 5.91,
+      "shotsAvg": 40
+    },
+    "avg": 3.44,
+    "p95": 6.1,
+    "counts": {
+      "particles": 0,
+      "shots": 40,
+      "lasers": 0,
+      "rings": 0
+    },
+    "ms": 2446
+  },
+  "ok": true,
+  "totalSeconds": 88
+}

@@ -8,8 +8,8 @@ Phase status is updated here at each milestone. See [progress](CINEMATIC_PROGRES
 
 | Phase | Status | Deliverable and acceptance test |
 |---|---|---|
-| 0 | In progress | Commit this plan, asset register and recovery record. Tag workshop baseline. Capture original screenshots, suite, package, pacing and performance results. Separate existing failures from regressions. |
-| 1 | Pending | Extend Canvas scenery with a realm manifest, cached illustrated skies, region weather, animated depth, event lighting and procedural fallback. Async decode, eviction and late-load guard. Preserve deterministic play, reduced effects and offline asset verification. |
+| 0 | Verified • pacing report running | Commit this plan, asset register and recovery record. Tag workshop baseline. Capture original screenshots, suite, package, pacing and performance results. Separate existing failures from regressions. |
+| 1 | In progress | Extend Canvas scenery with a realm manifest, cached illustrated skies, region weather, animated depth, event lighting and procedural fallback. Async decode, eviction and late-load guard. Preserve deterministic play, reduced effects and offline asset verification. |
 | 2 | Pending | Greenspell. Enchanted woodland, luminous vegetation and ward stones at arrival, rain and ward reactions in challenge, Oracle storm at finale. Inspect all three modes and conditions. |
 | 3 | Pending | Belltower. Monastery dusk, crosswind and lantern motion, bells lighting towers, Zephyrion storm. Compare video and frame cost across six opening stages. |
 | 4 | Pending | Ember sparks, Grove leaves, Stone crystal debris, Storm arcs and Tide ripples. Recoil, shield and critical feedback, engine trails, brick fractures, Surge and finishing blows. Protect hostile shot visibility. |
