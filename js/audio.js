@@ -1556,3 +1556,22 @@ function musicTick() {
     }
   } catch (e) { MUSIC.nextT = now + 0.3; } // never throw into the frame loop
 }
+
+// Short responses use the existing effects bus, voice budget and mute.
+// A volley or chain that lands on a single tick plays only one elemental note.
+const FIELD_NOTES = {ember:329.63,grove:392,stone:196,storm:493.88,tide:293.66};
+function fieldSound(kind,element) {
+  if(SKIN.id!=='aetherfall'||!(SETTINGS.sfx>0))return;
+  if(kind==='break'){
+    if(!G.tech || (G.tech.soundAt??-1)>G.time)return;
+    const fam=typeFamily(element);
+    if(!FIELD_NOTES[fam])return;
+    G.tech.soundAt=G.time+.18;
+    const f=FIELD_NOTES[fam];
+    tone(f,fam==='tide'?.22:.12,fam==='ember'||fam==='stone'?'triangle':'sine',
+      .026,f*(fam==='stone'?-.46:fam==='storm'?1.5:fam==='grove'?.5:fam==='tide'?.22:-.2),.012,.008);
+    return;
+  }
+  const tones=kind==='victory'?[392,493.88,587.33,784]:kind==='phase'?[196,146.83]:[587.33,880];
+  tones.forEach((f,i)=>tone(f,kind==='phase'?.34:.23,kind==='install'?'sine':'triangle',.037,0,i*.09,.014));
+}

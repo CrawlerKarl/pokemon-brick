@@ -602,11 +602,20 @@ function drawBackground() {
     return;
   }
   const onMenu = G.state === 'menu' || G.state === 'dex';
-  const genIdx = onMenu ? 0 : regionIdx(G.level);
+  const genIdx = onMenu ? (SKIN.id === 'aetherfall' && RUN_CKPT ? regionIdx(RUN_CKPT.lvl) : 0) : regionIdx(G.level);
   // the SCENE DIRECTOR keys the sky by region AND stage — arrival daylight,
   // challenge weather, legendary transformation. The title keeps Kanto's
   // legendary night so the brand look survives.
   buildBackground(genIdx, onMenu ? 2 : stageIdx(G.level));
+  // THE REALM PLATES (2026-12-15): a painted plate per realm (realms.js) —
+  // but a realm that has an authored FLIGHTSCAPE keeps its scrolling
+  // flyover in the flight game (owner-approved 2026-12-12); the plate is
+  // the backdrop everywhere else.
+  const flyover = !onMenu && G.mode === 'junkie' && typeof FLIGHTSCAPES[genIdx] === 'function';
+  if (!flyover && RealmView.draw(genIdx, onMenu)) {
+    if (!onMenu) bgDimWash();
+    return;
+  }
   // Rung 3 (AFT-025): the whole sky stack — sky, stars, scenery, wash —
   // pre-composites into ONE cached plate, so a struggling phone paints one
   // full-screen layer instead of four plus ambient motes. Twinkle and the
@@ -2508,6 +2517,7 @@ function drawBossMon(br, x, y) {
   const phCol = lastStand ? '#ff1744' : ph === 2 ? '#ff8a65' : col;
   const t = G.time;
   const s = Math.max(br.w * 1.15, br.h * 1.9);
+  sovereignHalo(br,x,y,s);
   // PHASE MORPH (AETHERFALL): the outgoing look L0 eases into the new one L1
   const mk = bossMorphK(br), morph = mk >= 0, me = morph ? morphEase(mk) : 1;
   const L1 = morph ? bossMonLook(br, ph, bossLookB) : null;
@@ -3003,6 +3013,7 @@ function drawBricks() {
     // of the glide read as stutter) and eases back in once it lands (settleT).
     // A BARE flyer carries its own squad-synced gait below — stacking this
     // per-sprite bob on top of it was half of the "drunk" look.
+    if (br.marked && G.hunt && !G.hunt.done) drawHuntCrown(br,x,br.by+G.fy);
     const bareFly = !br.isBoss && bareMon(br);
     const bobAmp = br.entry || bareFly ? 0 : (br.settleT == null ? 1 : br.settleT);
     let y = br.by + G.fy + Math.sin(G.time * 2 + br.wobble) * (br.isBoss ? 4 : 2.5) * bobAmp;
@@ -3493,6 +3504,7 @@ function drawBricks() {
       const elem = G.mode === 'junkie' ? attackElement() : G.ballElement;
       const strong = elem && typeBeats(elem, br.poke.t);
       const weak = elem && typeResists(elem, br.poke.t);
+      CinemaFX.fissures(br,x,y);
       if (elementFams()) {
         // FAMILY skins: every card wears the baked element badge, always
         if (!br.isBoss) {
@@ -3937,6 +3949,7 @@ function drawPilotRig(x, py, preview = false) {
     }
   }
   const bloomYield = threatNear ? 0.4 : 1;
+  if (!preview) CinemaFX.engines(x,y,s,col,tilt,bloomYield);
   // element aura — the "this is you" glow (AFT-018b: baked once per colour,
   // drawn in local space so one sprite serves every position/size)
   {
@@ -3995,6 +4008,7 @@ function drawPilotRig(x, py, preview = false) {
   ctx.closePath(); ctx.fill();
   ctx.restore();
   drawPilotUpgradeHardware(x, y, s, preview);
+  if (!threatNear) vesselMounts(x,y,s,tilt);
   // ---- the pilot itself, with a pseudo-3D treatment: a soft drop shadow
   // below-right, an element-colored rim light behind, and — when firing —
   // a real ATTACK animation: the mon lunges nose-up with squash & stretch
@@ -4045,7 +4059,7 @@ function drawPilotRig(x, py, preview = false) {
   ctx.shadowBlur = 0;
   if (flash && atk > 0.05) { // the attack flash — the mon lights up from within
     ctx.globalCompositeOperation = 'lighter';
-    ctx.globalAlpha = 0.5 * atk;
+    ctx.globalAlpha = (SKIN.id==="aetherfall" ? SETTINGS.reduceFlash ? 0 : .18 : .5) * atk;
     ctx.drawImage(flash, -s / 2, -s / 2, s, s);
     ctx.globalCompositeOperation = 'source-over';
     ctx.globalAlpha = 1;
@@ -4156,6 +4170,10 @@ function drawPilotRig(x, py, preview = false) {
       ctx.font = '700 9px Orbitron, sans-serif';
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillStyle = '#ff8a80';
+      if (SKIN.id === 'aetherfall') {
+        ctx.save(); ctx.globalAlpha=1; ctx.fillStyle='#070923eb';
+        roundRect(x-38,hy+4,76,16,5);ctx.fill();ctx.restore();
+      }
       ctx.fillText('OVERHEAT', x, hy + 12);
     } else if (SETTINGS.visualCues && !IS_TOUCH && SETTINGS.autoFire && G.autoVent) {
       // AFT-010: the vent state was named only on the touch FIRE pad —
@@ -4456,6 +4474,10 @@ function drawPaddle() {
       ctx.font = '700 9px Orbitron, sans-serif';
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillStyle = '#ff8a80';
+      if (SKIN.id === 'aetherfall') {
+        ctx.save(); ctx.globalAlpha=1; ctx.fillStyle='#070923eb';
+        roundRect(x-38,hy+4,76,16,5);ctx.fill();ctx.restore();
+      }
       ctx.fillText('OVERHEAT', x, hy + 12);
     } else if (SETTINGS.visualCues && !IS_TOUCH && SETTINGS.autoFire && G.autoVent) {
       // AFT-010: mirror the touch pad's vent word on the desktop gauge too
@@ -7002,7 +7024,7 @@ function drawAnnounceStrip(a) {
       }
       // the leader leaves the card's lower edge under the medallion
       const sx = mx, sy = near.cy > top + h ? top + h + 3 : top - 3;
-      const L = Math.hypot(near.cx - sx, near.cy - sy);
+      const L = near ? Math.hypot(near.cx - sx, near.cy - sy) : 0;
       if (near && L > near.r + 14) {
         const ux = (near.cx - sx) / L, uy = (near.cy - sy) / L;
         ctx.globalAlpha = 0.55 * fadeM;
@@ -9531,6 +9553,7 @@ function drawBossReveal() {
     const pop = r.reduced ? 1 : 0.94 + 0.06 * (1 - Math.pow(1 - enter, 3));
     const artCy = y0 + side / 2;
     ctx.globalAlpha = a;
+    if (SKIN.id==='aetherfall') constellationStage(W/2,artCy,side*.47*pop,col,r.t);
     // a restrained ring stage behind the art — strokes only, no gradients
     ctx.strokeStyle = col; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.arc(W / 2, artCy, side * 0.52 * pop, 0, Math.PI * 2); ctx.stroke();
@@ -10070,7 +10093,8 @@ function drawHomePreview(mode, r, hero) {
   const rad = Math.min(12, r.h * 0.08);
   ctx.save();
   roundRect(r.x, r.y, r.w, r.h, rad); ctx.clip();
-  ctx.drawImage(homeDioBg(mode, r.w, r.h), r.x, r.y, r.w, r.h);
+  if (!hero || !RealmView.inset(RUN_CKPT ? regionIdx(RUN_CKPT.lvl) : 0,r,.29))
+    ctx.drawImage(homeDioBg(mode, r.w, r.h), r.x, r.y, r.w, r.h);
   if (mode.key === 'junkie') drawDioStarfighter(mode, r, t, hero);
   else if (mode.key === 'classic') drawDioBreaker(mode, r, t);
   else drawDioBlaster(mode, r, t);
@@ -10214,7 +10238,8 @@ function drawMenuRedesign() {
   const L = menuLayout();
   const mode = MODES.find(m => m.key === 'junkie') || MODES[0];
   const st = uiSurfaceT('title');
-  uiStage(mode.accent);
+  if (SKIN.id !== 'aetherfall') uiStage(mode.accent);
+  else dim(.38);
   drawMenuStars(1);
   ctx.textBaseline = 'middle';
   const head = uiEnter(st, 0.3);
@@ -11014,7 +11039,8 @@ function drawAdvanced() {
     ctx.textAlign = 'left';
     ctx.font = '700 12px Orbitron, sans-serif';
     ctx.fillStyle = on ? '#e3f2fd' : '#b7c5d1';
-    ctx.fillText(t.label, r.x + 44, r.y + r.h / 2);
+    const label=t.key==='reduceShake' && SKIN.id==='aetherfall' ? 'LESS SHAKE + STILL SKY' : t.label;
+    fitLabel(label,r.x+44,r.y+r.h/2,{align:'left',size:12,min:9,weight:700,color:on?UI.ink:UI.sub,maxW:r.w-48});
     // pill switch
     const sw = { x: r.x, y: r.y + r.h / 2 - 10, w: 34, h: 20 };
     const tk = uiEase('advtg' + t.key, on ? 1 : 0);
@@ -11419,13 +11445,15 @@ function drawDexDetail() {
   // the portrait — as big as the card allows (the whole point of the gallery)
   const sp = Math.min(cw - 70, chh - 220, 384);
   const px = W / 2, py = cy0 + 34 + sp / 2;
+  if (SKIN.id==='aetherfall') constellationStage(px, py, sp*.51, shiny?'#ffcf60':col, G.time);
   const pg = ctx.createRadialGradient(px, py, 8, px, py, sp * 0.62);
   pg.addColorStop(0, (shiny ? '#ffd700' : col) + '30');
   pg.addColorStop(1, 'rgba(0,0,0,0)');
   ctx.fillStyle = pg;
   ctx.beginPath(); ctx.arc(px, py, sp * 0.62, 0, Math.PI * 2); ctx.fill();
   const img = getSprite(id, shiny);
-  if (img.complete && img.naturalWidth) ctx.drawImage(img, px - sp / 2, py - sp / 2, sp, sp);
+  const rise = SKIN.id==='aetherfall' && !UI_SYS_STILL && !SETTINGS.reduceFlash ? 3*Math.sin(G.time*2) : 0;
+  if (img.complete && img.naturalWidth) ctx.drawImage(img, px - sp / 2, py - sp / 2 + rise, sp, sp);
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   let ty = py + sp / 2 + 26;
   ctx.font = `900 ${Math.min(24, cw / 14)}px Orbitron, sans-serif`;
@@ -13050,7 +13078,7 @@ function drawResults() {
     const g = 8, w3 = (r.w - g * 2) / 3;
     const T = (i) => ({ x: r.x + i * (w3 + g), y: r.y, w: w3, h: r.h });
     const timeTxt = R.rushSplit != null ? fmtRushTime(R.rushSplit) : fmtClock(uiCount(R.t, t, 0.2));
-    uiStatTile(T(0), R.rushSplit != null ? 'SPLIT ' + R.rushIdx + '/' + RUSH_FINALES : 'TIME', timeTxt, { zone: Z });
+    uiStatTile(T(0), R.rushSplit != null ? 'SPLIT ' + R.rushIdx + '/' + RUSH_FINALES : R.record ? 'NEW BEST' : 'TIME', timeTxt, { zone: Z });
     uiStatTile(T(1), 'DEFEATED', uiCount(R.kills, t, 0.28), { zone: Z });
     uiStatTile(T(2), 'SCORE', uiCount(R.score, t, 0.36).toLocaleString(), { zone: Z, color: UI.gold, lift: true, accent: UI.gold });
   });
@@ -13064,6 +13092,8 @@ function drawResults() {
       cells.push([String(R.shotsN || 0), 'SHOTS', UI.ink],
         [String(R.shotsC || 0), R.overheats ? 'CHARGED · ' + R.overheats + ' OVERHEAT' + (R.overheats > 1 ? 'S' : '') : 'CHARGED', UI.ink]);
     }
+    if (R.huntWon) cells.push(['✓','HUNT WON',UI.gold]);
+    else if (R.techCount) cells.push([String(R.techCount),techniqueName(),UI.player]);
     const cw = r.w / cells.length;
     cells.forEach(([v, lab, col], i) => {
       const x = r.x + cw * i;
@@ -13533,7 +13563,7 @@ function drawDraftBody(L, c) {
       fitLabel(skinPathName(k) + ' ' + n + '/4', x + w, y, { size: 9.5, min: 8, weight: 800, color: P.color, align: 'right', maxW: Math.max(40, x + w - lb.x1 - 10) });
       y += rh;
     }
-    if (!owned.length) fitLabel('NOTHING INSTALLED YET', B.x + B.w / 2, (B.y + hintY) / 2, { size: 12, min: 9, weight: 800, color: UI.sub, maxW: w });
+    if (!owned.length) fitLabel(techniqueTip(), B.x + B.w / 2, (B.y + hintY) / 2, { size: 12, min: 9, weight: 800, color: UI.sub, maxW: w });
     else if (owned.length > rows.length && rows.length) fitLabel('+' + (owned.length - rows.length) + ' MORE', x + w, y - rh / 2 + 2, { size: 9, min: 8, weight: 800, color: UI.sub, align: 'right', maxW: 80 });
     const pulse = SETTINGS.reduceFlash ? 1 : 0.7 + 0.3 * Math.sin(UIM.now * 3);
     ctx.globalAlpha *= pulse;
@@ -13566,13 +13596,14 @@ function drawDraftBody(L, c) {
   ctx.restore();
 }
 // the compact journey: nine pips + one short label, centred on cx
+function compactDraftText() { return SKIN.id==='aetherfall' && (SETTINGS.textScale>1.1 || W<380); }
 function drawJourneyMini(cx, y, maxW, o = {}) {
   const N = SKIN.gens.length;
   const completed = Math.min(N, Math.floor((Math.max(1, G.level) - 1) / STAGES));
   const current = Math.min(N - 1, regionIdx(Math.max(1, G.level)));
   const regWord = (SKIN.strings && SKIN.strings.regionWord) || 'REGION';
   const txt = completed >= N ? 'ALL 9 ' + regWord + 'S CLEARED'
-    : o.short ? regWord + ' ' + (current + 1) + '/9 · STAGE ' + (stageIdx(G.level) + 1) + '/3'
+    : (o.short || compactDraftText()) ? regWord + ' ' + (current + 1) + '/9 · STAGE ' + (stageIdx(G.level) + 1) + '/3'
       : SKIN.gens[current].name + ' · STAGE ' + (stageIdx(G.level) + 1) + '/3';
   const step = 11, pw = (N - 1) * step;
   ctx.save();
@@ -13690,7 +13721,7 @@ function drawDraftHero(L, c) {
   if (!c) { // the build itself is the subject (the Forge's action menu)
     const owned = PATH_KEYS.filter(k => pathLvl(k) > 0).sort((a, b) => pathLvl(b) - pathLvl(a));
     const lead = owned[0], col = lead ? PATHS[lead].color : UI.player;
-    drawHeroMedallion(bx, by, r, lead ? PATHS[lead].tiers[pathLvl(lead) - 1].icon : 'star', col);
+    if (!draftVessel(bx,by,r,null)) drawHeroMedallion(bx, by, r, lead ? PATHS[lead].tiers[pathLvl(lead) - 1].icon : 'star', col);
     const ranks = owned.reduce((s, k) => s + pathLvl(k), 0);
     const y0 = by - 22;
     fitLabel('YOUR BUILD', tx, y0, { size: 9, min: 8, weight: 800, color: UI.sub, align: 'left', maxW: tw });
@@ -13710,7 +13741,7 @@ function drawDraftHero(L, c) {
   const live = uiMotionLive(), dt = live ? UIM.now - draftHeroT0 : 9;
   const pop = uiPop(dt, 0.26), e = uiEnter(dt, 0.2);
   ctx.save(); uiPopApply({ a: 1, s: pop.s }, bx, by);
-  drawHeroMedallion(bx, by, r, m.icon, m.color);
+  if (!draftVessel(bx,by,r,c)) drawHeroMedallion(bx, by, r, m.icon, m.color);
   ctx.restore();
   ctx.globalAlpha *= e.a; ctx.translate(e.dy * 0.6, 0);
   const tierPip = (c.pathKey && c.tierIdx != null && !c.web && !c.stack && !c.secret && !c.reforge) ? c.tierIdx : -1;
@@ -13733,7 +13764,8 @@ function drawDraftHero(L, c) {
     }
     hx += 42;
   }
-  const headTxt = slim ? (m.head || '') : tierPip >= 0 ? skinPathName(c.pathKey) : (m.head || '');
+  const headTxt = slim && tierPip>=0 && compactDraftText() ? 'RANK '+(tierPip+1)+'/4'
+    : slim ? (m.head || '') : tierPip >= 0 ? skinPathName(c.pathKey) : (m.head || '');
   fitLabel(headTxt, hx, y1, { size: 9, min: 8, weight: 800, color: UI.sub, align: 'left', maxW: Math.max(30, tx + tw - hx) });
   const y2 = y1 + (tight ? 19 : 22);
   fitLabel(m.name, tx, y2 + (slim ? 3 : 0), { size: slim ? 21 : R.h >= 96 ? 19 : tight ? 15 : 17, min: 11, weight: 900, color: UI.ink, align: 'left', maxW: tw });
@@ -13867,6 +13899,8 @@ function resultsStripLine(R) {
     R.hitsTaken ? R.hitsTaken + (R.hitsTaken === 1 ? ' HIT TAKEN' : ' HITS TAKEN') : 'NO HITS TAKEN'];
   const objs = R.objectives || [];
   if (objs.length) parts.push('MASTERY ' + objs.filter(o => o.done).length + '/' + objs.length);
+  if(R.huntWon) parts.unshift('HUNT WON');
+  else if(R.record) parts.unshift('NEW BEST');
   return parts.join(' · ');
 }
 function drawDraftSheet() {
@@ -13905,7 +13939,7 @@ function drawDraftSheet() {
   } else if (G.quickPick) {
     // THE QUICK PICK: say plainly that nothing is attacking while you read
     title = 'QUICK PICK'; sub = 'FIRST WAVE DOWN';
-    prompt = 'THE SKY IS CLEAR — THE NEXT WAVE WAITS FOR YOUR CHOICE';
+    prompt = compactDraftText() ? 'PICK ONE TO CONTINUE' : 'THE SKY IS CLEAR — THE NEXT WAVE WAITS FOR YOUR CHOICE';
   } else {
     title = bounty ? 'RIFT BOUNTY' : G.mode === 'junkie' ? lex('CHOOSE A HELD ITEM') : 'CHOOSE AN UPGRADE';
     sub = wasBossStage ? clearedGen.name + ' CLEARED' : 'STAGE CLEAR'; bonus = stageBonus;
@@ -13940,6 +13974,15 @@ function drawDraftSheet() {
     const C = L.ctx;
     if (C) {
       const two = C.h >= 40;
+      if (L.compare) {
+        const D=L.compare, card=G.upgradeChoices[draftFocusIndex(L)];
+        const dual=!!(card && card.pathKey && !card.web && !card.reforge && !card.stack && !card.secret);
+        const y=D.y+(D.h-16)/2;
+        for(const [x,c] of dual ? [[D.x+D.w*.29,null],[D.x+D.w*.71,card]] : [[D.x+D.w/2,null]]) {
+          if(draftVessel(x,y,Math.min(50,(D.h-24)*.41),c)) fitLabel(c?(compactDraftText()?skinPathName(c.pathKey):'WITH '+skinPathName(c.pathKey)):'EQUIPPED',x,D.y+D.h-9,
+            {size:10,min:8,weight:800,color:c?PATHS[c.pathKey].color:UI.sub,maxW:D.w*.4});
+        }
+      }
       const showP = !!prompt, showJ = !secretDraft && (two || !prompt);
       const n = (showP ? 1 : 0) + (showJ ? 1 : 0);
       let y = C.y + C.h / 2 - (n - 1) * 10;
@@ -14017,7 +14060,7 @@ function drawDraftSheet() {
     const fixedHand = secretDraft || !!G.quickPick; // a quick pick is two fixed cards
     uiButton(L.reroll, forgeBackBtn ? '‹ BACK' : fixedHand ? 'FIXED' : 'REROLL', {
       accent: forgeBackBtn ? UI.sub : UI.gold, disabled: !canRR || !!G.quickPick,
-      sub: forgeBackBtn ? 'FORGE MENU' : fixedHand ? 'NO REROLL' : (G.focus || 0) > 0 ? 'FOCUS ' + G.focus + key('R') : 'NO FOCUS' });
+      sub: forgeBackBtn ? 'FORGE MENU' : fixedHand ? (compactDraftText()?'LOCKED':'NO REROLL') : (G.focus || 0) > 0 ? 'FOCUS ' + G.focus + key('R') : 'NO FOCUS' });
     const selC = draftSel != null && G.upgradeChoices[draftSel];
     const selM = selC ? draftCardModel(selC) : null;
     uiButton(L.confirm, selM ? 'INSTALL' : 'PICK A CARD', { primary: true, accent: selM ? selM.color : UI.player, disabled: !selM,
@@ -14073,7 +14116,11 @@ function drawAetherArtLoading() {
 // arrived, no breathing, no fade). Kit primitives + baked sprites only: no
 // per-frame gradients, no shadowBlur. Render and the gate share the layout.
 function voyageLayout() {
-  const L = SAFE_L, R = W - SAFE_R, T = SAFE_T, B = H - SAFE_B;
+  const L = SAFE_L, R = W - SAFE_R, T = SAFE_T;
+  const offer=G.voyage?.offer;
+  const hw=Math.min(360,R-L-24);
+  const hunt=offer ? {x:(L+R-hw)/2,y:H-SAFE_B-58,w:hw,h:48} : null;
+  const B=hunt ? hunt.y-3 : H-SAFE_B;
   const short = H < 520;
   const nameSize = W < 560 ? 24 : short ? 22 : 30;
   const subSize = W < 560 ? UI.label : UI.title;
@@ -14100,7 +14147,7 @@ function voyageLayout() {
   }
   const vesselS = Math.round(Math.max(38, Math.min(vsEst, Math.min(dx, dy) * 0.62)));
   const textY = box.y + box.h + gap;
-  return { box, nodes, nodeR, bulge, dx, dy, vesselS, nameSize, subSize,
+  return { hunt, box, nodes, nodeR, bulge, dx, dy, vesselS, nameSize, subSize,
     nameY: textY + nameSize / 2, subY: textY + nameSize + 14 + subSize / 2, barY: textY + nameSize + 5 };
 }
 // the quadratic leg i → i+1 (straight within a row, a bulging turn between rows)
@@ -14142,7 +14189,7 @@ function drawVoyage() {
   const arrived = u >= 1;
   ctx.save();
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  uiStage(acc); // opaque deep backdrop, warmed by the realm ahead
+  if (!RealmView.inset(to,{x:0,y:0,w:W,h:H},.56)) uiStage(acc);
   const enter = uiEnter(t, 0.3);
   ctx.globalAlpha = enter.a;
   ctx.translate(0, enter.dy);
@@ -14202,6 +14249,16 @@ function drawVoyage() {
       ctx.strokeStyle = i === to ? col : col + '55';
       ctx.stroke();
     }
+    const rank=crestRank(CRESTS[i+':'+G.mode+':'+SETTINGS.preset]);
+    if(rank) {
+      const metal=['','#f6b77b','#dff6ff','#ffdd76'][rank];
+      ctx.strokeStyle=metal;ctx.lineWidth=1.5;
+      ctx.beginPath();ctx.arc(n.x,n.y,r+4,0,Math.PI*2);ctx.stroke();
+      for(let j=0;j<rank;j++){
+        const x=n.x+7*(j-(rank-1)*.5);
+        ctx.fillStyle=metal;ctx.beginPath();ctx.moveTo(x,n.y+r+5);ctx.lineTo(x+3,n.y+r+9);ctx.lineTo(x,n.y+r+13);ctx.lineTo(x-3,n.y+r+9);ctx.fill();
+      }
+    }
     if (i === to && arrived && !still && arriveT < 0.6) { // the arrival ring opens once
       const k = arriveT / 0.6;
       ctx.globalAlpha = enter.a * (1 - k) * 0.9;
@@ -14255,6 +14312,17 @@ function drawVoyage() {
   fitLabel('REALM ' + (to + 1) + ' OF ' + (gens.length || 9), W / 2, VL.subY,
     { size: VL.subSize, min: 9, weight: 700, color: UI.sub, maxW: W - SAFE_L - SAFE_R - UI.gut * 2 });
   ctx.restore();
+  if (VL.hunt) {
+    const b=VL.hunt;
+    ctx.save();
+    uiPanel(b.x,b.y,b.w,b.h,{r:13,fill:'#241d36'});
+    roundRect(b.x,b.y,b.w,b.h,13);ctx.strokeStyle=UI.gold;ctx.lineWidth=1.2;ctx.stroke();
+    const label=(IS_TOUCH?'TAP':'H')+' · HUNT THE CROWN  /  '+huntLimit(V.offer)+'s';
+    fitLabel(label,b.x+b.w/2,b.y+15,{size:13,min:10,weight:900,color:UI.gold,maxW:b.w-18});
+    fitLabel('Stronger target   ·   +500 pts'+(G.focus<3?'   ·   +1 Focus':''),b.x+b.w/2,b.y+33,
+      {size:12,min:10,weight:700,color:UI.ink,maxW:b.w-18});
+    ctx.restore();
+  }
   // a hairline names the auto-advance (wordless; static frames carry none)
   if (!still && V) {
     ctx.fillStyle = 'rgba(255,255,255,0.08)'; ctx.fillRect(0, SAFE_T, W, 2);
@@ -14510,6 +14578,7 @@ function render() {
     drawRiteFx();      // AFT-020: totem rites + the moon + the thief's charge
     drawChaseFx();     // AFT-020: the charge band + the pair's chains
     drawBricks();
+    CinemaFX.draw();
     drawEffMarks();
     drawFragments();
     drawShield();

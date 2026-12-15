@@ -80,6 +80,8 @@ window.requestAnimationFrame = function () { return 0; };
 <script src="js/aetherfall-rigs.generated.js"></script>
 <script src="js/aetherlife.js"></script>
 <script src="js/scenery.js"></script>
+<script src="js/realms.js"></script>
+<script src="js/cinematic.js"></script>
 <script src="js/state.js"></script>
 <script src="js/input.js"></script>
 <script src="js/update.js"></script>
@@ -2317,6 +2319,10 @@ window.requestAnimationFrame = function () { return 0; };
     await runFrames(500, () => {
       for (const pu of G.powerups) pu.dead = true;
       for (const b of G.bricks) if (!b.dead && b.guard) b.dead = true;
+      // the mastery read is about the three clocks the test woke — keep
+      // incidental redirected fire from felling one during the wind-down
+      // (friendly fhp pips are the protect objective's rule, not this test's)
+      for (const b of G.bricks) if (!b.dead && b.sibylAwake) b.fhp = 3;
       return (G.state !== 'play' && G.state !== 'resolve') ? false : undefined;
     });
     assert(G.state !== 'play', 'the hourglass clears once both actors fall (state ' + G.state + ')');
@@ -8900,6 +8906,45 @@ window.requestAnimationFrame = function () { return 0; };
     assert(G.state === 'upgrade' && G.upgradeChoices && G.upgradeChoices.length, 'no stage hand after the clear (state ' + G.state + ')');
     return proof;
   }
+  // JOURNEY REWARDS (2026-12-15): the crown hunt is an OPT-IN contract on
+  // the voyage map — accepting it marks one target, saves it with the
+  // checkpoint, and a kill inside the limit pays score + one Focus. The
+  // focus-0 save bug rides along (0 used to come back as 2), and the new
+  // presentation layers (CinemaFX, realm plates, vessel mounts) never
+  // reach the simulation.
+  test('JOURNEY REWARDS: crown hunt offer → accept → save → pay; focus 0 survives a save; new art is sim-neutral', async () => {
+    return voyageSandbox(() => {
+      window.__SUITE_VOYAGE = true;
+      voyageThroughForge('HUNT-A');
+      assert(G.state === 'voyage' && G.voyage && G.voyage.offer, 'the realm-2 map offered no hunt');
+      const hb = voyageLayout().hunt;
+      assert(hb && hb.y + hb.h <= H - SAFE_B && hb.x >= 0 && hb.x + hb.w <= W, 'the hunt button is off-screen');
+      G.voyage.t = 0;
+      assert(!acceptHunt(), 'a hunt must not be accepted inside the skip dwell');
+      G.voyage.t = 1;
+      assert(acceptHunt() && G.state !== 'voyage', 'the hunt was not accepted / the map did not close');
+      const tgt = G.bricks.find(b => b.marked && !b.dead);
+      assert(tgt && G.hunt && !G.hunt.done, 'no crowned target after accepting');
+      const ck = JSON.parse(localStorage.getItem(storeKey('run')));
+      assert(ck.hunt && ck.hunt.seed === G.hunt.seed && migrateCheckpoint(ck).hunt, 'the hunt is not in the checkpoint');
+      assert(migrateCheckpoint(Object.assign({}, ck, { focus: 0 })).focus === 0, 'a saved Focus of 0 came back as ' + migrateCheckpoint(Object.assign({}, ck, { focus: 0 })).focus);
+      assert(migrateCheckpoint(Object.assign({}, ck, { focus: undefined })).focus === 2, 'an old save without Focus must start at 2');
+      G.focus = 1;
+      const s0 = G.score;
+      damageBrick(tgt, tgt.hp + 1, tgt.bx, tgt.by, null, { source: 'bolt' });
+      assert(G.hunt.done && G.hunt.won && G.score - s0 >= 500 && G.focus === 2,
+        'the hunt did not pay (won ' + G.hunt.won + ', +' + (G.score - s0) + ', focus ' + G.focus + ')');
+      // presentation only: emit + draw every new layer, the RNG stream never moves
+      const rs = RUN_RNG_STATE, gr = gameRand; let draws = 0;
+      gameRand = () => { draws++; return gr(); };
+      try {
+        for (const k of ['hit', 'break', 'phase', 'surge', 'finish', 'shield']) CinemaFX.emit(W / 2, H / 2, 'fire', k);
+        render(); CinemaFX.draw(); vesselMounts(W / 2, H * 0.8, 60, 0); RealmView.draw(1, false);
+      } finally { gameRand = gr; }
+      assert(draws === 0 && RUN_RNG_STATE === rs, 'presentation drew from the sim RNG (' + draws + ')');
+      return 'offered on the map · dwell-gated · marked + saved · focus 0 round-trips · paid +' + (G.score - s0) + ' and a Focus · 0 gameRand';
+    });
+  });
   test('VISIBILITY: the proving shot holds a built stage — frozen sim, auto ~2s, tap/key skip, RNG + stream identical', async () => {
     const e0 = ERR.length;
     return voyageSandbox(() => {

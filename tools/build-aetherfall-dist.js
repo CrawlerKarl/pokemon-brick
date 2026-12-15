@@ -308,6 +308,14 @@ for (const f of fs.readdirSync(weaponDir).filter(f => f.endsWith('.png'))) {
   encodeWebp(path.join(weaponDir, f), path.join(out, 'art', 'aetherfall-production', 'weapons', 'final', f.replace(/\.png$/, '.webp')));
   weaponN++;
 }
+// THE REALM PLATES (2026-12-15): nine painted realm backdrops, each in a
+// portrait and a wide cut — authored as WebP, shipped as-is (18 files)
+const realmDir = path.join(root, 'art', 'aetherfall-production', 'realms');
+let realmN = 0;
+for (const f of fs.readdirSync(realmDir).filter(f => f.endsWith('.webp'))) {
+  copy(path.join(realmDir, f), path.join(out, 'art', 'aetherfall-production', 'realms', f));
+  realmN++;
+}
 
 // 4b) AFT-015 — installable + offline: dist manifest, icons, and the service
 // worker with a generated precache list (shell + every WebP) so one online

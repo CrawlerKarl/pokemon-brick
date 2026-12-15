@@ -633,7 +633,7 @@ async function main() {
       const bad = pwaStatic(path.join(ROOT, 'dist-aetherfall'));
       const sw = fs.readFileSync(path.join(ROOT, 'dist-aetherfall', 'sw.js'), 'utf8');
       const pre = (sw.match(/\.webp"/g) || []).length;
-      if (pre !== 690) bad.push('precache lists ' + pre + ' WebP, expected 690');
+      if (pre !== 708) bad.push('precache lists ' + pre + ' WebP, expected 708 (690 + 18 realm plates)');
       if (/pok[e\u00e9]/i.test(fs.readFileSync(path.join(ROOT, 'dist-aetherfall', 'manifest.webmanifest', ''), 'utf8'))) bad.push('franchise term in dist manifest');
       step('PWA static contract (dist)', bad.length === 0, bad.join('; ') || pre + ' WebP precached');
       if (bad.length) return finish(1);
@@ -653,7 +653,7 @@ async function main() {
       const webps = files.filter(f => f.endsWith('.webp'));
       const pngs = files.filter(f => f.endsWith('.png'));
       const bytes = webps.reduce((n, f) => n + fs.statSync(f).size, 0);
-      const clean = webps.length === 690 && pngs.length === 0 && bytes < 24 * 1024 * 1024;
+      const clean = webps.length === 708 && pngs.length === 0 && bytes < 24 * 1024 * 1024;
       step('AFT-011 standalone art package', clean,
         webps.length + ' WebP · ' + pngs.length + ' PNG · ' + (bytes / 1048576).toFixed(1) + ' MB');
       if (!clean) return finish(1);
