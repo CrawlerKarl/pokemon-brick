@@ -310,7 +310,9 @@ for (const f of fs.readdirSync(weaponDir).filter(f => f.endsWith('.png'))) {
 }
 
 // Illustrated backgrounds ship exactly as tested in the workshop.
-for (const {file} of require('../js/realms')) copy(path.join(root,file),path.join(out,file));
+for (const art of require('../js/realms')) {
+  for (const file of [art.file,art.wide]) copy(path.join(root,file),path.join(out,file));
+}
 
 // 4b) AFT-015 — installable + offline: dist manifest, icons, and the service
 // worker with a generated precache list (shell + every WebP) so one online

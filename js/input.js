@@ -2279,6 +2279,7 @@ function primaryAction() {
 function tryMega() {
   if (G.state !== 'play' || G.megaT > 0 || G.mega < 1) return;
   G.megaT = megaDur(); G.mega = 0;
+  CinemaFX.emit(G.paddle.x,shipY(),attackElement(),'surge');
   statsMega();
   // the chosen path answers the transformation (light/dark skins): a radiant
   // gold or umbral violet shock rides the Mega activation

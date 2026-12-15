@@ -3,11 +3,13 @@
 // production images. Atomic replacement avoids half-written art on interruption.
 const fs = require('fs'), path = require('path'), {execFileSync} = require('child_process');
 const root = path.resolve(__dirname,'..');
-for (const {id,file} of require('../js/realms')) {
+for (const {id,file,wide} of require('../js/realms')) {
   if (process.argv.length>2 && !process.argv.slice(2).includes(id)) continue;
-  const target = path.join(root,file);
+  for (const landscape of [false,true]) {
+  const target = path.join(root,landscape ? wide : file);
   fs.mkdirSync(path.dirname(target),{recursive:true});
-  execFileSync(process.env.CWEBP || 'cwebp', ['-quiet','-q','88','-m','6','-resize','768','0',path.join(root,'art/mockups/cinematic',id+'-sky.png'),'-o',target+'.tmp']);
+  execFileSync(process.env.CWEBP || 'cwebp', ['-quiet','-q','88','-m','6','-resize',landscape?'1536':'768','0',path.join(root,'art/mockups/cinematic',id+(landscape?'-wide.png':'-sky.png')),'-o',target+'.tmp']);
   fs.renameSync(target+'.tmp',target);
-  console.log(id, fs.statSync(target).size);
+  console.log(path.basename(target), fs.statSync(target).size);
+  }
 }

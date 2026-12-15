@@ -20,3 +20,9 @@ Next — Implement the realm manifest, asynchronous renderer and verified packag
 Nine source masters and prompts saved. Rendered conditions, parallax, scene reactions and fallback in js/realms.js. Baseline green 223 scenarios, 1607.7 / 1504.6 / 2599.2s. Fast suite 170/170. Greenspell, Belltower and both walls photographed in .gate-shots/cinematic. Wide projections visibly stretch the horizon.
 
 Next — Create dedicated wide paintings, fix compact HUD and check all nine environments. Run npm test before signing off packaging.
+
+## 2026-12-15 08:01 EST · 2–4 and 7 • visual checkpoint
+
+Full portrait gate 170/170, 699 images offline, 2.93 boss layers. Compact notices, engine trails, five families, shield feedback and brick fissures passed the fast gate. Wide art now uses separate paintings. Title, Codex, reveal and map integrate the realm art. Syntax passed. Wide scene verification pending.
+
+Next — Run the wide and portrait gallery and full gate. Continue with boss reactions, preview hardware, gameplay, replay and sound.

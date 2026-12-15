@@ -602,7 +602,7 @@ function drawBackground() {
     return;
   }
   const onMenu = G.state === 'menu' || G.state === 'dex';
-  const genIdx = onMenu ? 0 : regionIdx(G.level);
+  const genIdx = onMenu ? (SKIN.id==='aetherfall' && RUN_CKPT ? regionIdx(RUN_CKPT.lvl) : 0) : regionIdx(G.level);
   // the SCENE DIRECTOR keys the sky by region AND stage — arrival daylight,
   // challenge weather, legendary transformation. The title keeps Kanto's
   // legendary night so the brand look survives.
@@ -3497,6 +3497,7 @@ function drawBricks() {
       const elem = G.mode === 'junkie' ? attackElement() : G.ballElement;
       const strong = elem && typeBeats(elem, br.poke.t);
       const weak = elem && typeResists(elem, br.poke.t);
+      CinemaFX.fissures(br,x,y);
       if (elementFams()) {
         // FAMILY skins: every card wears the baked element badge, always
         if (!br.isBoss) {
@@ -3941,6 +3942,7 @@ function drawPilotRig(x, py, preview = false) {
     }
   }
   const bloomYield = threatNear ? 0.4 : 1;
+  if (!preview) CinemaFX.engines(x,y,s,col,tilt,bloomYield);
   // element aura — the "this is you" glow (AFT-018b: baked once per colour,
   // drawn in local space so one sprite serves every position/size)
   {
@@ -4160,6 +4162,10 @@ function drawPilotRig(x, py, preview = false) {
       ctx.font = '700 9px Orbitron, sans-serif';
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillStyle = '#ff8a80';
+      if (SKIN.id === 'aetherfall') {
+        ctx.save(); ctx.globalAlpha=1; ctx.fillStyle='#070923eb';
+        roundRect(x-38,hy+4,76,16,5);ctx.fill();ctx.restore();
+      }
       ctx.fillText('OVERHEAT', x, hy + 12);
     } else if (SETTINGS.visualCues && !IS_TOUCH && SETTINGS.autoFire && G.autoVent) {
       // AFT-010: the vent state was named only on the touch FIRE pad —
@@ -4460,6 +4466,10 @@ function drawPaddle() {
       ctx.font = '700 9px Orbitron, sans-serif';
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillStyle = '#ff8a80';
+      if (SKIN.id === 'aetherfall') {
+        ctx.save(); ctx.globalAlpha=1; ctx.fillStyle='#070923eb';
+        roundRect(x-38,hy+4,76,16,5);ctx.fill();ctx.restore();
+      }
       ctx.fillText('OVERHEAT', x, hy + 12);
     } else if (SETTINGS.visualCues && !IS_TOUCH && SETTINGS.autoFire && G.autoVent) {
       // AFT-010: mirror the touch pad's vent word on the desktop gauge too
@@ -6792,6 +6802,7 @@ function drawAnnounce() {
   // card remains for serve/menu/draft states and boss drama.
   // 2026-12-12: serve joins play — the docked toast is the one in-game card;
   // the centre card is for hero drama and the screens between fights
+  if (fieldCue()) { markFieldSubjects(a); return; }
   const compact = (G.state === 'play' || G.state === 'serve') && !a.hero;
   if (compact) { drawAnnounceStrip(a); return; }
   const fadeOut = a.max - a.t < 0.3 ? (a.max - a.t) / 0.3 : 1;
@@ -7006,7 +7017,7 @@ function drawAnnounceStrip(a) {
       }
       // the leader leaves the card's lower edge under the medallion
       const sx = mx, sy = near.cy > top + h ? top + h + 3 : top - 3;
-      const L = Math.hypot(near.cx - sx, near.cy - sy);
+      const L = near ? Math.hypot(near.cx - sx, near.cy - sy) : 0;
       if (near && L > near.r + 14) {
         const ux = (near.cx - sx) / L, uy = (near.cy - sy) / L;
         ctx.globalAlpha = 0.55 * fadeM;
@@ -8253,6 +8264,8 @@ function drawHudTitle(BL, scoreR) {
     // title yields to its short form before the cue gives up a pixel
     const cueW = drawRoundCue(x1, BL.crumbY, 'right');
     if (cueW) x1 -= cueW + 10;
+    const cue = fieldCue();
+    if (cue) return fieldTitle(cue,x0,BL.crumbY,x1-x0);
     ctx.font = `800 ${UI.small}px Orbitron, sans-serif`;
     // beside a round cue the crumb has less room: it steps down through
     // shorter AUTHORED forms (realm + stage, then the realm alone — the cue
@@ -8265,6 +8278,8 @@ function drawHudTitle(BL, scoreR) {
     claimSurface('waveTitle', tb.x0, SAFE_T + BL.crumbY - 7, tb.w, 14);
   } else {
     const x0 = scoreR + 18, x1 = BL.hp.x - 18;
+    const cue = fieldCue();
+    if (cue) { fieldTitle(cue,x0,BL.cy,x1-x0); drawRoundCue((x0+x1)/2,BL.crumbY,'center'); return; }
     ctx.font = `900 ${UI.title}px Orbitron, sans-serif`;
     const t = ctx.measureText(waveText).width > (x1 - x0) ? shortText : waveText;
     const tb = fitLabel(t, (x0 + x1) / 2, BL.cy + 1, { size: UI.title, min: 9.5, weight: 900, color: UI.ink,
@@ -8640,7 +8655,7 @@ function drawHUD() {
 }
 function drawCombatNotice() {
   const n = G.combatNotice;
-  if (!n || !hudLive()) return;
+  if (!n || !hudLive() || fieldCue()) return;
   // AFT-021 P2: ONE transient at a time — while an announcement is on
   // screen the combat notice waits its turn (its clock pauses in update),
   // so two banners can never stack in the same band.
@@ -9535,6 +9550,7 @@ function drawBossReveal() {
     const pop = r.reduced ? 1 : 0.94 + 0.06 * (1 - Math.pow(1 - enter, 3));
     const artCy = y0 + side / 2;
     ctx.globalAlpha = a;
+    if (SKIN.id==='aetherfall') constellationStage(W/2,artCy,side*.47*pop,col,r.t);
     // a restrained ring stage behind the art — strokes only, no gradients
     ctx.strokeStyle = col; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.arc(W / 2, artCy, side * 0.52 * pop, 0, Math.PI * 2); ctx.stroke();
@@ -10074,7 +10090,8 @@ function drawHomePreview(mode, r, hero) {
   const rad = Math.min(12, r.h * 0.08);
   ctx.save();
   roundRect(r.x, r.y, r.w, r.h, rad); ctx.clip();
-  ctx.drawImage(homeDioBg(mode, r.w, r.h), r.x, r.y, r.w, r.h);
+  if (!hero || !RealmView.inset(RUN_CKPT ? regionIdx(RUN_CKPT.lvl) : 0,r,.29))
+    ctx.drawImage(homeDioBg(mode, r.w, r.h), r.x, r.y, r.w, r.h);
   if (mode.key === 'junkie') drawDioStarfighter(mode, r, t, hero);
   else if (mode.key === 'classic') drawDioBreaker(mode, r, t);
   else drawDioBlaster(mode, r, t);
@@ -10218,7 +10235,8 @@ function drawMenuRedesign() {
   const L = menuLayout();
   const mode = MODES.find(m => m.key === 'junkie') || MODES[0];
   const st = uiSurfaceT('title');
-  uiStage(mode.accent);
+  if (SKIN.id !== 'aetherfall') uiStage(mode.accent);
+  else dim(.38);
   drawMenuStars(1);
   ctx.textBaseline = 'middle';
   const head = uiEnter(st, 0.3);
@@ -11423,13 +11441,15 @@ function drawDexDetail() {
   // the portrait — as big as the card allows (the whole point of the gallery)
   const sp = Math.min(cw - 70, chh - 220, 384);
   const px = W / 2, py = cy0 + 34 + sp / 2;
+  if (SKIN.id==='aetherfall') constellationStage(px, py, sp*.51, shiny?'#ffcf60':col, G.time);
   const pg = ctx.createRadialGradient(px, py, 8, px, py, sp * 0.62);
   pg.addColorStop(0, (shiny ? '#ffd700' : col) + '30');
   pg.addColorStop(1, 'rgba(0,0,0,0)');
   ctx.fillStyle = pg;
   ctx.beginPath(); ctx.arc(px, py, sp * 0.62, 0, Math.PI * 2); ctx.fill();
   const img = getSprite(id, shiny);
-  if (img.complete && img.naturalWidth) ctx.drawImage(img, px - sp / 2, py - sp / 2, sp, sp);
+  const rise = SKIN.id==='aetherfall' && !UI_SYS_STILL && !SETTINGS.reduceFlash ? 3*Math.sin(G.time*2) : 0;
+  if (img.complete && img.naturalWidth) ctx.drawImage(img, px - sp / 2, py - sp / 2 + rise, sp, sp);
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   let ty = py + sp / 2 + 26;
   ctx.font = `900 ${Math.min(24, cw / 14)}px Orbitron, sans-serif`;
@@ -14146,7 +14166,7 @@ function drawVoyage() {
   const arrived = u >= 1;
   ctx.save();
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  uiStage(acc); // opaque deep backdrop, warmed by the realm ahead
+  if (!RealmView.inset(to,{x:0,y:0,w:W,h:H},.56)) uiStage(acc);
   const enter = uiEnter(t, 0.3);
   ctx.globalAlpha = enter.a;
   ctx.translate(0, enter.dy);
@@ -14514,6 +14534,7 @@ function render() {
     drawRiteFx();      // AFT-020: totem rites + the moon + the thief's charge
     drawChaseFx();     // AFT-020: the charge band + the pair's chains
     drawBricks();
+    CinemaFX.draw();
     drawEffMarks();
     drawFragments();
     drawShield();

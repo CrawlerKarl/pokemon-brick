@@ -12,7 +12,7 @@ const REALM_ART = [
   ['Crucible', '#ffa88a', '#6a173d', 'crown', .11, .70],
   ['Cradle', '#ffe1a2', '#41204c', 'orbit', .85, .77]
 ].map(([id, light, dusk, kind, x, y]) => ({
-  id, light, dusk, kind, x, y, file: 'art/aetherfall-production/realms/' + id + '.webp'
+  id, light, dusk, kind, x, y, file: 'art/aetherfall-production/realms/' + id + '.webp', wide: 'art/aetherfall-production/realms/' + id + '-wide.webp'
 }));
 if (typeof module !== 'undefined' && module.exports) module.exports = REALM_ART;
 
@@ -22,9 +22,10 @@ const RealmView = (() => {
   let bake = null, drift = 0, last = -1;
   function request(index) {
     if (!REALM_ART[index]) return null;
+    const file = W >= H ? REALM_ART[index].wide : REALM_ART[index].file;
     const found = cache.get(index);
-    if (found && (!found.failed || performance.now() < found.retry)) return found;
-    const im = new Image(), rec = { im, ready: false, failed: false };
+    if (found && found.file === file && (!found.failed || performance.now() < found.retry)) return found;
+    const im = new Image(), rec = { file, im, ready: false, failed: false };
     cache.set(index, rec);
     im.decoding = 'async';
     im.onload = () => {
@@ -32,7 +33,7 @@ const RealmView = (() => {
       if (cache.get(index) === rec) rec.ready = im.naturalWidth > 0;
     };
     im.onerror = () => { rec.failed = true; rec.retry = performance.now() + 30000; };
-    im.src = REALM_ART[index].file;
+    im.src = file;
     return rec;
   }
   function prepare(index, next) {
@@ -45,31 +46,12 @@ const RealmView = (() => {
     if (next != null && rec && rec.ready) request(next);
     return rec;
   }
-  // Fit the low horizon on wide displays without stretching edge landmarks.
-  // The atmosphere between them has a soft, continuously varying projection.
-  function compose(c, im, w, h) {
-    const iw = im.naturalWidth, ih = im.naturalHeight;
-    const aspect = (w / h) / (iw / ih);
-    if (aspect <= 1.2) {
-      c.drawImage(im, 0, 0, w, h);
-      return;
-    }
-    const stretch = Math.min(1.36, Math.sqrt(aspect));
-    const edge = stretch / aspect, columns = Math.ceil(w / 3);
-    const u = x => x + (1 - edge) * Math.sin(2 * Math.PI * x) / (2 * Math.PI);
-    // Map destination back to source with the steepest slope at the edges.
-    for (let i = 0; i < columns; i++) {
-      const x = Math.floor(i * w / columns), x1 = Math.floor((i + 1) * w / columns);
-      const a = u(x / w), b = u(x1 / w);
-      c.drawImage(im, iw * a, 0, iw * (b - a), ih, x, 0, x1 - x, h);
-    }
-  }
   function build(index, stage, im, key, menu, boss) {
     const art = REALM_ART[index], cv = document.createElement('canvas');
     const scale = Math.min(1.45, 1650 / Math.max(W, H));
     const w = cv.width = Math.ceil(W * scale * 1.04), h = cv.height = Math.ceil(H * scale * 1.04);
     const c = cv.getContext('2d');
-    compose(c, im, w, h);
+    c.drawImage(im,0,0,w,h);
     // Grade once. Enemy silhouettes and the player lane are deliberately
     // darker than the horizon, even in an exceptionally bright illustration.
     c.fillStyle = art.dusk + ['12','36','52'][stage]; c.fillRect(0, 0, w, h);
@@ -190,5 +172,17 @@ const RealmView = (() => {
       }
     }
   }
-  return { draw, prepare, cache, enabled };
+  function inset(index,r,dark=.27) {
+    if (!enabled || SKIN.id !== 'aetherfall') return false;
+    const rec = prepare(index);
+    if (!rec || !rec.ready) return false;
+    const im=rec.im, iw=im.naturalWidth, ih=im.naturalHeight;
+    const h=Math.min(ih,iw*r.h/r.w);
+    ctx.save();
+    ctx.drawImage(im,0,(ih-h)*.78,iw,h,r.x,r.y,r.w,r.h);
+    ctx.fillStyle='rgba(5,9,28,'+dark+')';ctx.fillRect(r.x,r.y,r.w,r.h);
+    ctx.restore();
+    return true;
+  }
+  return { draw, prepare, inset, cache, enabled };
 })();

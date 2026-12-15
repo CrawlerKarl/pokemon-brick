@@ -51,7 +51,7 @@ const SUITE_TIMEOUT_MS = 5 * 60 * 1000; // the suite runs in ~10s — a hang fai
 const BOOT_TIMEOUT_MS = 30 * 1000;
 
 const args = process.argv.slice(2);
-const realmFiles = require('../js/realms').map(a => a.file);
+const realmFiles = require('../js/realms').flatMap(a => [a.file, a.wide]);
 const FAST = args.includes('--fast');
 const SUITE_ONLY = args.includes('--suite');
 

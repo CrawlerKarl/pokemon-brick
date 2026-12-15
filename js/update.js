@@ -627,6 +627,7 @@ function damageBrick(br, dmg, sx, sy, element, meta = {}) {
   const generator = !meta.ignoreShield && shieldGeneratorFor(br);
   if (generator) {
     br.flash = 0.65; generator.flash = 0.8;
+    CinemaFX.emit(sx,sy,element,'shield');
     if (!br.shieldHintT || G.time > br.shieldHintT) {
       br.shieldHintT = G.time + 1.2;
       glanceFx(sx, sy, cbSafeColor('shieldGood')); // the shot glances off the generator's ward
@@ -1011,6 +1012,7 @@ function damageBrick(br, dmg, sx, sy, element, meta = {}) {
     }
   }
   br.flash = 1;
+  CinemaFX.emit(br.bx+G.fx,br.by+G.fy,element || attackElement(),br.hp<=0?'break':'hit',br.effFxK==='super'?1.32:1);
   { // HIT KICK (presentation only — render reads kx/ky, the sim never does):
     // the direction the blow came from, so the sprite recoils AWAY from it
     const kdx = br.bx + G.fx - sx, kdy = br.by + G.fy - sy, kd = Math.hypot(kdx, kdy);
@@ -1063,6 +1065,7 @@ function damageBrick(br, dmg, sx, sy, element, meta = {}) {
       // This short gate protects boss choreography without creating a long
       // invulnerable stall.
       br.phaseT = Math.max(br.phaseT || 0, 0.78);
+      CinemaFX.emit(br.bx+G.fx,br.by+G.fy,br.poke.t,'phase');
       br.enrageAnimT = 0.9; // render garnish: scale-pulse + speed-lines (decays in update)
       const lastStand = newPhase === phaseCount;
       SFX.enrage();
@@ -1375,7 +1378,10 @@ function damageBrick(br, dmg, sx, sy, element, meta = {}) {
       }
     }
     // last brick → dramatic slow-mo (harmless bonus crossers / protect allies don't hold it)
-    if (!G.bricks.some(b => !b.dead && !b.barrier && !b.crosser && !b.friendly)) G.dramaticT = 0.9;
+    if (!G.bricks.some(b => !b.dead && !b.barrier && !b.crosser && !b.friendly)) {
+      G.dramaticT = 0.9;
+      CinemaFX.emit(br.bx+G.fx,br.by+G.fy,element || attackElement(),'finish');
+    }
   } else {
     burst(sx, sy, col, 8, 180, 0.4);
     SFX.hit(G.combo);

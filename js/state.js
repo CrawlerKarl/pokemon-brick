@@ -1795,6 +1795,7 @@ function streamAetherfallRealm(rIdx2) {
   realmArtPrefetchTimer = setTimeout(flushAetherfallRealmPrefetch, 1200);
 }
 function buildLevel(lvl) {
+  CinemaFX.reset();
   G.resultsStrip = null; G.quickPick = null; G.qpArm = null; // (pacing: nothing of the last stage's hand outlives it)
   G.bricks = []; G.powerups = []; G.lasers = []; G.missiles = []; G.enemyShots = [];
   G.relics = []; G.relicCount = 0; // a wave never inherits mid-flight relics
