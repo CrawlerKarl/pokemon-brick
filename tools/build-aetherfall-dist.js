@@ -309,6 +309,9 @@ for (const f of fs.readdirSync(weaponDir).filter(f => f.endsWith('.png'))) {
   weaponN++;
 }
 
+// Illustrated backgrounds ship exactly as tested in the workshop.
+for (const {file} of require('../js/realms')) copy(path.join(root,file),path.join(out,file));
+
 // 4b) AFT-015 — installable + offline: dist manifest, icons, and the service
 // worker with a generated precache list (shell + every WebP) so one online
 // visit makes the whole game playable offline.
@@ -327,7 +330,7 @@ for (const f of fs.readdirSync(weaponDir).filter(f => f.endsWith('.png'))) {
     .concat(rel(path.join(out, 'assets', 'icons')).map(f => 'assets/icons/' + f));
   const artFiles = rel(path.join(out, 'art')).filter(f => f.endsWith('.webp')).map(f => 'art/' + f).sort();
   const hash = require('crypto').createHash('sha1');
-  for (const f of shell) hash.update(fs.readFileSync(path.join(out, f)));
+  for (const f of shell.concat(artFiles)) hash.update(fs.readFileSync(path.join(out, f)));
   let sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
   sw = sw.replace("const VERSION = 'wb-dev';", "const VERSION = 'af-" + hash.digest('hex').slice(0, 10) + "';")
     .replace('const PRECACHE = [];', 'const PRECACHE = ' + JSON.stringify(shell.concat(artFiles)) + ';');

@@ -5,3 +5,9 @@ Original master art and prompts live under art/mockups/cinematic, excluded from 
 | Realm | Source | State |
 |---|---|---|
 | Belltower Reaches | Belltower-sky.png and Belltower-art.txt from the original built-in imagegen preview | Master preserved |
+
+## Illustrated production library
+
+Each name below is the exact master prefix. The preserved -sky.png has a matching -art.txt containing the full built-in imagegen prompt. Run npm run realm-art to rebuild the 768-pixel-wide WebPs. Each file is catalogued in js/realms.js. The first pass fits phones. Separate wides are planned after observing horizontal distortion on desktop.
+
+Greenspell • Belltower • Drowned • Foundry • Chrome • Glass • Atolls • Crucible • Cradle

@@ -607,6 +607,10 @@ function drawBackground() {
   // challenge weather, legendary transformation. The title keeps Kanto's
   // legendary night so the brand look survives.
   buildBackground(genIdx, onMenu ? 2 : stageIdx(G.level));
+  if (RealmView.draw(genIdx, onMenu)) {
+    if (!onMenu) bgDimWash();
+    return;
+  }
   // Rung 3 (AFT-025): the whole sky stack — sky, stars, scenery, wash —
   // pre-composites into ONE cached plate, so a struggling phone paints one
   // full-screen layer instead of four plus ambient motes. Twinkle and the

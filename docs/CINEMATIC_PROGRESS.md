@@ -14,3 +14,9 @@ States are Pending, In progress, Implemented awaiting verification, Verified, Bl
 npm test passed 169/169 with 78 mobile scenes and 690 offline images. Original reports and examples are in docs/cinematic/before. The full source pacing run (npm run baseline -- --label cinematic-before) is logging to .gate-shots/cinematic/before.log. Art production started. Built-in imagegen inputs and completed plates are saved by realm under art/mockups/cinematic.
 
 Next — Implement the realm manifest, asynchronous renderer and verified packaging. Check for remaining *-art.txt prompts without a matching master before resuming generation.
+
+## 2026-12-15 07:57 EST · 1 • production renderer
+
+Nine source masters and prompts saved. Rendered conditions, parallax, scene reactions and fallback in js/realms.js. Baseline green 223 scenarios, 1607.7 / 1504.6 / 2599.2s. Fast suite 170/170. Greenspell, Belltower and both walls photographed in .gate-shots/cinematic. Wide projections visibly stretch the horizon.
+
+Next — Create dedicated wide paintings, fix compact HUD and check all nine environments. Run npm test before signing off packaging.

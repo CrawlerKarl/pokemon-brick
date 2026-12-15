@@ -2,6 +2,7 @@
   "name": "wavebreaker",
   "private": true,
   "scripts": {
+    "realm-art": "node tools/realm-art.js",
     "serve": "node serve.js",
     "check": "for f in js/*.js; do node --check \"$f\" || exit 1; done",
     "verify-assets": "node tools/verify-assets.js",
