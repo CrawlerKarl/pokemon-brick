@@ -122,3 +122,9 @@ Next — Continue with the next missing realm in docs/cinematic/after. After Cra
 Ember fragments fall as the arena breaks apart. Full effects, 412×775. All three stages saved in docs/cinematic/after/Crucible.jpg.
 
 Next — Continue with the next missing realm in docs/cinematic/after. After Cradle check gate-ship.log, ship-film.log and the verification summary.
+
+## 2026-12-15 08:22 EST · 8G • Cradle
+
+The outer orbits contract when the battle ends. Full effects, 412×775. All three stages saved in docs/cinematic/after/Cradle.jpg.
+
+Next — Continue with the next missing realm in docs/cinematic/after. After Cradle check gate-ship.log, ship-film.log and the verification summary.
