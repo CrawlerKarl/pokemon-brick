@@ -8796,7 +8796,7 @@ function returnAngle(b,rel,py) {
   const aim=-Math.PI/2+rel*1.05;
   if (G.mode!=='classic'||SKIN.id!=='aetherfall') return aim;
   b.precise=Math.abs(rel)<=.145;
-  if (b.precise) skillCue('PERFECT RETURN','#ffe8a7');
+  if (b.precise) {    if (stageIdx(G.level)===2) { G.score+=15; b.precise=false; skillCue('PERFECT +15','#ffe8a7'); }    else skillCue('PERFECT RETURN','#ffe8a7');  }
   if (G.finale) return aim;
   let last=null;
   for(const br of G.bricks) {

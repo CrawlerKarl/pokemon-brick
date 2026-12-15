@@ -44,3 +44,9 @@ Next — npm run baseline -- --label cinematic-after then BASE_ONLY=C-continuous
 Nine unique weather routines use the same beat, windup and resolve clocks as combat. Six projected mounts for the flying vessel. Confirmed draft placement at 412×775. Control matrix and extra seeds still running (see after.log, B.log, C.log).
 
 Next — Rerun node tools/cinematic-review.js with weather installed, keep the evidence per realm, check route state and score.
+
+## 2026-12-15 08:11 EST · 9 • balance correction
+
+The first full matrix failed L9 normalized mode spread at 2.75. Restricted the precision damage bonus to ordinary Breaker walls. Finale timing earns 15 points instead. No thresholds changed. Review4 passed on all five sizes.
+
+Next — Run npm run baseline -- --label cinematic-final for the corrected balance and compare the B and C journeys. Keep the initial report for audit.
