@@ -140,3 +140,9 @@ Next — npm test > .gate-shots/cinematic/complete.log 2>&1 verifies and rebuild
 All 174 checks, 78 mobile scenes, offline restart and 223 simulation cases passed. Nine seeded journeys completed. See docs/cinematic/REVIEW.md for timing caveats, galleries and all reproduction commands. Local outputs are in /Users/andariel/.codex/visualizations/2026/12/15/01a27784-4b62-7361-8b28-550293f6058b/Aetherfall.zip and Aetherfall.mp4. Generated dist changes are expected and remain unpublished.
 
 Next — No implementation phase is pending. For device sign-off follow the physical-device section of docs/cinematic/REVIEW.md. To restart the local preview serve the extracted Aetherfall folder on 127.0.0.1 port 8741. Rebuild only with npm run build-dist or npm test.
+
+## 2026-12-15 08:43 EST · Public release • f014882
+
+Published the verified Aetherfall standalone at https://crawlerkarl.github.io/aetherfall/ on request. GitHub Pages built f014882. All 27 changed files matched, and Chrome touch emulation launched Stage 1 with zero frame errors. The workshop remains local.
+
+Next — Check the physical Pixel using https://crawlerkarl.github.io/aetherfall/?fps and docs/cinematic/REVIEW.md. The 14 soft pacing advisories still apply.
