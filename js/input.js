@@ -476,6 +476,7 @@ window.addEventListener('keydown', e => {
   // THE VOYAGE owns the keyboard while it plays: Space / Enter / Esc skip it
   // (after a short dwell), M still toggles music, nothing else reaches play
   if (G.state === 'voyage') {
+    if (!e.repeat && e.code==='KeyH') acceptHunt();
     if (!e.repeat && (e.code === 'Space' || e.code === 'Enter' || e.code === 'NumpadEnter' || e.code === 'Escape')) skipVoyage();
     if (e.code === 'Space') e.preventDefault();
     if (e.code === 'KeyM') toggleMusic();
@@ -1585,7 +1586,11 @@ function onPress(x, y) {
   uiPressAt(x, y); // UI motion: records which control went down (presentation only)
   if (G.reveal) { revealSkip(); return; } // AFT-002: the reveal owns the tap
   if (G.tip) { tipPress(x, y); return; } // THE FIELD GUIDE owns the tap
-  if (G.state === 'voyage') { skipVoyage(); return; } // one tap skips the journey map
+  if (G.state === 'voyage') {
+    const button=voyageLayout().hunt;
+    if (button && inRect(x,y,button)) acceptHunt(); else skipVoyage();
+    return;
+  }
   if (G.prove) { skipProve(); return; } // …and one tap skips the proving shot
   if (G.state === 'ending') {
     const E = G.ending;

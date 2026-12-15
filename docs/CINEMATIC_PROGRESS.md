@@ -50,3 +50,9 @@ Next — Rerun node tools/cinematic-review.js with weather installed, keep the e
 The first full matrix failed L9 normalized mode spread at 2.75. Restricted the precision damage bonus to ordinary Breaker walls. Finale timing earns 15 points instead. No thresholds changed. Review4 passed on all five sizes.
 
 Next — Run npm run baseline -- --label cinematic-final for the corrected balance and compare the B and C journeys. Keep the initial report for audit.
+
+## 2026-12-15 08:15 EST · 9–10 • risk and retry
+
+Voyage hunt, crowned target and countdown, mode highlights, crest decorations and campaign split records. Resume preserves original save and zero Focus. Seed C exposed a 907s rite. Raid checkpoint lost its final segment on beat transition. Repaired both.
+
+Next — Run the three continuous sets again under labels retry-A, retry-B, retry-C. Verify timeouts. Add suite coverage for campaign isolation, save restore and skill windows. Work on score and final review.

@@ -237,3 +237,22 @@ function sovereignHalo(br,x,y,size) {
   }
   ctx.restore();
 }
+
+function techniqueName(){
+  return G.mode==='junkie'?'GRAZES':G.mode==='classic'?'PERFECT':'VENTS + BREAKS';
+}
+function drawHuntCrown(br,x,y) {
+  const left=huntLimit(G.hunt)-(statsCur()?.t||0);
+  if(left<=0)return;
+  ctx.save();
+  ctx.translate(x,y);
+  const r=Math.max(br.w,br.h)*.58;
+  ctx.strokeStyle='#ffd26c';ctx.lineWidth=2;
+  ctx.beginPath();ctx.arc(0,0,r,-Math.PI/2,Math.PI*(2*left/huntLimit(G.hunt)-.5));ctx.stroke();
+  ctx.translate(0,-r-4);
+  ctx.beginPath();ctx.moveTo(-11,4);ctx.lineTo(-14,-10);ctx.lineTo(-6,-5);ctx.lineTo(0,-14);
+  ctx.lineTo(6,-5);ctx.lineTo(14,-10);ctx.lineTo(11,4);ctx.closePath();
+  ctx.fillStyle='#331c2b';ctx.fill();ctx.stroke();
+  ctx.fillStyle='#fff2be';ctx.font='900 10px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillText(Math.ceil(left),0,-1);ctx.restore();
+}

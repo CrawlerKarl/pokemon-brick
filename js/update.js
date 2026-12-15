@@ -1128,6 +1128,7 @@ function damageBrick(br, dmg, sx, sy, element, meta = {}) {
   }
   if (br.hp <= 0) {
     br.dead = true;
+    if (br.marked) payHunt(br);
     statsKill();
     resKill(br); // AFT-009R P2: a non-renewable kill is resonance
     if (br.reinf) statsKillRenew(); // renewable-population kill (AFT-008 farm audit)
@@ -3210,6 +3211,12 @@ function loseLife(cause = 'MISSED BALL', shot = null) {
         if (G.finaleCkpt && G.finaleCkpt.lvl === G.level) G.finaleCkpt.kos = (G.finaleCkpt.kos || 0) + 1;
         else G.finaleCkpt = { lvl: G.level, beat: 0, kos: 1 };
       }
+      // Once the raid is assembled, keep earned damage on repeated KOs.
+      const raidSave=G.finaleCkpt?.raid;
+      if (raidSave && G.finale?.raid?.window && G.finaleCkpt.kos>=2 && journeyRewards()) {
+        const target=G.bricks.find(b=>b.raidSeraph && !b.dead);
+        if(target) raidSave.frac=Math.min(raidSave.frac,Math.max(.05,target.hp/target.maxHp));
+      }
       const roundKO = G.roundCkpt; // (buildLevel keeps it for the same stage; read first for clarity)
       buildLevel(G.level);
       serve();
@@ -4041,7 +4048,8 @@ function startFinaleBeat(i) {
   if (i > 0 && stageIdx(G.level) === 2) {
     const same = G.finaleCkpt && G.finaleCkpt.lvl === G.level;
     const prev = same ? G.finaleCkpt.beat : 0;
-    G.finaleCkpt = { lvl: G.level, beat: Math.min(2, Math.max(prev, i)), kos: same ? G.finaleCkpt.kos || 0 : 0 };
+    // A beat change used to discard the very segment that opened it.
+    G.finaleCkpt = { ...(same ? G.finaleCkpt : {}), lvl: G.level, beat: Math.min(2, Math.max(prev, i)), kos: same ? G.finaleCkpt.kos || 0 : 0 };
   }
 }
 function completeFinale() {
@@ -4810,7 +4818,12 @@ function updateRite(dt) {
       b.riteRoot += dt / 9;
       if (b.riteRoot >= 1) {
         b.riteRoot = 0;
-        if (b.riteHits > 0) {
+        // After four full cycles, keep progress across closures. Players
+        // still land every strike, including the slower no-partner build.
+        if (F.beatT>=36 && journeyRewards()) {
+          if (!b.rootEased) setCombatNotice('ROOTS WEAKEN · HITS NOW HOLD','#a2ffd5',2.2);
+          b.rootEased=true;
+        } else if (b.riteHits > 0) {
           b.riteHits = 0;
           setCombatNotice(riteWord('failWord', 'THE RITE RESISTS'), '#b0bec5', 1.4);
         }
@@ -8611,6 +8624,7 @@ function settleStageResolution() {
     // BEFORE the draft. Built while statsCur() still points at the
     // cleared level and G.level is pre-increment.
     G.results = buildStageResults();
+    recordJourneySplit(G.results);
     {
       const oc = R.outcomes || {};
       a11yAnnounce('Stage clear. ' + (G.results.kills || 0) + ' defeated'
@@ -8796,7 +8810,10 @@ function returnAngle(b,rel,py) {
   const aim=-Math.PI/2+rel*1.05;
   if (G.mode!=='classic'||SKIN.id!=='aetherfall') return aim;
   b.precise=Math.abs(rel)<=.145;
-  if (b.precise) {    if (stageIdx(G.level)===2) { G.score+=15; b.precise=false; skillCue('PERFECT +15','#ffe8a7'); }    else skillCue('PERFECT RETURN','#ffe8a7');  }
+  if (b.precise) {
+    if (stageIdx(G.level)===2) { G.score+=15; b.precise=false; skillCue('PERFECT +15','#ffe8a7'); }
+    else skillCue('PERFECT RETURN','#ffe8a7');
+  }
   if (G.finale) return aim;
   let last=null;
   for(const br of G.bricks) {

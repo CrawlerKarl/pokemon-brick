@@ -3008,6 +3008,7 @@ function drawBricks() {
     // of the glide read as stutter) and eases back in once it lands (settleT).
     // A BARE flyer carries its own squad-synced gait below — stacking this
     // per-sprite bob on top of it was half of the "drunk" look.
+    if (br.marked && G.hunt && !G.hunt.done) drawHuntCrown(br,x,br.by+G.fy);
     const bareFly = !br.isBoss && bareMon(br);
     const bobAmp = br.entry || bareFly ? 0 : (br.settleT == null ? 1 : br.settleT);
     let y = br.by + G.fy + Math.sin(G.time * 2 + br.wobble) * (br.isBoss ? 4 : 2.5) * bobAmp;
@@ -4053,7 +4054,7 @@ function drawPilotRig(x, py, preview = false) {
   ctx.shadowBlur = 0;
   if (flash && atk > 0.05) { // the attack flash — the mon lights up from within
     ctx.globalCompositeOperation = 'lighter';
-    ctx.globalAlpha = 0.5 * atk;
+    ctx.globalAlpha = (SKIN.id==="aetherfall" ? SETTINGS.reduceFlash ? 0 : .18 : .5) * atk;
     ctx.drawImage(flash, -s / 2, -s / 2, s, s);
     ctx.globalCompositeOperation = 'source-over';
     ctx.globalAlpha = 1;
@@ -11038,7 +11039,8 @@ function drawAdvanced() {
     ctx.textAlign = 'left';
     ctx.font = '700 12px Orbitron, sans-serif';
     ctx.fillStyle = on ? '#e3f2fd' : '#b7c5d1';
-    ctx.fillText(t.label, r.x + 44, r.y + r.h / 2);
+    const label=t.key==='reduceShake' && SKIN.id==='aetherfall' ? 'LESS SHAKE + STILL SKY' : t.label;
+    fitLabel(label,r.x+44,r.y+r.h/2,{align:'left',size:12,min:9,weight:700,color:on?UI.ink:UI.sub,maxW:r.w-48});
     // pill switch
     const sw = { x: r.x, y: r.y + r.h / 2 - 10, w: 34, h: 20 };
     const tk = uiEase('advtg' + t.key, on ? 1 : 0);
@@ -13076,7 +13078,7 @@ function drawResults() {
     const g = 8, w3 = (r.w - g * 2) / 3;
     const T = (i) => ({ x: r.x + i * (w3 + g), y: r.y, w: w3, h: r.h });
     const timeTxt = R.rushSplit != null ? fmtRushTime(R.rushSplit) : fmtClock(uiCount(R.t, t, 0.2));
-    uiStatTile(T(0), R.rushSplit != null ? 'SPLIT ' + R.rushIdx + '/' + RUSH_FINALES : 'TIME', timeTxt, { zone: Z });
+    uiStatTile(T(0), R.rushSplit != null ? 'SPLIT ' + R.rushIdx + '/' + RUSH_FINALES : R.record ? 'NEW BEST' : 'TIME', timeTxt, { zone: Z });
     uiStatTile(T(1), 'DEFEATED', uiCount(R.kills, t, 0.28), { zone: Z });
     uiStatTile(T(2), 'SCORE', uiCount(R.score, t, 0.36).toLocaleString(), { zone: Z, color: UI.gold, lift: true, accent: UI.gold });
   });
@@ -13090,6 +13092,8 @@ function drawResults() {
       cells.push([String(R.shotsN || 0), 'SHOTS', UI.ink],
         [String(R.shotsC || 0), R.overheats ? 'CHARGED · ' + R.overheats + ' OVERHEAT' + (R.overheats > 1 ? 'S' : '') : 'CHARGED', UI.ink]);
     }
+    if (R.huntWon) cells.push(['✓','HUNT WON',UI.gold]);
+    else if (R.techCount) cells.push([String(R.techCount),techniqueName(),UI.player]);
     const cw = r.w / cells.length;
     cells.forEach(([v, lab, col], i) => {
       const x = r.x + cw * i;
@@ -13893,6 +13897,8 @@ function resultsStripLine(R) {
     R.hitsTaken ? R.hitsTaken + (R.hitsTaken === 1 ? ' HIT TAKEN' : ' HITS TAKEN') : 'NO HITS TAKEN'];
   const objs = R.objectives || [];
   if (objs.length) parts.push('MASTERY ' + objs.filter(o => o.done).length + '/' + objs.length);
+  if(R.huntWon) parts.unshift('HUNT WON');
+  else if(R.record) parts.unshift('NEW BEST');
   return parts.join(' · ');
 }
 function drawDraftSheet() {
@@ -14108,7 +14114,11 @@ function drawAetherArtLoading() {
 // arrived, no breathing, no fade). Kit primitives + baked sprites only: no
 // per-frame gradients, no shadowBlur. Render and the gate share the layout.
 function voyageLayout() {
-  const L = SAFE_L, R = W - SAFE_R, T = SAFE_T, B = H - SAFE_B;
+  const L = SAFE_L, R = W - SAFE_R, T = SAFE_T;
+  const offer=G.voyage?.offer;
+  const hw=Math.min(360,R-L-24);
+  const hunt=offer ? {x:(L+R-hw)/2,y:H-SAFE_B-58,w:hw,h:48} : null;
+  const B=hunt ? hunt.y-3 : H-SAFE_B;
   const short = H < 520;
   const nameSize = W < 560 ? 24 : short ? 22 : 30;
   const subSize = W < 560 ? UI.label : UI.title;
@@ -14135,7 +14145,7 @@ function voyageLayout() {
   }
   const vesselS = Math.round(Math.max(38, Math.min(vsEst, Math.min(dx, dy) * 0.62)));
   const textY = box.y + box.h + gap;
-  return { box, nodes, nodeR, bulge, dx, dy, vesselS, nameSize, subSize,
+  return { hunt, box, nodes, nodeR, bulge, dx, dy, vesselS, nameSize, subSize,
     nameY: textY + nameSize / 2, subY: textY + nameSize + 14 + subSize / 2, barY: textY + nameSize + 5 };
 }
 // the quadratic leg i → i+1 (straight within a row, a bulging turn between rows)
@@ -14237,6 +14247,16 @@ function drawVoyage() {
       ctx.strokeStyle = i === to ? col : col + '55';
       ctx.stroke();
     }
+    const rank=crestRank(CRESTS[i+':'+G.mode+':'+SETTINGS.preset]);
+    if(rank) {
+      const metal=['','#f6b77b','#dff6ff','#ffdd76'][rank];
+      ctx.strokeStyle=metal;ctx.lineWidth=1.5;
+      ctx.beginPath();ctx.arc(n.x,n.y,r+4,0,Math.PI*2);ctx.stroke();
+      for(let j=0;j<rank;j++){
+        const x=n.x+7*(j-(rank-1)*.5);
+        ctx.fillStyle=metal;ctx.beginPath();ctx.moveTo(x,n.y+r+5);ctx.lineTo(x+3,n.y+r+9);ctx.lineTo(x,n.y+r+13);ctx.lineTo(x-3,n.y+r+9);ctx.fill();
+      }
+    }
     if (i === to && arrived && !still && arriveT < 0.6) { // the arrival ring opens once
       const k = arriveT / 0.6;
       ctx.globalAlpha = enter.a * (1 - k) * 0.9;
@@ -14290,6 +14310,17 @@ function drawVoyage() {
   fitLabel('REALM ' + (to + 1) + ' OF ' + (gens.length || 9), W / 2, VL.subY,
     { size: VL.subSize, min: 9, weight: 700, color: UI.sub, maxW: W - SAFE_L - SAFE_R - UI.gut * 2 });
   ctx.restore();
+  if (VL.hunt) {
+    const b=VL.hunt;
+    ctx.save();
+    uiPanel(b.x,b.y,b.w,b.h,{r:13,fill:'#241d36'});
+    roundRect(b.x,b.y,b.w,b.h,13);ctx.strokeStyle=UI.gold;ctx.lineWidth=1.2;ctx.stroke();
+    const label=(IS_TOUCH?'TAP':'H')+' · HUNT THE CROWN  /  '+huntLimit(V.offer)+'s';
+    fitLabel(label,b.x+b.w/2,b.y+15,{size:13,min:10,weight:900,color:UI.gold,maxW:b.w-18});
+    fitLabel('Stronger target   ·   +500 pts'+(G.focus<3?'   ·   +1 Focus':''),b.x+b.w/2,b.y+33,
+      {size:12,min:10,family:'system-ui',weight:650,color:UI.ink,maxW:b.w-18});
+    ctx.restore();
+  }
   // a hairline names the auto-advance (wordless; static frames carry none)
   if (!still && V) {
     ctx.fillStyle = 'rgba(255,255,255,0.08)'; ctx.fillRect(0, SAFE_T, W, 2);

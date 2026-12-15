@@ -230,8 +230,8 @@ const RealmView = (() => {
           break;
         case 'eclipse': {
           if(side>0)break;
-          const r=unit*.115;
-          ctx.translate(W*.21,H*.56);
+          const r=unit*.054;
+          ctx.translate(W*(W>=H?.134:.153),H*.761);
           ctx.globalAlpha=.62;ctx.drawImage(glowDisc(a.light),-r*1.9,-r*1.9,r*3.8,r*3.8);
           ctx.beginPath();ctx.arc(0,0,r,0,tau);ctx.stroke();
           ctx.clip();ctx.globalCompositeOperation='source-over';ctx.fillStyle='#0c0e26';
