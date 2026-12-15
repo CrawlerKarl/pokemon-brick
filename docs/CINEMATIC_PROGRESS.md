@@ -86,3 +86,9 @@ Next — Run npm test to gate-ship.log. Run node tools/cinematic-review.js --boa
 Real render comparisons for Greenspell and Belltower in docs/cinematic/after. All 223 scenarios including the A journeys passed. The lowest remaining time margin was on the second B journey at 2673.3s.
 
 Next — Preserve each of the other seven comparisons in its own commit. Then check gate-ship.log and ship-film.log.
+
+## 2026-12-15 08:22 EST · 8A • Drowned
+
+Rising water and bubbles respond to the siege. Full effects, 412×775. All three stages saved in docs/cinematic/after/Drowned.jpg.
+
+Next — Continue with the next missing realm in docs/cinematic/after. After Cradle check gate-ship.log, ship-film.log and the verification summary.
