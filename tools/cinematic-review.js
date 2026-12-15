@@ -43,7 +43,44 @@ async function main(){
     };
     const snap=()=>ev("render();canvas.toDataURL('image/png')");
     save('title.png',await snap());
-    if (process.argv.includes('--film')) {
+    if (process.argv.includes('--stress')) {
+      const samples=[];
+      await send('Emulation.setCPUThrottlingRate',{rate:3});
+      for(const [width,height,level] of [[360,740,3],[667,375,6],[390,844,24],[1280,800,27],[412,775,1]]){
+        await viewport(width,height);
+        await wait(150);
+        await launch(level,'junkie');
+        await send('HeapProfiler.collectGarbage');
+        const report=await ev(`(()=>{
+          const frames=[];
+          for(let i=0;i<90;i++) {
+            const t=performance.now();__shotPlay(1/60);render();frames.push(performance.now()-t);
+          }
+          frames.sort((a,b)=>a-b);
+          const images=Array.from(RealmView.cache.values());
+          const decoded=images.reduce((sum,a)=>sum+a.im.naturalWidth*a.im.naturalHeight*4,0);
+          const before=G.time;paused=true;render();render();paused=false;
+          if(G.time!==before||FRAME_ERR.n||!images.length||images.length>2||images.some(a=>a.file.includes('-wide')!==(W>=H)))throw Error('orientation, pause or cache');
+          return {level:G.level,w:W,h:H,images:images.length,decoded,median:frames[45],p95:frames[85]};
+        })()`);
+        report.heap=(await send('Runtime.getHeapUsage')).usedSize;
+        samples.push(report);
+        console.log(report);
+      }
+      await send('Emulation.setCPUThrottlingRate',{rate:1});
+      // Fail one real request, then allow a retry. A late event from the
+      // failed image must not replace a newer successfully decoded one.
+      await send('Network.enable');
+      await send('Network.setBlockedURLs',{urls:['*realms/Drowned.webp*']});
+      await ev('window.failedSky=RealmView.prepare(2);true');
+      await wait(500);
+      if (!await ev('failedSky.failed && !RealmView.draw(2,false)'))throw Error('fallback');
+      await send('Network.setBlockedURLs',{urls:[]});
+      await ev('(async()=>{failedSky.retry=0;await RealmView.prepare(2).im.decode();return true})()');
+      await wait(100);
+      if(!await ev('failedSky.onload();RealmView.cache.get(2)!==failedSky && RealmView.cache.get(2).ready'))throw Error('late decode');
+      fs.writeFileSync(path.join(dir,'stress.json'),JSON.stringify({cpu:3,frames:90,blockedImageFallback:true,samples},null,2)+'\n');
+    } else if (process.argv.includes('--film')) {
       // 7 cuts at 30 fps, drawn to a single fixed-size contact frame.
       await ev('window.film=document.createElement("canvas"); film.width=1296;film.height=1248;true');
       let n=0;

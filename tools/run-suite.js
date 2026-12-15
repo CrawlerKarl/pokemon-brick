@@ -635,7 +635,10 @@ async function main() {
       const sw = fs.readFileSync(path.join(ROOT, 'dist-aetherfall', 'sw.js'), 'utf8');
       const pre = (sw.match(/\.webp"/g) || []).length;
       if (pre !== 690 + realmFiles.length) bad.push('incorrect precache count ' + pre);
-      for (const file of realmFiles) if (!sw.includes(JSON.stringify(file))) bad.push('missing offline realm ' + file);
+      const originals=fs.readFileSync(path.join(ROOT,'docs/cinematic/before/production-art.txt'),'utf8').trim().split(/\r?\n/);
+      const expected=new Set([...originals,...realmFiles]);
+      if(expected.size!==690+realmFiles.length)bad.push('incomplete production manifest');
+      for (const file of expected) if (!sw.includes(JSON.stringify(file)) || !fs.existsSync(path.join(ROOT,'dist-aetherfall',file))) bad.push('missing offline image ' + file);
       if (/pok[e\u00e9]/i.test(fs.readFileSync(path.join(ROOT, 'dist-aetherfall', 'manifest.webmanifest', ''), 'utf8'))) bad.push('franchise term in dist manifest');
       step('PWA static contract (dist)', bad.length === 0, bad.join('; ') || pre + ' WebP precached');
       if (bad.length) return finish(1);
