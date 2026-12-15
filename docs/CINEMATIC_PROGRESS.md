@@ -80,3 +80,9 @@ Next — npm test > .gate-shots/cinematic/gate-final.log 2>&1 runs the full suit
 B 1308.2, 2673.3, 1766.5s and C 1660.4, 2349.6, 2331.5s all clear. 174/174, offline and stress passed. Final lighting now cached even on minimum and appearance preview uses the active affinity blend. Redo media and gate after this finish.
 
 Next — Run npm test to gate-ship.log. Run node tools/cinematic-review.js --boards then --film and re-encode the 672-frame silent clip with a fresh name. Confirm release-cinema.log and create per-realm review checkpoints.
+
+## 2026-12-15 08:22 EST · 2–3 • opening sequence
+
+Real render comparisons for Greenspell and Belltower in docs/cinematic/after. All 223 scenarios including the A journeys passed. The lowest remaining time margin was on the second B journey at 2673.3s.
+
+Next — Preserve each of the other seven comparisons in its own commit. Then check gate-ship.log and ship-film.log.
