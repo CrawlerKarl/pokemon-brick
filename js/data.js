@@ -929,9 +929,9 @@ const PATHS = {
       see: 'EVERY HIT SENDS A GOLD MOTE TO THE MEGA METER' },
     { key: 'rally',     icon: 'star', name: 'RALLY MASTER',   desc: 'KILLS CHARGE MEGA · BARRIER +1 · RALLY SCORE +50%',
       sdesc: 'KILLS CHARGE MEGA ×2.5 · COMBO SCORE +50%', visual: 'GOLD KILL SPARKS ORBIT THE POWER RING' },
-    { key: 'blaze',     icon: 'fire', name: 'OVERDRIVE CORE', desc: 'MEGA LASTS 7s · FIRE BLASTS 35% LARGER',
+    { key: 'blaze',     icon: 'fire', name: 'OVERDRIVE CORE', desc: 'MEGA LASTS 9s · FIRE BLASTS 35% LARGER',
       visual: 'GOLD POWER VEINS RUN INTO THE PILOT SILHOUETTE' },
-    { key: 'megaX',     icon: 'mega', name: 'APEX MEGA',      desc: 'MEGA LASTS 9s · ATTACK DAMAGE +40%',
+    { key: 'megaX',     icon: 'mega', name: 'APEX MEGA',      desc: 'MEGA LASTS 11s · ATTACK DAMAGE +40%',
       visual: 'THE OVERDRIVE CORE GAINS A WHITE APEX CROWN' },
   ]},
   // AFT-007: the old pickup/score path is now a WEAPON — a returning relic

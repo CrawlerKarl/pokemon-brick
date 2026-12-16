@@ -43,7 +43,8 @@ function weaponScale() { return settingsScale(); }
 // CHARGE TIMING assist multiplies here — its own knob, never folded into
 // weaponScale (the one-weapon-clock invariant: charge fill and bolt travel
 // must keep their ratio at every Game Speed).
-function chargeFillTime() { return (SETTINGS.easyCharge ? 0.78 : 1) * (upgN('heavy') ? 0.8 : 1.1); }
+// Owner playtest 2026-12-16 ("takes too long to charge for what it is worth"): 1.1 → 0.85s base, HEAVY 0.8 → 0.65s.
+function chargeFillTime() { return (SETTINGS.easyCharge ? 0.78 : 1) * (upgN('heavy') ? 0.65 : 0.85); }
 // Dialga's Roar of Time slows only the balls, not the player
 function ballTimeScale() { return G.timeWarpT > 0 ? 0.55 : 1; }
 // Dialga's TIME DILATION (Milestone 4): ONE shared metronome period drives both
