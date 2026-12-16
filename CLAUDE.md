@@ -597,7 +597,7 @@ phone — flag anything only verifiable there.
   heat). Past ~1.4s the barrel OVERCHARGES (heat outpaces cooling). The
   FIRE pad must always name the current point in that arc (% → RESONANT!
   → RELEASE! → OVERCHARGE). **Heat fairness is a tested invariant:**
-  sustained spam overheats in the 5–10s band on Normal (7.6s today) and a
+  sustained spam overheats in the 5–10s band on Normal (~9.2s since 2026-12-16) and a
   fire-rate upgrade may only ever make that band KINDER.
 - **Boss desperation channels are data-driven (M4) — all NINE finale
   legendaries AND all NINE mythicals carry the template.** The
