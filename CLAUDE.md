@@ -258,6 +258,31 @@ phone — flag anything only verifiable there.
   draft offers (`activeSatellites()`); web topology and the MAX-2-FUSION
   / MAX-1-APEX caps are untouched. The edition pill on the home screen
   is the toggle (render writes `skinPillRect`, input reads it).
+- **KI STORM is a third edition on AETHERFALL's rules (owner, 2026-12-22:
+  "re-sign to Dragon Ball Z… change language and upgrades and looking").**
+  `adoptAetherfall('kistorm', own)` (skin.js) takes every rule, id, type and
+  number from AETHERFALL; `js/kistorm.js` may change ONLY names, copy, colours
+  and art (suite test 'KI STORM' compares every number and engine key). It is
+  a fighting-anime HOMAGE with an ORIGINAL cast: the game is public, so never
+  add a real character, technique, place or emblem from any show, and no
+  orange star orbs (pickups are cut WISH STONES). Three rules for shared
+  code: gate an AETHERFALL feature on `aetherRules()`, never
+  `SKIN.id === 'aetherfall'`, unless it is truly that skin's own art; a skin
+  that draws its own actors, worlds or effects does it through `skinArt(hook)`
+  (documented in skin.js); and leftover shared phrases are reworded by the
+  `COMMON` list through `installScreenVoice` (every canvas string passes it,
+  memoised). Figures are bakes from `KiArt.frame(id, …)`: no per-frame path
+  drawing, no `gameRand`. `node tools/run-suite.js --scenes kistorm` runs
+  that edition's phone scenes and storms alone.
+- **The game opens on the SKIN CHOOSER (owner, 2026-12-22: "I want it to be
+  a first option on the public site to choose the skin").** `js/chooser.js`:
+  `menuPage === 'skins'`, one card per `SKINS` entry, first thing on every
+  fresh visit (once per tab, `sessionStorage`), and again from the edition
+  pill. A `?skin=` link, `?dev`, the suite and automation skip it; `?skins`
+  forces it. Each edition brings `tag`, `accent` and `cover(rect, t, barH)`;
+  a cover runs under ANY skin, so it may not read `SKIN`. Adding an edition
+  to `SKINS` adds its card. `SCREEN_VOICE.raw` keeps one edition's wording
+  rules from renaming another's card.
 - **No shared UI may hardcode a type WORD.** Type keys stay engine keys, but
   every player-facing rendering goes through `typeLabel(t)` and `typeWord()`
   (data.js) so a skin can rename the whole lexicon — AETHERFALL's 18 ASPECTS
@@ -1472,6 +1497,21 @@ phone — flag anything only verifiable there.
   `bgGen` carries +100 in flight, so `ambientRecipe`'s stage reads 0 there
   (challenge weather never showed in flight); `FLIGHT_WEATHER` takes its
   stage from `G.level` instead.
+- **ORBIT JUNKIE (`js/junkyard.js`, skin `junkyard`) is the Space Junkie
+  edition (owner, 2026-12-22: "aliens are also too tightly packed together.
+  Get closer to the feel of that game").** A reskin on `base: 'aetherfall'`
+  that also brings its own ordinary flight waves: ONE tiny species per wave,
+  moving in lines over black, a small ship fixed to the bottom, blue sparks,
+  violet orbs, a one-line status HUD with GUN TEMPERATURE. Finales keep
+  AETHERFALL's formats and free flight. Rules: (1) AIR is the look — its riders
+  carry `flight.free` and skip the separation solver, so spacing lives in the
+  paths: `seatChain` picks the gap that threads a self-crossing curve and seats
+  fewer riders when none can (suite-asserted through `SKIN.formationAt`).
+  (2) Waves are a pure function of `G.encounter.t`, never `gameRand`. (3) No
+  explanation cards, conditions, armour or matchup marks in ordinary waves
+  (`introMute`, `quietStages`). (4) All art is original, baked at 28px in the
+  6x6x6 palette; never trace the 1993 sprites. Measure it with
+  `BASE_SKIN=junkyard` on `npm run baseline`.
 - **THE MERGES (owner, 2026-12-22: "it just gets to be more of the same in
   the upgrades" · "constant upgrades that are interesting and exciting").**
   Two weapon families at rank 2 become ONE new weapon: SCATTER CANNON

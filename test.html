@@ -82,11 +82,16 @@ window.requestAnimationFrame = function () { return 0; };
 <script src="js/scenery.js"></script>
 <script src="js/realms.js"></script>
 <script src="js/cinematic.js"></script>
+<script src="js/kiart.js"></script>
+<script src="js/kiworld.js"></script>
+<script src="js/kistorm.js"></script>
+<script src="js/junkyard.js"></script>
 <script src="js/merges.js"></script>
 <script src="js/state.js"></script>
 <script src="js/input.js"></script>
 <script src="js/update.js"></script>
 <script src="js/render.js"></script>
+<script src="js/chooser.js"></script>
 <script src="js/dev.js"></script>
 <script src="js/main.js"></script>
 
@@ -9578,6 +9583,89 @@ window.requestAnimationFrame = function () { return 0; };
     } finally { SKIN = realSkin; SETTINGS.fx = fx0; SETTINGS.reduceFlash = rf0; G.prove = null; bgGen = -1; forceViewport(w0, h0); }
   });
 
+  // ORBIT JUNKIE's one promise is AIR: tiny aliens in lines with room between
+  // them. Its waves skip the separation solver, so the paths themselves are
+  // what has to hold — checked here for every flight of every ordinary stage.
+  test('ORBIT JUNKIE: every flight keeps its aliens apart and on screen, the same way every time', () => {
+    const J = SKINS.junkyard;
+    let flights = 0, worst = 9, kind = '';
+    for (let id = 0; id < 1000; id++) assert(J.spriteMaker(id).width > 0, 'unit ' + id + ' has no drawing'); // menus ask for ids no wave uses
+    for (let r = 0; r < 9; r++) for (let s = 0; s < 2; s++) {
+      const lvl = r * 3 + s + 1;
+      for (let n = 0; J.formationAt(lvl, n, 0); n++) {
+        flights++;
+        const riders = J.formationAt(lvl, n, 0).at.length;
+        assert(riders >= 8, 'stage ' + lvl + ' flight ' + n + ' seats only ' + riders);
+        assert(JSON.stringify(J.formationAt(lvl, n, 7.3)) === JSON.stringify(J.formationAt(lvl, n, 7.3)), 'a flight is a pure function of time');
+        for (let t = 0; t < 24; t += 0.4) {
+          const f = J.formationAt(lvl, n, t), D = f.size;
+          f.at.forEach((p, i) => {
+            assert(p.x >= D * 0.4 && p.x <= W - D * 0.4 && p.y > 0 && p.y < H * 0.7, f.kind + ' leaves the screen on stage ' + lvl);
+            for (let j = 0; j < i; j++) { const d = Math.hypot(p.x - f.at[j].x, p.y - f.at[j].y) / D; if (d < worst) { worst = d; kind = f.kind; } }
+          });
+        }
+      }
+    }
+    assert(worst > 0.85, kind + ' brings two aliens within ' + worst.toFixed(2) + ' bodies');
+    return flights + ' flights · closest pass ' + worst.toFixed(2) + ' bodies (' + kind + ')';
+  });
+
+  test('KI STORM: AETHERFALL rules under another cast — same ids, types and numbers; every fighter drawn; no old vocabulary; 0 gameRand', async () => {
+    const A = SKINS.aetherfall, K = SKINS.kistorm;
+    // balance identity: every number, flag and engine key matches; only display copy and colours may differ
+    const isCopy = v => typeof v === 'string' && (/[A-Z ]{2}/.test(v) || /^#/.test(v) || /^\d+,\d/.test(v)), drift = [];
+    let compared = 0;
+    const same = (a, k, at) => {
+      if (a && k && typeof a === 'object' && typeof k === 'object') { for (const x of new Set([...Object.keys(a), ...Object.keys(k)])) same(a[x], k[x], at + '.' + x); return; }
+      if (typeof a === 'function' && typeof k === 'function') return;
+      compared++;
+      if (a !== k && !(typeof a === 'string' && isCopy(k)) && !/^gens\.\d+\.boss\.n$|\.icon$/.test(at)) drift.push(at + ' ' + JSON.stringify(a) + ' → ' + JSON.stringify(k));
+    };
+    for (const x of ['gens', 'finaleProfiles', 'starterMon', 'bossAbilities', 'bossChannels', 'elementFamilies', 'stageObjectiveSets', 'encounterObjectives', 'habitatPacks', 'conditionNames', 'cheatItems', 'secret', 'dexRewards']) same(A[x], K[x], x);
+    if (drift.length) throw new Error('drifted from AETHERFALL: ' + drift.slice(0, 4).join(' | '));
+    if (compared < 1000) throw new Error('the comparison went hollow (' + compared + ' values)');
+    const ids = new Set([...K.gens.flatMap(g => [...Object.values(g.tiers).flat().map(x => x[0]), g.boss.id, g.gauntlet.myth[0]]), ...STARTER_KEYS.flatMap(k => K.starterMon[k].ids), 181]);
+    const old = new Set(Object.values(A.names)), trainee = KiArt.spec(-1);
+    const real = gameRand; let draws = 0; gameRand = () => { draws++; return real(); };
+    try {
+      for (const id of ids) {
+        if (KiArt.spec(id) === trainee) throw new Error('no design for ' + id);
+        if (id !== 181 && (!K.names[id] || old.has(K.names[id]))) throw new Error('no name of its own: ' + id + ' ' + K.names[id]);
+      }
+      for (const pose of ['idle', 'charge', 'fire', 'dive', 'fly', 'blast']) { const c = KiArt.frame(10, false, pose, 1); if (!c || !c.complete || !c.naturalWidth) throw new Error('pose ' + pose); }
+      if (KiArt.frame(101, false, 'idle', 0) !== KiArt.frame(101, false, 'idle', 0)) throw new Error('frames are not cached');
+    } finally { gameRand = real; }
+    if (draws) throw new Error(draws + ' gameRand draws in a bake');
+    const bad = /AETHER|VESSEL|REALM|SOVEREIGN|GLAIVE|SIBYL|PALADIN|SERAPH|EXPEDITION|MAGITECH|POK[EÉ]/;
+    const copy = ['gens', 'finaleProfiles', 'stageTitles', 'regionIntros', 'stageFlavor', 'stageObjectiveSets', 'encounterObjectives', 'conditionNames', 'strings', 'secret', 'classes', 'disciplines', 'rosterGroups', 'acts', 'dexRewards', 'cheatItems', 'junkieItems', 'habitatPacks', 'gauntletEntranceNames', 'typeNames'];
+    const hits = [], walk = (v, at) => { if (typeof v === 'string') { if (bad.test(v)) hits.push(at + ': ' + v); } else if (v && typeof v === 'object') for (const k in v) walk(v[k], at + '.' + k); };
+    for (const k of copy) walk(K[k], k);
+    if (hits.length) throw new Error(hits.slice(0, 4).join(' | '));
+  });
+  test('SKIN CHOOSER: every edition has a card on screen, covers paint, a pick saves it, and a reskin\'s wording never renames another edition', async () => {
+    const w0 = W, h0 = H, page0 = menuPage, state0 = G.state, real = gameRand; let draws = 0;
+    try {
+      gameRand = () => { draws++; return real(); };
+      for (const [w, h] of [[412, 775], [320, 568], [390, 844], [667, 375], [1280, 800]]) {
+        forceViewport(w, h);
+        const cards = skinChooserLayout().cards;
+        assert(cards.length === Object.keys(SKINS).length, 'a card is missing');
+        cards.forEach((c, i) => {
+          assert(c.x >= 0 && c.y >= 0 && c.x + c.w <= W + 0.5 && c.y + c.h <= H + 0.5, c.id + ' leaves the screen at ' + w + 'x' + h);
+          assert(c.w >= 120 && c.h >= 88, c.id + ' is too small to tap at ' + w + 'x' + h);
+          for (const d of cards.slice(i + 1)) assert(c.x + c.w <= d.x || c.y + c.h <= d.y, 'cards overlap at ' + w + 'x' + h);
+        });
+        openSkinChooser(); render();
+        assert(SCREEN_VOICE.raw === false, 'the chooser left the screen voice off');
+      }
+      assert(!draws, draws + ' gameRand draws');
+      for (const S of Object.values(SKINS)) assert(typeof S.cover === 'function' && S.brand && S.tag, S.id + ' has no card');
+      const own = skinChooserLayout().cards.find(c => c.id === SKIN.id), saved = SETTINGS.skin;
+      skinChooserTap(own.x + 9, own.y + 9);
+      assert(menuPage === 'modes' && SETTINGS.skin === saved, 'picking the loaded edition must just open its title');
+      assert(!skinChooserDue(), 'the chooser must stay out of automated runs');
+    } finally { gameRand = real; menuPage = page0; G.state = state0; forceViewport(w0, h0); }
+  });
   test('PHASE MORPH: a Sovereign turns phase as one eased morph — stamps only, no ghost flicker, clocks continuous, 0 gameRand, pokemon unchanged', async () => {
     const realSkin = SKIN, w0 = W, h0 = H, rf0 = SETTINGS.reduceFlash;
     try {

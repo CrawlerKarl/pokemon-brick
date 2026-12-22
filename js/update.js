@@ -1296,7 +1296,7 @@ function damageBrick(br, dmg, sx, sy, element, meta = {}) {
     // kill repeating what the HUD label already says
     if (!br.isBoss && comboMilestone(G.combo)) {
       const cc = comboColor(G.combo);
-      addFloater(br.bx + G.fx, br.by + G.fy - 30, 'COMBO x' + G.combo, cc, 20 + comboTierIdx(G.combo));
+      if (!SKIN.quietStages) addFloater(br.bx + G.fx, br.by + G.fy - 30, 'COMBO x' + G.combo, cc, 20 + comboTierIdx(G.combo));
       ringFx(br.bx + G.fx, br.by + G.fy, cc, 10, 78, 3, 0.42);
       SFX.comboUp(comboTierIdx(G.combo));
       G.comboTierT = 1; // HUD label flare (decays in update)
@@ -1309,7 +1309,7 @@ function damageBrick(br, dmg, sx, sy, element, meta = {}) {
     sparkle(sx, sy, br.isBoss ? 16 : br.maxHp >= 3 ? 6 : 3, br.isBoss || br.maxHp >= 3);
     // Shooter bosses faint as bare legendaries; Brick Breaker boss bricks
     // fracture like the oversized blocks they are.
-    shatterBrick(br, br.bx + G.fx, br.by + G.fy,
+    if (!(br.flight && br.flight.free)) shatterBrick(br, br.bx + G.fx, br.by + G.fy,
       br.secretBoss || bareMon(br) || (br.isBoss && G.mode !== 'classic'));
     // shockwave pop on every kill — bigger for elites, arena-wide for a boss
     ringFx(br.bx + G.fx, br.by + G.fy, col, 6,
@@ -1468,6 +1468,7 @@ function flightPos(F, tAbs) {
   const th = (F.phase + t) * Math.PI * 2;
   const c = Math.cos(th), s = Math.sin(th);
   switch (F.kind) {
+    case 'skin': return SKIN.flightPath(F);
     case 'inf': // horizontal figure-eight
       return { x: F.cx + s * F.rx, y: F.cy + s * c * F.ry * 1.9 };
     case 'falls': // vertical figure-eight
@@ -3983,7 +3984,8 @@ function beginBossReveal(kind, brs) {
     kind, brs, ids: brs.map(b => b.poke.id), t: 0, phase: 'hold',
     holdDur: reduced ? 1.5 : 2.4, flyDur: reduced ? 0.28 : 0.65, reduced,
     title: brs.map(b => b.poke.n.toUpperCase()).join(' · '),
-    sub: lex(roleLine) + ' · ' + gen.name + ' · ' + bossPhaseCount(primary) + (bossPhaseCount(primary) > 1 ? ' PHASES' : ' PHASE'),
+    sub: lex(roleLine) + ' · ' + gen.name + ' · ' + bossPhaseCount(primary) + (bossPhaseCount(primary) > 1 ? ' PHASES' : ' PHASE')
+      + (SKIN.revealTag ? ' · ' + SKIN.revealTag(G.level, kind) : ''),
     cue,
   };
   // CONTINUITY: a revealed boss ENTERS where the portrait lands. The junkie
@@ -5737,7 +5739,7 @@ function update(dt) {
   // ABOVE the finger, so your own thumb never hides your Pokémon.
   if (G.mode === 'junkie') {
     const bot = PADDLE_Y() + 8, top = PADDLE_Y() - SHIP_BAND;
-    const ty = Math.max(top, Math.min(bot, lastMouseY - (IS_TOUCH ? 85 : 0)));
+    const ty = SKIN.fixedShip && !G.finale && !G.gauntlet ? bot - (IS_TOUCH ? 30 : 0) : Math.max(top, Math.min(bot, lastMouseY - (IS_TOUCH ? 85 : 0)));
     G.shipYv += (ty - G.shipYv) * Math.min(1, dt * 14 * follow);
   } else G.shipYv = PADDLE_Y();
   G.invuln = Math.max(0, G.invuln - dt);
@@ -6553,6 +6555,7 @@ function update(dt) {
         // family the suite happened to fly was clean. Every settled flyer is
         // solved now. The warm-started, eased solve keeps rigid bodies rigid:
         // a static clash settles into a static offset, not a jostle.)
+        if (!br.dead && br.flight && br.flight.free) continue; // skin-authored spacing
         if (!br.dead && br.flight && br.flight.state >= 2 && !br.dive && !br.entry && !br.flight.entering) fl.push(br);
         // A rider that just LEFT the solver (its squad's maneuver ended)
         // still carries the offset the solver built. It used to be dropped
@@ -7374,7 +7377,7 @@ function update(dt) {
       if (br.vesselSealed || (br.raidBound && !br.raidFreed) || br.stoodDown) continue;
       const bx = br.bx + G.fx, by = br.by + G.fy;
       // charged shots are fat, so they connect over a wider span
-      const rim = G.mode==='blaster' && SKIN.id==='aetherfall' && !br.isBoss &&
+      const rim = G.mode==='blaster' && aetherRules() && !br.isBoss &&
         (bx<paddleW()/2 || bx>W-paddleW()/2) ? 4 : 0;
       const xtol = br.w / 2 + rim + (L.charged ? L.r * 0.5 : 0) + (L.heavy ? 6 : 0);
       // LIGHT CUES: a CHARGED bolt lights every creature it passes or hits —
@@ -7920,7 +7923,7 @@ function update(dt) {
           let shooter = alive[Math.floor(gameRand() * alive.length)];
           // An elite calls on one wingmate for the next scheduled warning.
           // Share the existing threat budget, warning time and shot clock.
-          if (G.mode==='junkie' && SKIN.id==='aetherfall' && !G.finale && G.level>=10) {
+          if (G.mode==='junkie' && aetherRules() && !G.finale && G.level>=10) {
             const lead=G.tech.cover;
             G.tech.cover=null;
             if (lead && alive.includes(lead)) {
@@ -8847,7 +8850,7 @@ function skillCue(label,col) {
   procName('technique',G.paddle.x,shipY()-42,label,col,12);
 }
 function nearMiss(s,py,hitW,hitH) {
-  if (G.mode!=='junkie' || SKIN.id!=='aetherfall' || G.invuln>0 || s.dead || s.grazed ||
+  if (G.mode!=='junkie' || !aetherRules() || G.invuln>0 || s.dead || s.grazed ||
       s.y<py+hitH || s.y>py+hitH+9 || !(s.vy>0)) return;
   s.grazed=true;
   const d=Math.abs(s.x-G.paddle.x)-hitW;
@@ -8858,7 +8861,7 @@ function nearMiss(s,py,hitW,hitH) {
   ringFx(s.x,py+hitH,'#98ffdf',2,15,1,.23);
 }
 function ventTap(auto) {
-  if (G.mode!=='blaster' || SKIN.id!=='aetherfall') return;
+  if (G.mode!=='blaster' || !aetherRules()) return;
   const rest=G.time-G.tech.lastTap;
   G.tech.lastTap=auto ? -2 : G.time;
   if (!auto && rest>=.52 && rest<=.84 && G.heat>=.36) {
@@ -8868,7 +8871,7 @@ function ventTap(auto) {
 }
 function returnAngle(b,rel,py) {
   const aim=-Math.PI/2+rel*1.05;
-  if (G.mode!=='classic'||SKIN.id!=='aetherfall') return aim;
+  if (G.mode!=='classic'||!aetherRules()) return aim;
   b.precise=Math.abs(rel)<=.145;
   if (b.precise) {
     if (stageIdx(G.level)===2) { G.score+=15; b.precise=false; skillCue('PERFECT +15','#ffe8a7'); }
@@ -8877,7 +8880,7 @@ function returnAngle(b,rel,py) {
   return aim;
 }
 function techniqueHit(br,L,bx,dmg) {
-  if (SKIN.id!=="aetherfall" || G.mode==="classic") return dmg;
+  if (!aetherRules() || G.mode==="classic") return dmg;
   if (G.mode==='blaster' && L.charged && L.cracked===br && Math.abs(L.x-bx)<=br.w*.2) {
     skillCue('CORE BREAK','#ffe196');
     return dmg*1.35;

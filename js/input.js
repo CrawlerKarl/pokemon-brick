@@ -512,6 +512,7 @@ window.addEventListener('keydown', e => {
     else if (trialOpen) trialOpen = false;
     else if (advOpen) { advOpen = false; saveSettings(); }
     else if (vaultOpen) vaultOpen = false;
+    else if (G.state === 'menu' && menuPage === 'skins') closeSkinChooser();
     else if (cheatOpen) cheatOpen = false;
     else if (G.state === 'menu' && menuPage === 'setup') {
       if (setupStep === 'difficulty') setupStep = 'pilot';
@@ -798,7 +799,7 @@ function upgradeLayout() {
     const route = rows ? { x: F.x, y: body.y + bodyH, w: F.w, h: routeH, rows, rowH: RH, cols: false, inset: true } : null;
     const meta = { x: F.x, y: sBot - railH, w: F.w, h: railH, inset: true };
     const cr = sTop - 6 - regionTop;
-    const compare = SKIN.id==='aetherfall' && G.mode==='junkie' && pilotInfo().id>0 && cr-ctxH>=99
+    const compare = aetherRules() && G.mode==='junkie' && pilotInfo().id>0 && cr-ctxH>=99
       ? {x:F.x,y:regionTop+ctxH,w:F.w,h:cr-ctxH} : null;
     return { stacked, short, n, forgeMenu, head, bar, reroll, confirm, tree, card, map: null, mode: 'keys', keys: true,
       show, hero, body, route, meta,
@@ -1879,6 +1880,7 @@ function onPress(x, y) {
       return;
     }
     // PAGE 2 — two clear decisions: all partners first, then challenge.
+    if (menuPage === 'skins') { skinChooserTap(x, y); return; }
     if (menuPage === 'setup') {
       const L = setupLayout();
       if (inRect(x, y, L.back)) {
@@ -1955,7 +1957,7 @@ function onPress(x, y) {
     // CONTINUE outranks the skin pill: a return-player tap in any overlap
     // zone must resume the journey, never silently flip skins + reload
     if (L.resume && inRect(x, y, L.resume)) { resumeRun(); SFX.uiLaunch(); return; }
-    if (skinPillRect && inRect(x, y, skinPillRect)) { SFX.uiToggle(); toggleSkin(); return; }
+    if (skinPillRect && inRect(x, y, skinPillRect)) { SFX.uiOpen(); openSkinChooser(); return; }
     if (inRect(x, y, L.vault)) { vaultOpen = true; SFX.uiOpen(); return; }
     if (inRect(x, y, dexBtnGeom())) { G.state = 'dex'; dexScroll = 0; dexTab = 'grid'; dossierDetail = null; SFX.uiOpen(); return; }
     if (inRect(x, y, L.adv)) { advOpen = true; SFX.uiOpen(); return; }
@@ -2018,7 +2020,7 @@ function addWeaponHeat(amount) {
     G.overheat = OVERHEAT_DUR;
     G.fireBufT = 0; // AFT-023c: an overheat swallows the queued tap — no ghost shot after the lockout
     statsOverheat();
-    addFloater(G.paddle.x, shipY() - 44, 'OVERHEATED!', '#ff7043', 15);
+    if (!skinArt('hud')) addFloater(G.paddle.x, shipY() - 44, 'OVERHEATED!', '#ff7043', 15);
     noiseBurst(0.3, 0.09);
   }
 }
@@ -2297,6 +2299,7 @@ function primaryAction() {
   // keyboard walks the two menu pages: mode select → setup → start
   if (G.state === 'menu') {
     if (!advOpen && !trialOpen && !vaultOpen) {
+      if (menuPage === 'skins') { SFX.uiSelect(); closeSkinChooser(); return; }
       if (menuPage === 'setup') {
         if (setupStep === 'pilot') setupStep = 'difficulty';
         else resetRun();

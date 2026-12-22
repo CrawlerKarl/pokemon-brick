@@ -1342,7 +1342,7 @@ function bridgeEligible(b) {
 }
 // ---- MERGES: where they exist, and what a pair needs
 const MERGE_RANK = 2;
-function mergesOn() { return SKIN.id === 'aetherfall' && G.mode === 'junkie'; }
+function mergesOn() { return aetherRules() && G.mode === 'junkie'; }
 function activeMerges() { return mergesOn() ? WEB_MERGES : []; }
 function mergesOwnedCount() { return WEB_MERGE_KEYS.reduce((a, k) => a + (upgN(k) ? 1 : 0), 0); }
 function mergeOfPath(pk) { return WEB_MERGES.find(m => upgN(m.key) && m.paths.includes(pk)) || null; }
@@ -2084,6 +2084,7 @@ const INTRO_SCHEDULE = {
 };
 function introOpen(key, lvl) {
   if (typeof G !== 'undefined' && G.mode !== 'junkie') return true; // the flight game's on-ramp only
+  if (SKIN.introMute && SKIN.introMute.has(key)) return false;
   const at = INTRO_SCHEDULE[key];
   return at == null || (lvl == null ? G.level : lvl) >= at;
 }
