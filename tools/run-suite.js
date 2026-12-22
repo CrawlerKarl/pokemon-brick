@@ -216,7 +216,9 @@ const VOCAB_SCAN = `(() => {
 const SCENES = [
   { name: 'home', js: `G.state='menu'; advOpen=false; trialOpen=false; menuPage='modes';`,
     expect: `G.state==='menu' && !advOpen` },
-  { name: 'vault', js: `vaultOpen=true;`,
+  { name: 'skin-chooser', js: `openSkinChooser();`,
+    expect: `G.state==='menu' && menuPage==='skins' && skinChooserLayout().cards.length===Object.keys(SKINS).length` },
+  { name: 'vault', js: `closeSkinChooser(); vaultOpen=true;`,
     expect: `G.state==='menu' && vaultOpen && vaultLayout().modes.length===2` },
   // THE VOYAGE (2026-12-12): the journey map between realms, mid-leg (a
   // real journey's realm-2 doorstep — the launch is a trial, so the scene
@@ -743,6 +745,27 @@ async function main() {
       await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 }, page.sessionId);
       await page.close();
       dsrv.close();
+    }
+
+    // every reskin that ships on the public site boots there too, and the skin
+    // chooser there offers exactly the shipped editions
+    {
+      const t = Date.now(), { srv: dsrv, port: dport } = await serveDir(path.join(ROOT, 'dist-aetherfall'));
+      const bad = [];
+      for (const skin of SCENE_SKINS) {
+        const page = await openPage(cdp, `http://127.0.0.1:${dport}/index.html?skins&skin=${skin}`);
+        const up = await waitFor(page.evaluate, `typeof SKIN !== 'undefined' && SKIN.id === '${skin}' && typeof skinChooserLayout === 'function'`, BOOT_TIMEOUT_MS, 'dist ' + skin).catch(e => { bad.push(e.message); return null; });
+        if (up) {
+          await new Promise(r => setTimeout(r, 1000));
+          const got = await page.evaluate(`menuPage + ':' + skinChooserLayout().cards.map(c => c.id).join()`);
+          if (got !== 'skins:' + SCENE_SKINS.join()) bad.push(skin + ' chooser is ' + got);
+          bad.push(...page.errors);
+        }
+        await page.close();
+      }
+      dsrv.close();
+      step('dist editions + skin chooser', bad.length === 0, bad.join('; ') || SCENE_SKINS.join(' · '), Date.now() - t);
+      if (bad.length) return finish(1);
     }
 
     for (const skin of SCENE_SKINS) if (!await scenesAndStorm(skin)) return finish(1);

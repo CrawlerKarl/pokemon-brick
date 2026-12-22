@@ -90,6 +90,7 @@ window.requestAnimationFrame = function () { return 0; };
 <script src="js/input.js"></script>
 <script src="js/update.js"></script>
 <script src="js/render.js"></script>
+<script src="js/chooser.js"></script>
 <script src="js/dev.js"></script>
 <script src="js/main.js"></script>
 
@@ -9610,6 +9611,30 @@ window.requestAnimationFrame = function () { return 0; };
     const hits = [], walk = (v, at) => { if (typeof v === 'string') { if (bad.test(v)) hits.push(at + ': ' + v); } else if (v && typeof v === 'object') for (const k in v) walk(v[k], at + '.' + k); };
     for (const k of copy) walk(K[k], k);
     if (hits.length) throw new Error(hits.slice(0, 4).join(' | '));
+  });
+  test('SKIN CHOOSER: every edition has a card on screen, covers paint, a pick saves it, and a reskin\'s wording never renames another edition', async () => {
+    const w0 = W, h0 = H, page0 = menuPage, state0 = G.state, real = gameRand; let draws = 0;
+    try {
+      gameRand = () => { draws++; return real(); };
+      for (const [w, h] of [[412, 775], [320, 568], [390, 844], [667, 375], [1280, 800]]) {
+        forceViewport(w, h);
+        const cards = skinChooserLayout().cards;
+        assert(cards.length === Object.keys(SKINS).length, 'a card is missing');
+        cards.forEach((c, i) => {
+          assert(c.x >= 0 && c.y >= 0 && c.x + c.w <= W + 0.5 && c.y + c.h <= H + 0.5, c.id + ' leaves the screen at ' + w + 'x' + h);
+          assert(c.w >= 120 && c.h >= 88, c.id + ' is too small to tap at ' + w + 'x' + h);
+          for (const d of cards.slice(i + 1)) assert(c.x + c.w <= d.x || c.y + c.h <= d.y, 'cards overlap at ' + w + 'x' + h);
+        });
+        openSkinChooser(); render();
+        assert(SCREEN_VOICE.raw === false, 'the chooser left the screen voice off');
+      }
+      assert(!draws, draws + ' gameRand draws');
+      for (const S of Object.values(SKINS)) assert(typeof S.cover === 'function' && S.brand && S.tag, S.id + ' has no card');
+      const own = skinChooserLayout().cards.find(c => c.id === SKIN.id), saved = SETTINGS.skin;
+      skinChooserTap(own.x + 9, own.y + 9);
+      assert(menuPage === 'modes' && SETTINGS.skin === saved, 'picking the loaded edition must just open its title');
+      assert(!skinChooserDue(), 'the chooser must stay out of automated runs');
+    } finally { gameRand = real; menuPage = page0; G.state = state0; forceViewport(w0, h0); }
   });
   test('PHASE MORPH: a Sovereign turns phase as one eased morph — stamps only, no ghost flicker, clocks continuous, 0 gameRand, pokemon unchanged', async () => {
     const realSkin = SKIN, w0 = W, h0 = H, rf0 = SETTINGS.reduceFlash;

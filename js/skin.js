@@ -29,7 +29,7 @@ const SKINS = {
   pokemon: {
     id: 'pokemon',
     brand: 'WAVEBREAKER', // the big title-screen wordmark (skin identity)
-    edition: 'POKÉMON EDITION',
+    edition: 'POKÉMON EDITION', tag: 'CATCH THEM ON THE FLY', accent: '#ffcb3d',
     // setup-grid order (labels resolve at runtime via skinStarters —
     // the old config.js STARTERS literal is gone; parse order made it
     // a drift hazard, see S1 spec §2)
@@ -44,7 +44,7 @@ const SKINS = {
   aetherfall: {
     id: 'aetherfall',
     brand: 'AETHERFALL', // the world IS the brand (release identity, 2026-07-21)
-    edition: 'AETHERFALL EDITION',
+    edition: 'AETHERFALL EDITION', tag: 'MAGIC MEETS MACHINE', accent: '#7fe3ff',
     starterOrder: ['fire', 'water', 'grass', 'electric', 'normal', 'flying',
       'ice', 'fighting', 'poison', 'ground', 'psychic', 'bug',
       'rock', 'ghost', 'dragon', 'dark', 'steel', 'fairy'],
@@ -52,7 +52,8 @@ const SKINS = {
   // RESKINS OF AETHERFALL: `base` means "AETHERFALL's rules and menus under
   // another name and look". The stub registers the edition; its own file calls
   // adoptAetherfall(id, …) after aetherfall.js to fill it.
-  kistorm: { id: 'kistorm', base: 'aetherfall', brand: 'KI STORM', edition: 'KI STORM EDITION' },
+  kistorm: { id: 'kistorm', base: 'aetherfall', brand: 'KI STORM', edition: 'KI STORM EDITION',
+    tag: 'MARTIAL ARTS SKY BATTLES', accent: '#ffa62b' },
 };
 
 // The registry is SHIP-SHAPE at any membership: a build that registers only
@@ -77,7 +78,7 @@ function aetherRules() { return SKIN.id === 'aetherfall' || SKIN.base === 'aethe
 // Fill a reskin from AETHERFALL's finished tables, then lay its own over them.
 // Tables are shared by reference: a reskin REPLACES a table, never edits one.
 function adoptAetherfall(id, own) {
-  const S = SKINS[id], keep = { id: S.id, base: S.base, brand: S.brand, edition: S.edition };
+  const S = SKINS[id], keep = { id: S.id, base: S.base, brand: S.brand, edition: S.edition, tag: S.tag, accent: S.accent, cover: own.cover || null };
   // spriteMaker & co. arrive later (aetherart.js) and belong to that art
   Object.assign(S, SKINS.aetherfall, { weaponArt: null }, own, keep);
   S.bossOnlyIds = new Set(S.gens.flatMap(g => [g.boss.id,
@@ -94,6 +95,8 @@ function adoptAetherfall(id, own) {
 //   bolt(L) · enemyShot(s, kind, col, r, heading)   one projectile
 //   vista(realmIdx, rect, dim)             a world seen through a window (menus)
 //   flyer(id, x, y, size, t)               the hero in flight on a menu
+//   (SKINS[id].cover(rect, t, barH), beside `art`, paints the edition's card in
+//   the skin chooser; it runs under ANY skin, so it may not read SKIN.)
 //   glaive(color) · drop(p)                baked canvas / one falling pickup
 function skinArt(hook) { return (SKIN.art && SKIN.art[hook]) || null; }
 
@@ -101,11 +104,12 @@ function skinArt(hook) { return (SKIN.art && SKIN.art[hook]) || null; }
 // site, out of SKIN.lexicon's reach. A reskin may carry `screenLexicon`
 // (ordered [regex, replacement], idempotent): every string the main canvas
 // measures or paints passes through it once, memoised. Call after adopting.
+const SCREEN_VOICE = { raw: false }; // raw: say it exactly as written (the skin chooser)
 function installScreenVoice(rules) {
   if (typeof CanvasRenderingContext2D === 'undefined') return;
   const memo = new Map();
   const say = s => {
-    if (typeof s !== 'string') return s;
+    if (typeof s !== 'string' || SCREEN_VOICE.raw) return s;
     let r = memo.get(s);
     if (r === undefined) {
       r = s;
@@ -145,21 +149,12 @@ function skinStarters() {
   return _skinStarterCache;
 }
 
-// the title-screen skin toggle: render (drawMenuRedesign) writes the pill's
-// live rect each frame; input hit-tests it. Flipping saves + reloads clean
-// (the reload drops any ?skin= override so the SAVED choice rules).
+// the title-screen edition pill: render (drawMenuRedesign) writes its live
+// rect each frame; input hit-tests it and opens the chooser (chooser.js).
 let skinPillRect = null;
 // a single-skin build has nothing to toggle — render skips the pill and
 // input never sees a rect
 function skinToggleAvailable() { return Object.keys(SKINS).length > 1; }
-function toggleSkin() {
-  if (!skinToggleAvailable()) return;
-  const ids = Object.keys(SKINS);
-  const next = ids[(ids.indexOf(SKIN.id) + 1) % ids.length];
-  SETTINGS.skin = next;
-  saveSettings();
-  location.href = location.pathname;
-}
 
 // Evolution language is a skin voice: pokemon partners EVOLVE; aetherfall
 // disciplines awaken/upgrade/synthesize (per-class discipline verb).

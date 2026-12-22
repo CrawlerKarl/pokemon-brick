@@ -866,3 +866,15 @@ assembleSkins({
 // warm the first two regions — pokemon only (PNG loads); procedural skins
 // bake on demand and must never touch the network
 if (SKIN.id === 'pokemon') { preloadGen(SKIN.gens[0]); preloadGen(SKIN.gens[1]); }
+// the skin chooser's card (chooser.js) — paints under any skin, so it loads its
+// own local sprites instead of asking the active skin for them
+SKINS.pokemon.cover = (() => {
+  const im = {}, spr = id => { if (!im[id]) { im[id] = new Image(); im[id].src = 'assets/sprites/' + id + '.png'; } return im[id].complete && im[id].naturalWidth ? im[id] : null; };
+  return (R, t, barH) => {
+    const h = R.h - barH, s = Math.min(h * 0.95, R.w * 0.56), bob = SETTINGS.reduceFlash ? 0 : Math.sin(t * 1.7) * 3, foe = Math.min(s * 0.42, 74);
+    ctx.fillStyle = '#3f7fc4'; ctx.fillRect(R.x, R.y, R.w, h);
+    ctx.fillStyle = '#58a85a'; ctx.beginPath(); ctx.ellipse(R.x + R.w * 0.6, R.y + h + 20, R.w * 0.8, h * 0.34 + 20, 0, 0, Math.PI * 2); ctx.fill();
+    [16, 12, 41].forEach((id, i) => { const e = spr(id); if (e) ctx.drawImage(e, R.x + R.w * (0.06 + i * 0.15), R.y + h * (0.12 + (i % 2) * 0.2) - bob, foe, foe); });
+    const v = spr(25); if (v) ctx.drawImage(v, R.x + R.w * 0.73 - s / 2, R.y + h * 0.52 - s / 2 + bob, s, s);
+  };
+})();
