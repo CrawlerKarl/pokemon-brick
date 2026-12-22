@@ -343,7 +343,7 @@
 
   const KS = adoptAetherfall('kistorm', {
     revealTag,
-    affinities: false, actorScale: 1.18, relicDrops: true, art: KiArt.hooks, spriteMaker: KiArt.spriteMaker, spriteClassify: null, retainSpriteIds: null, spriteCacheStats: KiArt.stats,
+    affinities: false, actorScale: 1.18, relicDrops: true, art: KiArt.hooks, cover: KiArt.cover, spriteMaker: KiArt.spriteMaker, spriteClassify: null, retainSpriteIds: null, spriteCacheStats: KiArt.stats,
     classes, disciplines, starterMon, names, gens, habitatPacks, finaleProfiles, stageTitles, regionIntros, stageFlavor, encounterObjectives, stageObjectiveSets, conditionNames,
     typeNames: Object.fromEntries(Object.entries(AF.typeNames).map(([k, n]) => [k, k === 'flying' ? 'WIND' : k === 'steel' ? 'IRON' : n])),
     strings, lexicon, elementFamilies, treeLexicon, junkieItems,

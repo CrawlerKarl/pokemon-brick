@@ -401,7 +401,7 @@ function uiSurfaceKey() {
   return st;
 }
 function uiSurfaceRank(k) {
-  return k === 'live' ? 4 : k.startsWith('menu:modes') ? 0 : k.startsWith('dex') ? 1
+  return k === 'live' ? 4 : k.startsWith('menu:modes') ? 0 : k === 'menu:skins' ? 0.5 : k.startsWith('dex') ? 1
     : k.startsWith('menu:setup:pilot:all') ? 1.5 : k.startsWith('menu:setup:pilot') ? 1 : k.startsWith('menu') ? 2
     : k === 'results' ? 5 : k === 'ceremony' ? 5.5 : k.startsWith('upgrade:tree') ? 7 : k.startsWith('upgrade') ? 6
     : k === 'voyage' ? 6.5
@@ -10330,6 +10330,7 @@ function drawMenuRedesign() {
 }
 function drawMenu() {
   warmSetupArt(); // roster art decodes while the player reads the title
+  if (menuPage === 'skins') { drawSkinChooser(); return; }
   if (menuPage === 'setup') { drawSetup(); return; }
   drawMenuRedesign();
 }
