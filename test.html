@@ -4052,7 +4052,7 @@ window.requestAnimationFrame = function () { return 0; };
         const D = setupLayout();
         SKIN.affinities = aff0;
         const L = menuLayout(), U = upgradeLayout(), T = upgradeTreeLayout(), A = advLayout(), VL = vaultLayout();
-        const rects = { quick: L.quick, homeHero: L.hero, homeScene: L.dio, dex: L.dex, adv: L.adv, vaultDoor: L.vault,
+        const rects = { quick: L.quick, homeHero: L.hero, homeScene: L.dio, heroChip: L.pick, dex: L.dex, adv: L.adv, vaultDoor: L.vault,
           vaultPanel: VL.panel, vaultClose: VL.close, vaultDaily: VL.daily,
           vaultCard0: VL.card(0), vaultCard1: VL.card(1), vaultPlay0: VL.parts(0).play, vaultPlay1: VL.parts(1).play,
           pilotBack: P.back, pilotNone: P.none, pilotNext: P.next,
@@ -4252,10 +4252,15 @@ window.requestAnimationFrame = function () { return 0; };
         'the home screen is not led by one game\'s hero scene');
       assert(!L.card && !L.daily && L.vault.w >= 44 && L.vault.h >= 44, 'the three-door layout or the daily chip is still on the home screen');
       G.state = 'menu'; menuPage = 'modes'; setupStep = 'pilot'; vaultOpen = false; SETTINGS.mode = 'classic';
-      onPress(...mid(L.play));
+      onPress(...mid(L.pick));
       assert(SETTINGS.mode === 'junkie' && menuPage === 'setup' && setupStep === 'pilot',
-        'PLAY on the home screen did not open the flight game\'s vessel selection');
-      menuPage = 'modes';
+        'the hero chip did not open the flight game\'s vessel selection');
+      // PLAY is one tap to the fight (owner, 2026-12-22), in every game
+      SETTINGS.starter = 'fire'; menuPage = 'modes'; SETTINGS.mode = 'classic';
+      onPress(...mid(menuLayout().play));
+      assert(G.state === 'play' && G.mode === 'junkie' && G.level === 1 && G.starter === 'fire',
+        'PLAY did not go straight into the fight: ' + G.state);
+      G.state = 'menu'; menuPage = 'modes';
       onPress(...mid(L.vault));
       assert(vaultOpen, 'the quiet square did not open the vault');
       const V = vaultLayout();
@@ -4264,11 +4269,11 @@ window.requestAnimationFrame = function () { return 0; };
       assert(!vaultOpen && menuPage === 'modes', 'a tap outside the vault did not simply close it');
       onPress(...mid(L.vault));
       onPress(...mid(V.card(1)));
-      assert(SETTINGS.mode === 'blaster' && menuPage === 'setup' && !vaultOpen, 'a vault card did not open that game\'s setup');
-      menuPage = 'modes'; onPress(...mid(L.vault));
+      assert(G.mode === 'blaster' && G.state === 'play' && !vaultOpen, 'a vault card did not start that game');
+      G.state = 'menu'; menuPage = 'modes'; onPress(...mid(L.vault));
       onPress(...mid(V.card(0)));
-      assert(SETTINGS.mode === 'classic' && menuPage === 'setup' && setupStep === 'pilot',
-        'tapping a game card did not open that game\'s partner selection');
+      assert(G.mode === 'classic' && G.state === 'serve', 'tapping a game card did not start that game');
+      G.state = 'menu'; menuPage = 'setup'; setupStep = 'pilot';
       const P = setupLayout();
       assert(skinStarters().every((_, i) => P.starter(i)), 'the partner screen does not expose all 18 choices');
       const fairy = skinStarters().findIndex(s => s.key === 'fairy'), fr = P.starter(fairy);
@@ -9678,6 +9683,12 @@ window.requestAnimationFrame = function () { return 0; };
           for (const d of rects.slice(i + 1)) assert(r.x + r.w <= d.x + 0.5 || d.x + d.w <= r.x + 0.5 || r.y + r.h <= d.y + 0.5 || d.y + d.h <= r.y + 0.5, 'controls overlap at ' + w + 'x' + h);
         });
       }
+      // the edition opens on its heroes, and a tap on one starts the fight
+      G.state = 'menu'; menuPage = 'skins'; closeSkinChooser();
+      assert(menuPage === 'setup' && setupStep === 'pilot', 'a short-cast edition must open on its hero screen');
+      const c = setupLayout().starter(1); onPress(c.x + c.w / 2, c.y + c.h / 2);
+      assert(G.state === 'play' && G.mode === 'junkie' && G.starter === picks[1].key, 'tapping a hero did not start the fight');
+      G.state = 'menu';
       SETTINGS.starter = 'bug'; openSetupFor('junkie');
       assert(SETTINGS.starter === recommendedPilot(), 'a hero outside the cast must fall back to the recommended one');
     } finally { SKIN = realSkin; menuPage = page0; setupStep = step0; SETTINGS.starter = st0; SETTINGS.mode = mode0; saveSettings(); forceViewport(w0, h0); }
