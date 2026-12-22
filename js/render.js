@@ -2625,11 +2625,11 @@ function drawBossMon(br, x, y) {
     ctx.globalAlpha = phased * introAlpha;
   }
   // shadow → rim light → the legendary itself
-  const img = getSprite(br.poke.id);
+  const poseOf = skinArt('actor'), img = (poseOf && poseOf(br)) || getSprite(br.poke.id);
   const ok = img.complete && img.naturalWidth;
-  const shadow = ok ? getSilhouette(br.poke.id, '#060a18') : null;
-  const rim = ok ? getSilhouette(br.poke.id, ph >= 2 ? '#ff5252' : col) : null;
-  const flashS = ok ? getSilhouette(br.poke.id, '#ffffff') : null;
+  const shadow = ok ? actorSil(img, br.poke.id, '#060a18') : null;
+  const rim = ok ? actorSil(img, br.poke.id, ph >= 2 ? '#ff5252' : col) : null;
+  const flashS = ok ? actorSil(img, br.poke.id, '#ffffff') : null;
   ctx.save();
   ctx.translate(x, yb);
   ctx.rotate(gaitRot);
@@ -2670,7 +2670,7 @@ function drawBossMon(br, x, y) {
     ctx.globalAlpha = phased * introAlpha * 0.35;
     ctx.drawImage(shadow, -s / 2 + 7, -s / 2 + 10, s, s * 0.97);
   }
-  const rimOld = morph && rim ? getSilhouette(br.poke.id, L0.rim) : null;
+  const rimOld = morph && rim ? actorSil(img, br.poke.id, L0.rim) : null;
   if (rimOld) { // PHASE MORPH: old rim above the seam, new below
     drawBossMorphRim(s, mk, L0, L1, (dx, dy, ds) => ctx.drawImage(rimOld, dx, dy, ds, ds),
       (dx, dy, ds) => ctx.drawImage(rim, dx, dy, ds, ds), phased * introAlpha);
@@ -2700,7 +2700,7 @@ function drawBossMon(br, x, y) {
     flashS ? (q, dx, dy, ds) => q.drawImage(flashS, dx, dy, ds, ds) : null, phased * introAlpha);
   const cueB = ok ? actorCueA(br) * 0.8 : 0; // LIGHT CUES: the Sovereign's own shape, recoloured
   if (cueB) {
-    const sil = getSilhouette(br.poke.id, cueCol);
+    const sil = actorSil(img, br.poke.id, cueCol);
     if (sil) { ctx.globalAlpha = phased * introAlpha * cueB; ctx.drawImage(sil, -s / 2, -s / 2, s, s); }
   }
   ctx.restore();
@@ -3004,6 +3004,25 @@ function drawBossBrick(br, x, y) {
   ctx.restore();
 }
 
+// A pose's own silhouette: with a skin that draws live poses, the hit flash,
+// rim and shadow must be the shape on screen, not the resting sprite's.
+// Baked once per (frame, colour); skins without the hook use getSilhouette.
+const poseSils = new WeakMap();
+function actorSil(img, id, color) {
+  if (!skinArt('actor')) return getSilhouette(id, color);
+  let m = poseSils.get(img);
+  if (!m) poseSils.set(img, m = new Map());
+  let c = m.get(color);
+  if (!c) {
+    c = document.createElement('canvas'); c.width = c.height = 96;
+    const q = c.getContext('2d');
+    q.drawImage(img, 0, 0, 96, 96);
+    q.globalCompositeOperation = 'source-in'; q.fillStyle = color; q.fillRect(0, 0, 96, 96);
+    m.set(color, c);
+  }
+  return c;
+}
+
 let frameActiveActor = null; // AFT-021 P3: computed once per frame in drawBricks
 function drawBricks() {
   const boss = G.bricks.find(b => b.isBoss && !b.dead && !b.dormant) || G.bricks.find(b => b.isBoss);
@@ -3059,7 +3078,7 @@ function drawBricks() {
       if (ownActor) img2 = ownActor(br, img2) || img2;
       ctx.save();
       ctx.globalAlpha = br.introAlpha == null ? 1 : br.introAlpha;
-      const s2 = Math.min(br.w, br.h * 1.15) * 1.25 * (br.introScale ?? 1);
+      const s2 = Math.min(br.w, br.h * 1.15) * 1.25 * (br.introScale ?? 1) * (SKIN.actorScale || 1);
       // HIT REACTION (presentation only): the sprite is KICKED a few px along
       // the shot's direction and springs back, squashing on impact, while its
       // own silhouette flashes white. (The old reaction was a grey disc
@@ -3149,7 +3168,7 @@ function drawBricks() {
           life: rigged2 ? { id: br.poke.id, t: lifeClock(br), flash: hitF, slot: lifePreMap.get(br) } : null });
         else ctx.drawImage(img2, -s2 / 2, -s2 / 2, s2, s2);
         if (!animated && br.flash > 0.3) { // hit flash: the sprite's OWN shape goes white
-          const sil = getSilhouette(br.poke.id, '#ffffff');
+          const sil = actorSil(img2, br.poke.id, '#ffffff');
           if (sil) {
             const a0 = ctx.globalAlpha;
             ctx.globalAlpha = a0 * Math.min(0.92, (br.flash - 0.3) * 1.5);
@@ -3159,7 +3178,7 @@ function drawBricks() {
         }
         if (!animated) { // LIGHT CUES: the same silhouette path in the effect's colour
           const cueA = actorCueA(br);
-          const sil = cueA ? getSilhouette(br.poke.id, cueCol) : null;
+          const sil = cueA ? actorSil(img2, br.poke.id, cueCol) : null;
           if (sil) {
             const a0 = ctx.globalAlpha;
             ctx.globalAlpha = a0 * cueA;
