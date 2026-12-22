@@ -85,6 +85,7 @@ window.requestAnimationFrame = function () { return 0; };
 <script src="js/kiart.js"></script>
 <script src="js/kiworld.js"></script>
 <script src="js/kistorm.js"></script>
+<script src="js/junkstories.js"></script>
 <script src="js/junkyard.js"></script>
 <script src="js/merges.js"></script>
 <script src="js/state.js"></script>
@@ -9608,6 +9609,24 @@ window.requestAnimationFrame = function () { return 0; };
     }
     assert(worst > 0.85, kind + ' brings two aliens within ' + worst.toFixed(2) + ' bodies');
     return flights + ' flights · closest pass ' + worst.toFixed(2) + ' bodies (' + kind + ')';
+  });
+
+  test('ORBIT JUNKIE worlds: every world is complete, draws, and wears without touching a rule', () => {
+    const J = SKINS.junkyard, at = J.pickTabs.at, saved = localStorage.getItem('pkbrk-junkyard-world'), rules = () => JSON.stringify([J.gens.map(g => g.tiers), J.finaleProfiles.map(f => f.format)]);
+    const before = rules(); let ships = 0;
+    try {
+      assert(J.worlds.length >= 4, 'the public worlds are missing');
+      J.worlds.forEach((w, i) => {
+        const kits = w.ships.map(s => s[2]);
+        assert(new Set(kits).size === kits.length && kits.every(k => STARTER_KEYS.includes(k)), w.name + ' needs one engine kit per ship');
+        assert(w.zones.length === 9 && w.bosses.length === 9 && w.aliens.length >= 9 && w.paths.length === 6, w.name + ' is incomplete');
+        J.wear(i, false); ships += w.ships.length;
+        assert(rules() === before, w.name + ' changed a rule');
+        assert(J.heroPicks.length === w.ships.length, w.name + ' does not offer its own ships');
+        for (const id of [100, 101, 104, 180, 190, 980]) assert(J.spriteMaker(id).width > 0, w.name + ' cannot draw ' + id);
+      });
+    } finally { J.wear(at, false); if (saved == null) localStorage.removeItem('pkbrk-junkyard-world'); }
+    return J.worlds.length + ' worlds · ' + ships + ' ships';
   });
 
   test('KI STORM: AETHERFALL rules under another cast — same ids, types and numbers; every fighter drawn; no old vocabulary; 0 gameRand', async () => {

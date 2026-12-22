@@ -10600,7 +10600,7 @@ function drawPilotSetup(L, mode) {
       ctx.restore();
       drawFamBadge(ctx, A.key, r.x + 11, r.y + 12, 6.5, 0);
       const name = roster.find(x => x.key === A.key).label, ns = r.w > 100 ? 15 : L.tab ? 9.5 : 11.5; // sets of heroes bring longer names: they may take two lines
-      if (L.tab && roomy) fitLabelWrap(name, r.x + r.w / 2, nameY - (/ /.test(name) ? 8 : 2), { maxW: r.w - 4, min: 8, size: name.length > 9 && !/ /.test(name) ? 8.2 : ns, weight: 900, color: UI.ink, maxLines: 2 });
+      if (L.tab && roomy) fitLabelWrap(name, r.x + r.w / 2, nameY - (/ /.test(name) ? 8 : 2), { maxW: r.w - 4, min: 8, size: r.w < 100 && name.length > 9 && !/ /.test(name) ? 8.2 : ns, weight: 900, color: UI.ink, maxLines: 2 });
       else fitLabel(name, r.x + r.w / 2, nameY, { maxW: r.w - 6, min: 8, size: ns, weight: 900, color: UI.ink });
       if (roomy) fitLabel(A.tag, r.x + r.w / 2, r.y + r.h - 11, { maxW: r.w - 6, min: 8, size: r.w > 100 ? 11 : 9, weight: 700, color: sel ? col : UI.sub });
     });

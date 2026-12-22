@@ -1541,10 +1541,12 @@ in a public GitHub repo are readable whatever the site does.
   `waveFire(lvl)`, gold-ringed captains and swooping divers, never by a denser
   screen. Measure with `BASE_SKIN=junkyard` on `npm run baseline`. (6) WORLDS
   are presentation only (names, ships, creatures, sky, shot colours): element
-  and numbers come from `CLAN`, so one balance sweep covers them all. Extra
-  worlds load from an optional `JUNK_WORLDS` global (`SKIN.pickTabs` draws the
-  tabs); a pack with other people's characters is private and is NEVER
-  committed here while this repo or its site is public.
+  and numbers come from `CLAN`, so one balance sweep covers them all. The
+  public worlds are `js/junkstories.js` (STAR FRONTIER, OLD TALES, DRAGON
+  PEAKS): our own designs or old folklore only, never a name or design from a
+  film, show, book or game in copyright. An optional `JUNK_WORLDS` global adds
+  a private pack; never put that file inside this folder, because `build-dist`
+  copies all of `js/`.
 - **THE MERGES (owner, 2026-12-22: "it just gets to be more of the same in
   the upgrades" · "constant upgrades that are interesting and exciting").**
   Two weapon families at rank 2 become ONE new weapon: SCATTER CANNON

@@ -123,7 +123,7 @@
     aliens: CAST.map(([n, fn], i) => [n, (d, a, u, yell, g) => { g.save(); g.scale(3.5, 3.5); fn(g, a, u, yell); g.restore(); }]),
     bosses: BOSS.map((n, r) => [n, (r * 2 + 1) % CAST.length]),
   };
-  const WORLDS = [HOME, ...(typeof JUNK_WORLDS === 'undefined' ? [] : JUNK_WORLDS)];
+  const WORLDS = [HOME, ...(typeof JUNK_STORIES === 'undefined' ? [] : JUNK_STORIES), ...(typeof JUNK_WORLDS === 'undefined' ? [] : JUNK_WORLDS)];
   const worldKey = 'pkbrk-' + ID + '-world';
   let wi = Math.max(0, WORLDS.findIndex(w => w.key === loadStore(worldKey, '"home"')));
   const world = () => WORLDS[wi];
