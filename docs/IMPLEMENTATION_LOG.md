@@ -18,11 +18,16 @@ the start of realm 2: SCATTER CANNON, CHAIN BOLT, BLADE RING (`js/merges.js`,
 build keeps growing. The 15 fusions open at Form II (about realm 4) instead
 of Form III. Saves are additive (schema v5 unchanged).
 
-**Measured** (autopilot, old game against new, three continuous journeys):
-first merge at stage 5 in all three, a second at stage 11 or 18 in two;
-plain mastery repeats 9/8/13 → 3/0/2; knockouts 1/1/5 → 2/0/0; journey time
-1595/1505/2336s → 1285/1463/1332s. Bot times are not human times. (Read
-before the health change below.)
+**Measured** (autopilot, old game against new, three continuous journeys;
+MATRIX_MERGES_REPORT, GREEN, 259 scenarios): first merge at stage 5 in all
+three (the first web node used to land at stage 16-17, or never); plain
+mastery repeats 9/8/13 → 2/0/7; knockouts 1/1/5 → 1/0/0; journey time
+1595/1505/2336s → 1182/1330/1514s. Bot times are not human times.
+
+**Still thin.** Only one of the three bot journeys took a second merge, and
+its next transformation after that came at stage 20-25: fusions are OPEN at
+Form II but still ask for three ranks in both paths, a capstone and often a
+bridge. If players feel a lull in realms 5-6, that recipe is the next lever.
 
 **Balance.** The stronger early weapons cut realm 4-6 ordinary stages by
 25-50% and dropped L18 under its band, so `mergeWaveMul` adds 20% to realm
