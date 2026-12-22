@@ -682,7 +682,7 @@ phone — flag anything only verifiable there.
   and `weaponScale()` == `settingsScale()` — nothing hostile or cinematic
   may EVER scale player projectiles or charge. Touch charge credits from
   the PRESS (`TOUCH_CHARGE_HOLD_MS` promotion back-credits the hold), full
-  charge lands at 1.10s on every input and frame rate, and pause/
+  charge lands at 0.85s in flight (1.10s in BLASTER) on every input and frame rate, and pause/
   visibility-loss DISARM a held charge (`inputNow()`, input.js).
 - **Finale/boss work is MEASURED, not guessed (AFT-021).** `sovereignHp()`
   (state.js) composes `FINALE_WORK[region]` × `FINALE_WORK_MODE[mode]` —
