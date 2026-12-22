@@ -83,6 +83,7 @@ window.requestAnimationFrame = function () { return 0; };
 <script src="js/realms.js"></script>
 <script src="js/cinematic.js"></script>
 <script src="js/kistorm.js"></script>
+<script src="js/junkyard.js"></script>
 <script src="js/merges.js"></script>
 <script src="js/state.js"></script>
 <script src="js/input.js"></script>
@@ -9575,6 +9576,32 @@ window.requestAnimationFrame = function () { return 0; };
       G.prove = null;
       return 'sim-identical full/minimal/undrawn × 3 · near ≈ 2× far · ring cuts, spends, strikes · anchors + puzzles safe · 3 merge shows draw';
     } finally { SKIN = realSkin; SETTINGS.fx = fx0; SETTINGS.reduceFlash = rf0; G.prove = null; bgGen = -1; forceViewport(w0, h0); }
+  });
+
+  // ORBIT JUNKIE's one promise is AIR: tiny aliens in lines with room between
+  // them. Its waves skip the separation solver, so the paths themselves are
+  // what has to hold — checked here for every flight of every ordinary stage.
+  test('ORBIT JUNKIE: every flight keeps its aliens apart and on screen, the same way every time', () => {
+    const J = SKINS.junkyard;
+    let flights = 0, worst = 9, kind = '';
+    for (let r = 0; r < 9; r++) for (let s = 0; s < 2; s++) {
+      const lvl = r * 3 + s + 1;
+      for (let n = 0; J.formationAt(lvl, n, 0); n++) {
+        flights++;
+        const riders = J.formationAt(lvl, n, 0).at.length;
+        assert(riders >= 8, 'stage ' + lvl + ' flight ' + n + ' seats only ' + riders);
+        assert(JSON.stringify(J.formationAt(lvl, n, 7.3)) === JSON.stringify(J.formationAt(lvl, n, 7.3)), 'a flight is a pure function of time');
+        for (let t = 0; t < 24; t += 0.4) {
+          const f = J.formationAt(lvl, n, t), D = f.size;
+          f.at.forEach((p, i) => {
+            assert(p.x >= D * 0.4 && p.x <= W - D * 0.4 && p.y > 0 && p.y < H * 0.7, f.kind + ' leaves the screen on stage ' + lvl);
+            for (let j = 0; j < i; j++) { const d = Math.hypot(p.x - f.at[j].x, p.y - f.at[j].y) / D; if (d < worst) { worst = d; kind = f.kind; } }
+          });
+        }
+      }
+    }
+    assert(worst > 0.85, kind + ' brings two aliens within ' + worst.toFixed(2) + ' bodies');
+    return flights + ' flights · closest pass ' + worst.toFixed(2) + ' bodies (' + kind + ')';
   });
 
   test('PHASE MORPH: a Sovereign turns phase as one eased morph — stamps only, no ghost flicker, clocks continuous, 0 gameRand, pokemon unchanged', async () => {
