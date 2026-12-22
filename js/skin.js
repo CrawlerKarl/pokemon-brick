@@ -49,6 +49,10 @@ const SKINS = {
       'ice', 'fighting', 'poison', 'ground', 'psychic', 'bug',
       'rock', 'ghost', 'dragon', 'dark', 'steel', 'fairy'],
   },
+  // RESKINS OF AETHERFALL: `base` means "AETHERFALL's rules and menus under
+  // another name and look". The stub registers the edition; its own file calls
+  // adoptAetherfall(id, …) after aetherfall.js to fill it.
+  kistorm: { id: 'kistorm', base: 'aetherfall', brand: 'KI STORM', edition: 'KI STORM EDITION' },
 };
 
 // The registry is SHIP-SHAPE at any membership: a build that registers only
@@ -63,6 +67,59 @@ let SKIN = SKINS[activeSkinId()];
 // settings validation lives HERE, not config.js — config parses before
 // SKINS exists. (The ?skin= override is transient and never saved.)
 if (!SKINS[SETTINGS.skin]) SETTINGS.skin = defaultSkinId();
+
+// THE RULES GATE: AETHERFALL and every edition built on it (merges, the five
+// elements, skill windows, hunts, the voyage, its menus). A gate that means
+// "this PAINTED ART" (skeleton rigs, realm plates, flyovers, weapon PNGs)
+// still tests SKIN.id === 'aetherfall'.
+function aetherRules() { return SKIN.id === 'aetherfall' || SKIN.base === 'aetherfall'; }
+
+// Fill a reskin from AETHERFALL's finished tables, then lay its own over them.
+// Tables are shared by reference: a reskin REPLACES a table, never edits one.
+function adoptAetherfall(id, own) {
+  const S = SKINS[id], keep = { id: S.id, base: S.base, brand: S.brand, edition: S.edition };
+  // spriteMaker & co. arrive later (aetherart.js) and belong to that art
+  Object.assign(S, SKINS.aetherfall, { weaponArt: null }, own, keep);
+  S.bossOnlyIds = new Set(S.gens.flatMap(g => [g.boss.id,
+    ...(g.gauntlet ? [...g.gauntlet.subs.map(([i]) => i), g.gauntlet.myth[0]] : [])]));
+  return S;
+}
+
+// SKIN.art — optional draw hooks. Each returns true when it drew, so a skin
+// may own any subset and the engine's art covers the rest. Render-only: a
+// hook reads the sim, writes nothing back and never calls gameRand().
+//   backdrop(realmIdx, stageIdx, onMenu)   the whole sky, menus included
+//   actor(br, img)                         → the canvas to draw for an enemy
+//   pilot(x, y, size, {preview, atk, tilt, col, mega, dim})
+//   bolt(L) · enemyShot(s, kind, col, r, heading)   one projectile
+//   vista(realmIdx, rect, dim)             a world seen through a window (menus)
+//   flyer(id, x, y, size, t)               the hero in flight on a menu
+//   glaive(color) · drop(p)                baked canvas / one falling pickup
+function skinArt(hook) { return (SKIN.art && SKIN.art[hook]) || null; }
+
+// THE LAST WORD ON SCREEN. Lots of shared UI copy is a literal at its draw
+// site, out of SKIN.lexicon's reach. A reskin may carry `screenLexicon`
+// (ordered [regex, replacement], idempotent): every string the main canvas
+// measures or paints passes through it once, memoised. Call after adopting.
+function installScreenVoice(rules) {
+  if (typeof CanvasRenderingContext2D === 'undefined') return;
+  const memo = new Map();
+  const say = s => {
+    if (typeof s !== 'string') return s;
+    let r = memo.get(s);
+    if (r === undefined) {
+      r = s;
+      for (const [re, to] of rules) r = r.replace(re, to);
+      if (memo.size > 3000) memo.clear();
+      memo.set(s, r);
+    }
+    return r;
+  };
+  for (const fn of ['fillText', 'strokeText', 'measureText']) {
+    const raw = ctx[fn];
+    ctx[fn] = function (s, ...rest) { return raw.call(ctx, say(s), ...rest); };
+  }
+}
 
 // per-skin storage keys — see the header comment for the legacy rule
 function storeKey(base) {

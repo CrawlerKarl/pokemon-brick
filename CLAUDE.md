@@ -258,6 +258,22 @@ phone — flag anything only verifiable there.
   draft offers (`activeSatellites()`); web topology and the MAX-2-FUSION
   / MAX-1-APEX caps are untouched. The edition pill on the home screen
   is the toggle (render writes `skinPillRect`, input reads it).
+- **KI STORM is a third edition on AETHERFALL's rules (owner, 2026-12-22:
+  "re-sign to Dragon Ball Z… change language and upgrades and looking").**
+  `adoptAetherfall('kistorm', own)` (skin.js) takes every rule, id, type and
+  number from AETHERFALL; `js/kistorm.js` may change ONLY names, copy, colours
+  and art (suite test 'KI STORM' compares every number and engine key). It is
+  a fighting-anime HOMAGE with an ORIGINAL cast: the game is public, so never
+  add a real character, technique, place or emblem from any show, and no
+  orange star orbs (pickups are cut WISH STONES). Three rules for shared
+  code: gate an AETHERFALL feature on `aetherRules()`, never
+  `SKIN.id === 'aetherfall'`, unless it is truly that skin's own art; a skin
+  that draws its own actors, worlds or effects does it through `skinArt(hook)`
+  (documented in skin.js); and leftover shared phrases are reworded by the
+  `COMMON` list through `installScreenVoice` (every canvas string passes it,
+  memoised). Figures are bakes from `KiArt.frame(id, …)`: no per-frame path
+  drawing, no `gameRand`. `node tools/run-suite.js --scenes kistorm` runs
+  that edition's phone scenes and storms alone.
 - **No shared UI may hardcode a type WORD.** Type keys stay engine keys, but
   every player-facing rendering goes through `typeLabel(t)` and `typeWord()`
   (data.js) so a skin can rename the whole lexicon — AETHERFALL's 18 ASPECTS

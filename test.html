@@ -82,6 +82,9 @@ window.requestAnimationFrame = function () { return 0; };
 <script src="js/scenery.js"></script>
 <script src="js/realms.js"></script>
 <script src="js/cinematic.js"></script>
+<script src="js/kiart.js"></script>
+<script src="js/kiworld.js"></script>
+<script src="js/kistorm.js"></script>
 <script src="js/merges.js"></script>
 <script src="js/state.js"></script>
 <script src="js/input.js"></script>
@@ -9576,6 +9579,38 @@ window.requestAnimationFrame = function () { return 0; };
     } finally { SKIN = realSkin; SETTINGS.fx = fx0; SETTINGS.reduceFlash = rf0; G.prove = null; bgGen = -1; forceViewport(w0, h0); }
   });
 
+  test('KI STORM: AETHERFALL rules under another cast — same ids, types and numbers; every fighter drawn; no old vocabulary; 0 gameRand', async () => {
+    const A = SKINS.aetherfall, K = SKINS.kistorm;
+    // balance identity: every number, flag and engine key matches; only display copy and colours may differ
+    const isCopy = v => typeof v === 'string' && (/[A-Z ]{2}/.test(v) || /^#/.test(v) || /^\d+,\d/.test(v)), drift = [];
+    let compared = 0;
+    const same = (a, k, at) => {
+      if (a && k && typeof a === 'object' && typeof k === 'object') { for (const x of new Set([...Object.keys(a), ...Object.keys(k)])) same(a[x], k[x], at + '.' + x); return; }
+      if (typeof a === 'function' && typeof k === 'function') return;
+      compared++;
+      if (a !== k && !(typeof a === 'string' && isCopy(k)) && !/^gens\.\d+\.boss\.n$|\.icon$/.test(at)) drift.push(at + ' ' + JSON.stringify(a) + ' → ' + JSON.stringify(k));
+    };
+    for (const x of ['gens', 'finaleProfiles', 'starterMon', 'bossAbilities', 'bossChannels', 'elementFamilies', 'stageObjectiveSets', 'encounterObjectives', 'habitatPacks', 'conditionNames', 'cheatItems', 'secret', 'dexRewards']) same(A[x], K[x], x);
+    if (drift.length) throw new Error('drifted from AETHERFALL: ' + drift.slice(0, 4).join(' | '));
+    if (compared < 1000) throw new Error('the comparison went hollow (' + compared + ' values)');
+    const ids = new Set([...K.gens.flatMap(g => [...Object.values(g.tiers).flat().map(x => x[0]), g.boss.id, g.gauntlet.myth[0]]), ...STARTER_KEYS.flatMap(k => K.starterMon[k].ids), 181]);
+    const old = new Set(Object.values(A.names)), trainee = KiArt.spec(-1);
+    const real = gameRand; let draws = 0; gameRand = () => { draws++; return real(); };
+    try {
+      for (const id of ids) {
+        if (KiArt.spec(id) === trainee) throw new Error('no design for ' + id);
+        if (id !== 181 && (!K.names[id] || old.has(K.names[id]))) throw new Error('no name of its own: ' + id + ' ' + K.names[id]);
+      }
+      for (const pose of ['idle', 'charge', 'fire', 'dive', 'fly', 'blast']) { const c = KiArt.frame(10, false, pose, 1); if (!c || !c.complete || !c.naturalWidth) throw new Error('pose ' + pose); }
+      if (KiArt.frame(101, false, 'idle', 0) !== KiArt.frame(101, false, 'idle', 0)) throw new Error('frames are not cached');
+    } finally { gameRand = real; }
+    if (draws) throw new Error(draws + ' gameRand draws in a bake');
+    const bad = /AETHER|VESSEL|REALM|SOVEREIGN|GLAIVE|SIBYL|PALADIN|SERAPH|EXPEDITION|MAGITECH|POK[EÉ]/;
+    const copy = ['gens', 'finaleProfiles', 'stageTitles', 'regionIntros', 'stageFlavor', 'stageObjectiveSets', 'encounterObjectives', 'conditionNames', 'strings', 'secret', 'classes', 'disciplines', 'rosterGroups', 'acts', 'dexRewards', 'cheatItems', 'junkieItems', 'habitatPacks', 'gauntletEntranceNames', 'typeNames'];
+    const hits = [], walk = (v, at) => { if (typeof v === 'string') { if (bad.test(v)) hits.push(at + ': ' + v); } else if (v && typeof v === 'object') for (const k in v) walk(v[k], at + '.' + k); };
+    for (const k of copy) walk(K[k], k);
+    if (hits.length) throw new Error(hits.slice(0, 4).join(' | '));
+  });
   test('PHASE MORPH: a Sovereign turns phase as one eased morph — stamps only, no ghost flicker, clocks continuous, 0 gameRand, pokemon unchanged', async () => {
     const realSkin = SKIN, w0 = W, h0 = H, rf0 = SETTINGS.reduceFlash;
     try {

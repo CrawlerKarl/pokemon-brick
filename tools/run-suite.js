@@ -54,6 +54,11 @@ const args = process.argv.slice(2);
 const realmFiles = require('../js/realms').flatMap(a => [a.file, a.wide]);
 const FAST = args.includes('--fast');
 const SUITE_ONLY = args.includes('--suite');
+// --scenes <skin>: only that edition's phone scenes + storms (screenshots land
+// in .gate-shots/<skin>/) — the quick look while drawing a reskin
+const SCENES_ONLY = args.includes('--scenes') ? args[args.indexOf('--scenes') + 1] || 'aetherfall' : null;
+// every edition with AETHERFALL's rules flies the same scenes and budgets
+const SCENE_SKINS = ['aetherfall', 'kistorm'];
 
 // ── tiny static server (serve.js semantics: no-store, same mime map) ───────
 function serveDir(root) {
@@ -231,7 +236,7 @@ const SCENES = [
   { name: 'vessel-select-grid', js: `pilotBrowseAll=true; SETTINGS.starter='fire';`,
     expect: `G.state==='menu' && setupStep==='pilot' && !setupLayout().simple` },
   { name: 'challenge-oath', js: `setupStep='difficulty'; SETTINGS.affinity=null; if(window.__ck0!==undefined)RUN_CKPT=window.__ck0; if(window.__dex0)for(const id of window.__dex0)DEX.add(id); pilotBrowseAll=false;`,
-    expect: `G.state==='menu' && setupStep==='difficulty' && !!setupLayout().affNone` },
+    expect: `G.state==='menu' && setupStep==='difficulty' && (!SKIN.affinities || !!setupLayout().affNone)` },
   { name: 'arrival', js: `advOpen=false; DEV.launch({level:1,mode:'junkie',diff:'normal',seed:'SHOT'}); paused=false; G.freeze=0; for(let i=0;i<40;i++)update(1/60);`,
     expect: `G.state==='play' && G.level===1 && G.mode==='junkie'` },
   { name: 'objective', js: `DEV.launch({level:8,mode:'junkie',diff:'normal',seed:'SHOT'}); paused=false; G.freeze=0; for(let i=0;i<100;i++)update(1/60);`,
@@ -334,15 +339,15 @@ const SCENE_META = `({
   controls: (typeof IS_TOUCH !== 'undefined' && IS_TOUCH && (G.state === 'play' || G.state === 'serve')) ? touchButtons() : null,
 })`;
 const SHOT_VIEWPORTS = [[390, 844], [667, 375]];
-async function runScenes(cdp, port) {
+async function runScenes(cdp, port, skin) {
   const t0 = Date.now();
-  const shotsDir = path.join(ROOT, '.gate-shots');
+  const shotsDir = path.join(ROOT, '.gate-shots', skin === 'aetherfall' ? '' : skin);
   fs.mkdirSync(shotsDir, { recursive: true });
   const failures = [];
   let shots = 0;
   // one page, both viewports, then the storm — page boots are the expensive
   // part, and a device-metrics switch + resize() is all a viewport change is
-  const page = await openPage(cdp, `http://127.0.0.1:${port}/index.html?skin=aetherfall&dev&touch`);
+  const page = await openPage(cdp, `http://127.0.0.1:${port}/index.html?skin=${skin}&dev&touch`);
   const sid = page.sessionId;
   const booted = await waitFor(page.evaluate,
     `typeof SKIN !== 'undefined' && typeof DEV !== 'undefined' && typeof G !== 'undefined'`,
@@ -402,11 +407,11 @@ async function runScenes(cdp, port) {
   for (const e of page.errors) failures.push('scene page: ' + e);
   return { failures, shots, ms: Date.now() - t0, page, sid };
 }
-async function runStorm(cdp, port, reuse) {
+async function runStorm(cdp, port, reuse, skin) {
   const t0 = Date.now();
   let page = reuse && reuse.page, sid = reuse && reuse.sid;
   if (!page) { // fallback: a fresh page if the scene page didn't survive
-    page = await openPage(cdp, `http://127.0.0.1:${port}/index.html?skin=aetherfall&dev&touch`);
+    page = await openPage(cdp, `http://127.0.0.1:${port}/index.html?skin=${skin}&dev&touch`);
     sid = page.sessionId;
     const booted = await waitFor(page.evaluate,
       `typeof DEV !== 'undefined' && typeof G !== 'undefined'`, BOOT_TIMEOUT_MS, 'storm boot').catch(() => null);
@@ -554,7 +559,7 @@ async function main() {
   const t0 = Date.now();
   console.log('WAVEBREAKER release gate' + (SUITE_ONLY ? ' (--suite)' : FAST ? ' (--fast)' : ''));
 
-  if (!SUITE_ONLY) {
+  if (!SUITE_ONLY && !SCENES_ONLY) {
     const c = runNpm('check');
     step('syntax check (npm run check)', c.ok, c.ok ? '16 modules' : c.out.split('\n').slice(-4).join(' '), c.ms);
     if (!c.ok) return finish(1);
@@ -574,6 +579,8 @@ async function main() {
   process.on('exit', cleanup);
 
   try {
+    if (SCENES_ONLY) return finish(await scenesAndStorm(SCENES_ONLY) ? 0 : 1);
+
     // ── step 3: the invariant suite ──
     {
       const t = Date.now();
@@ -602,7 +609,7 @@ async function main() {
     }
 
     // ── steps 4+5: both-skin boot smoke + vocabulary scan ──
-    for (const skin of ['pokemon', 'aetherfall']) {
+    for (const skin of ['pokemon', ...SCENE_SKINS]) {
       const t = Date.now();
       const page = await openPage(cdp, `http://127.0.0.1:${port}/index.html?skin=${skin}`);
       const ok = await waitFor(page.evaluate,
@@ -738,20 +745,30 @@ async function main() {
       dsrv.close();
     }
 
+    for (const skin of SCENE_SKINS) if (!await scenesAndStorm(skin)) return finish(1);
+
+    return finish(0);
+  } finally {
+    try { srv.close(); } catch (e) {}
+    cleanup();
+  }
+
+  async function scenesAndStorm(skin) {
+    const tag = skin === 'aetherfall' ? '' : ' [' + skin + ']';
     // ── AFT-005B: mobile scenes + label containment + screenshots ──
     let scenePage = null;
     {
-      const sc = await runScenes(cdp, port);
+      const sc = await runScenes(cdp, port, skin);
       for (const f of sc.failures) console.log('    SCENE ' + f);
-      step('mobile scenes + fitted-label containment', sc.failures.length === 0,
-        (SCENES.length * SHOT_VIEWPORTS.length) + ' scenes · ' + sc.shots + ' screenshots → .gate-shots/', sc.ms);
-      report.scenes = { shots: sc.shots, failures: sc.failures };
-      if (sc.failures.length) { if (sc.page) sc.page.close(); return finish(1); }
+      step('mobile scenes + fitted-label containment' + tag, sc.failures.length === 0,
+        (SCENES.length * SHOT_VIEWPORTS.length) + ' scenes · ' + sc.shots + ' screenshots → .gate-shots/' + (tag ? skin + '/' : ''), sc.ms);
+      report['scenes' + tag] = { shots: sc.shots, failures: sc.failures };
+      if (sc.failures.length) { if (sc.page) sc.page.close(); return false; }
       scenePage = sc.page ? { page: sc.page, sid: sc.sid } : null;
     }
     // ── AFT-005B/018: the artifact storms (wave + BOSS) on the scene page ──
     {
-      const st = await runStorm(cdp, port, scenePage);
+      const st = await runStorm(cdp, port, scenePage, skin);
       const catastrophic = st.ok && (st.wave.avg > 50 || st.bossFull.avg > 50);
       // machine-PORTABLE budgets: GPU state changes + painted screens per
       // frame, not ms — the boss fight may never regress back into per-frame
@@ -762,19 +779,15 @@ async function main() {
         || st.bossMin.blur > 6 || st.probe.blur > 8 || st.probe.grad > 8
         || st.probe.shotsAvg < 25 // the probe went hollow — its shots died; the blur number proves nothing
         || st.bossFull.layers > 6.5 || st.bossLean.layers > 5.6 || st.bossMin.layers > 3.4);
-      step('artifact storms (wave + boss)', !!st.ok && !catastrophic && !overBudget,
+      step('artifact storms (wave + boss)' + tag, !!st.ok && !catastrophic && !overBudget,
         st.ok
           ? 'wave ' + st.wave.avg + 'ms · boss ' + st.bossFull.avg + 'ms (grad ' + st.bossFull.grad + ' · blur ' + st.bossFull.blur + ' · ' + st.bossFull.layers + ' screens/frame; lean blur ' + st.bossLean.blur + '; min ' + st.bossMin.layers + ' screens; probe ' + st.probe.shotsAvg + ' shots → blur ' + st.probe.blur + ')'
           : (st.err || 'failed'), st.ms);
-      report.storm = st;
+      report['storm' + tag] = st;
       if (scenePage) scenePage.page.close();
-      if (!st.ok || catastrophic || overBudget) return finish(1);
+      if (!st.ok || catastrophic || overBudget) return false;
     }
-
-    return finish(0);
-  } finally {
-    try { srv.close(); } catch (e) {}
-    cleanup();
+    return true;
   }
 
   function finish(code) {
