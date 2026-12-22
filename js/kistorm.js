@@ -13,7 +13,7 @@
   // ---------- THE 18 FIGHTERS: base → powered up → ultimate ----------
   // key: [name, technique, blurb, school, build, gi, trim, hair, hair colour, skin]
   const H = {
-    fire:     ['KAIRO',   'BURNING SPIRIT', 'FLAME BLASTS · MORE DAMAGE', 'magic', 'mid', '#f2701d', '#2a2f4a', 'spike', '#2a1a26', '#ffd2a1'],
+    fire:     ['KAIRO',   'BURNING SPIRIT', 'FLAME BLASTS · MORE DAMAGE', 'magic', 'mid', '#c22a3e', '#ffe2b0', 'spike', '#5e2027', '#ffd2a1'],
     ice:      ['YUKARI',  'FROZEN MOMENT', 'KOS FREEZE TIME ITSELF', 'magic', 'slim', '#6fd0f0', '#23407f', 'tail', '#dff4ff', '#ffe0c4'],
     grass:    ['MIDORO',  'GREEN HARVEST', 'MORE DROPS · EASIER PICKUPS', 'magic', 'mid', '#e0a83a', '#3a5a2a', 'none', '#2a1a26', '#7cc96a'],
     ghost:    ['REIKA',   'AFTERIMAGE', 'CHANCE TO SLIP THROUGH DAMAGE', 'magic', 'slim', '#5c4a9c', '#c9b6ff', 'long', '#38284f', '#f4dfe2'],
@@ -94,7 +94,7 @@
       [['ALLEY BLADE', 'NEON BLADE', 'MIDNIGHT BLADE'], { head: 'human', skin: '#e0b890', top: 'vest', topC: '#1f1c30', trim: '#ff4fa8', pantsC: '#2a2640', hair: 'long', hairC: '#ff4fa8', legs: 'baggy', boot: '#ff4fa8', band: '#1f1c30' }],
       [['MIND IDOL', 'MIND SIREN', 'MIND DIVA'], { head: 'elf', build: 'slim', skin: '#ffe0e8', ...robe('#8a3fc8', '#5affe0'), hair: 'tail', hairC: '#5affe0', soft: true }],
       [['SLUDGE MUTANT', 'VENT MUTANT', 'TOXIC MUTANT'], { head: 'seed', build: 'brute', skin: '#9a5fc0', eye: '#c8ff3a', top: 'bare', pantsC: '#4a3a5a', boot: '#9a5fc0' }],
-      [['STREET BRAWLER', 'PIT BRAWLER', 'KINGPIN'], { head: 'human', build: 'brute', skin: '#c98658', top: 'vest', topC: '#d8d0c0', trim: '#c8324a', pantsC: '#2f3a5c', hair: 'mohawk', hairC: '#5affe0', legs: 'baggy', boot: '#3a2c22' }],
+      [['STREET BRAWLER', 'CAGE BRAWLER', 'KINGPIN'], { head: 'human', build: 'brute', skin: '#c98658', top: 'vest', topC: '#d8d0c0', trim: '#c8324a', pantsC: '#2f3a5c', hair: 'mohawk', hairC: '#5affe0', legs: 'baggy', boot: '#3a2c22' }],
     ],
     [ // 6 THE GENE LAB
       [['GLASS CLONE', 'GHOST CLONE', 'PHANTOM CLONE'], { head: 'human', build: 'slim', skin: '#d8f4ff', top: 'suit', topC: '#7fb8d8', trim: '#ffffff', hair: 'spike', hairC: '#c8ecff', eye: '#3a7dff', boot: '#ffffff', glove: '#ffffff' }],
@@ -133,7 +133,7 @@
   // ---------- BOSSES (villain · hidden boss · elites), same slots ----------
   const BOSS = [
     { leg: ['VARGOS, THE RAIDER PRINCE', { head: 'human', skin: '#d49a68', ...suit('#5a1f30', '#e8b04a', { plate: '#4a4258' }), hair: 'flame', hairC: '#a8283a', cape: '#2a1a3a', scout: '#ff4d6a' }],
-      myth: ['MOONRAGE, THE GREAT APE', { head: 'ape', build: 'brute', skin: '#7a4a2f', ...suit('#5a1f30', '#e8b04a', { plate: '#4a4258', sleeve: '#7a4a2f', glove: '#7a4a2f', boot: '#7a4a2f' }), pantsC: '#7a4a2f', tail: '#7a4a2f' }],
+      myth: ['MOONRAGE, THE MOON GORILLA', { head: 'ape', build: 'brute', skin: '#7a4a2f', ...suit('#5a1f30', '#e8b04a', { plate: '#4a4258', sleeve: '#7a4a2f', glove: '#7a4a2f', boot: '#7a4a2f' }), pantsC: '#7a4a2f', tail: '#7a4a2f' }],
       sents: [['THE FROST RAIDER', { head: 'imp', skin: '#8fd0f0', ...suit('#2a4a8a', '#cfe8ff') }], ['THE THUNDER RAIDER', { head: 'mask', build: 'slim', skin: '#e0b890', ...suit('#4a3a8a', '#ffe04a'), gem: '#ffb01a' }], ['THE BLAZE RAIDER', { head: 'horned', build: 'brute', skin: '#d8503a', ...suit('#3a2030', '#ff9a3a') }]],
       ab: 'VANISHING STEP', ch: 'COMET CANNON', mab: 'MOON ROAR', mch: 'APE RAMPAGE' },
     { leg: ['EMPEROR GELIDUS', { head: 'imp', build: 'slim', skin: '#c8ecff', gem: '#e0304f', ...suit('#23507f', '#e0304f', { plate: '#f2fbff' }), tail: '#a8d8f0', cape: '#8a1f3a' }],
@@ -148,7 +148,7 @@
       myth: ['DOCTOR HOLLOW', { head: 'human', build: 'slim', skin: '#d8c8d0', ...robe('#f0f0f4', '#2a2438'), hair: 'long', hairC: '#c8c8d8', beard: '#c8c8d8', scout: '#ff3a4a' }],
       sents: [['ANDROID ONE', { head: 'human', build: 'slim', skin: '#ffe0c4', top: 'suit', topC: '#3a5a9a', trim: '#f2ead8', hair: 'short', hairC: '#ffe27a', soft: true, eye: '#3f9aff' }], ['ANDROID TWO', { head: 'human', build: 'slim', skin: '#ffe0c4', top: 'suit', topC: '#2a2438', trim: '#e8641d', hair: 'long', hairC: '#1c1524', band: '#e8641d', eye: '#3f9aff' }], ['ANDROID THREE', { head: 'robot', build: 'brute', skin: '#d8d0c0', top: 'robot', topC: '#8a3a3a', trim: '#e8b04a' }]],
       ab: 'POWER DRAIN', ch: 'ENDLESS ENERGY', mab: 'NIGHT SHIFT', mch: 'BLACKOUT' },
-    { leg: ['VOLTRAX, THE GRID TYRANT', { head: 'horned', build: 'brute', skin: '#4a4a78', ...suit('#1c1a30', '#ffe04a', { plate: '#c8d0e8' }), hair: 'spike', hairC: '#ffe04a', eye: '#ffe04a' }],
+    { leg: ['RAIGON, THE GRID TYRANT', { head: 'horned', build: 'brute', skin: '#4a4a78', ...suit('#1c1a30', '#ffe04a', { plate: '#c8d0e8' }), hair: 'spike', hairC: '#ffe04a', eye: '#ffe04a' }],
       myth: ['IGNEA, THE VICTORY FLAME', { head: 'elf', build: 'slim', skin: '#ffc08a', ...gi('#e8321d', '#ffd23f'), hair: 'flame', hairC: '#ff8a1a', soft: true, wings: '#ff9a3a' }],
       sents: [['THE STEEL RIVAL', bot('#cfd8e6', '#3a6af0', { build: 'brute' })], ['THE STONE RIVAL', { head: 'ape', build: 'brute', skin: '#9a8068', top: 'vest', topC: '#4a4048', trim: '#d59a2e', pantsC: '#3a3440' }], ['THE JADE RIVAL', { head: 'feeler', skin: '#5fc07a', ...gi('#23513a', '#ffd166'), hair: 'none', cape: '#e8f4e0' }]],
       ab: 'LIGHTNING FIST', ch: 'THUNDER RAIN', mab: 'VICTORY BURN', mch: 'TRIUMPH BLAZE' },
@@ -166,7 +166,7 @@
       ab: 'DESTROYER LANCE', ch: 'WORLDBREAKER', mab: 'JUNGLE LASH', mch: 'WILD SIEGE' },
     { leg: ['ZENTHAR, THE FUSED GOD', { head: 'human', skin: '#d8c8ff', ...suit('#2a1f5a', '#ffcf5e', { plate: '#fff4d8' }), hair: 'long', hairC: '#ffffff', cape: '#7a2fd0', eye: '#ff4fa8', gem: '#ffcf5e', wings: '#ffe9a0' }],
       myth: ['MARIONNE, THE PUPPETEER', { head: 'mask', build: 'slim', skin: '#e8d0e8', ...robe('#4a1f5a', '#9be04a'), gem: '#9be04a', hair: 'bun', hairC: '#9be04a' }],
-      sents: [['THE FALLEN GUARDIAN', { head: 'feeler', build: 'brute', skin: '#6ab05a', ...gi('#4a3a6a', '#e8d9a8'), cape: '#f2ead8', hair: 'none' }], ['THE FALLEN EMPRESS', { head: 'imp', build: 'slim', skin: '#d8ecff', gem: '#3a8ad8', ...suit('#3a5a9a', '#d8f4ff'), tail: '#d8ecff' }], ['THE FALLEN TITAN', { head: 'ape', build: 'brute', skin: '#b5763a', top: 'bare', pantsC: '#4a3a2a', boot: '#b5763a' }]],
+      sents: [['THE FALLEN GUARDIAN', { head: 'feeler', build: 'brute', skin: '#6fa9c2', ...gi('#9a3f2c', '#ffd98a'), hair: 'none' }], ['THE FALLEN EMPRESS', { head: 'imp', build: 'slim', skin: '#d8ecff', gem: '#3a8ad8', ...suit('#3a5a9a', '#d8f4ff'), tail: '#d8ecff' }], ['THE FALLEN TITAN', { head: 'ape', build: 'brute', skin: '#b5763a', top: 'bare', pantsC: '#4a3a2a', boot: '#b5763a' }]],
       ab: 'DIVINE RUSH', ch: 'END OF ALL THINGS', mab: 'POISON STRINGS', mch: 'PUPPET CHAINS' },
   ];
 
@@ -216,10 +216,10 @@
   // nouns and keep every key, number and format exactly as it is.
   const NOUNS = [
     [/ZEPHYRION|THE WARDEN\b/g, 'GELIDUS'], [/VERDANDI/g, 'ELDER SPROUT'], [/THALASSAR/g, 'OROCHIN'], [/MIRAJIN/g, 'STELLA'],
-    [/NOCTHERN/g, 'DOCTOR HOLLOW'], [/VOLTREX/g, 'VOLTRAX'], [/IGNIVAR/g, 'IGNEA'], [/NYXHARROW/g, 'PARAGONN'], [/LUCERNA/g, 'CRYSTA'],
+    [/NOCTHERN/g, 'DOCTOR HOLLOW'], [/VOLTREX/g, 'RAIGON'], [/IGNIVAR/g, 'IGNEA'], [/NYXHARROW/g, 'PARAGONN'], [/LUCERNA/g, 'CRYSTA'],
     [/UMBRIX/g, 'YOUR SHADOW'], [/VYRAKKA/g, 'VYRA'], [/MARIONNE/g, 'MARIONNE'], [/AURELION/g, 'ZENTHAR'], [/THE SERAPH/g, 'THE DESTROYER'],
-    [/THE THREE VOWS/g, 'THE THREE COMMANDERS'], [/STORM CORE/g, 'POWER CORE'], [/THE CORE\b/g, 'THE CORE'], [/HOURSEED BLOOM/g, 'HEALING SEED'], [/THE HOURSEED REWIND/g, 'TIME TURNS BACK'],
-    [/BLOOMS/g, 'HEALING SEEDS'], [/THE GALE IS HIS NOW/g, 'HIS POWER LEVEL SOARS'], [/COLOSSUS/g, 'STATUE'], [/THE PRESSURE SEAL/g, 'THE THREE STATUES'], [/THE HULL ARMS THE DEEP/g, 'IRON ARMS THE SEA KING'], [/THREE WISHES/g, 'THREE WISHES'],
+    [/THE THREE VOWS/g, 'THE THREE COMMANDERS'], [/STORM CORE/g, 'POWER CORE'], [/THE CORE\b/g, 'THE CORE'], [/HOURSEED BLOOM/g, 'LIFE SEED'], [/THE HOURSEED REWIND/g, 'TIME TURNS BACK'],
+    [/BLOOMS/g, 'LIFE SEEDS'], [/THE GALE IS HIS NOW/g, 'HIS POWER LEVEL SOARS'], [/COLOSSUS/g, 'STATUE'], [/THE PRESSURE SEAL/g, 'THE THREE STATUES'], [/THE HULL ARMS THE DEEP/g, 'IRON ARMS THE SEA KING'], [/THREE WISHES/g, 'THREE WISHES'],
     [/WAKE THE SIBYLS/g, 'FREE THE ANDROIDS'], [/A SIBYL WAKES/g, 'AN ANDROID JOINS YOU'], [/A SIBYL/g, 'AN ANDROID'], [/SIBYL/g, 'ANDROID'], [/A WOKEN CLOCK RINGS/g, 'A FREED ANDROID GLOWS'], [/FORGE HOUR/g, 'ATTACK HOUR'], [/THE STILL HOUR/g, 'THE STOLEN HOUR'],
     [/THE PALADIN GATE/g, 'PICK YOUR RIVAL'], [/PALADIN/g, 'RIVAL'], [/THE GLASS SHEDDING/g, 'THE SHED SKINS'], [/THE THREE TOTEMS/g, 'THE THREE GATEKEEPERS'], [/TOTEM/g, 'GATEKEEPER'], [/RITE/g, 'TRIAL'], [/THE STOLEN SHADOW/g, 'YOUR OWN SHADOW'],
     [/THE CROWN ASSEMBLES/g, 'THE DESTROYER CHARGES'], [/BREAK THE CROWN/g, 'BREAK HIS GUARD'], [/THE CROWN\b/g, 'HIS GUARD'], [/CROWN SEGMENT/g, 'POWER SEAL'], [/A CRADLE LOCK/g, 'A COSMIC SEAL'], [/THE CHAINED CROWN/g, 'THE CHAINED PAIR'], [/VESSEL/g, 'FALLEN HERO'], [/ROADS/g, 'PATHS'], [/SURGE/g, 'POWER'],
@@ -295,15 +295,19 @@
   // ---------- THE VOICE ----------
   // LEXICON: copy tables, once at boot. SCREEN: literals at their draw site.
   const COMMON = [
+    [/\bCHOOSE A RELIC\b/g, 'CHOOSE A TECHNIQUE'], [/\bEXTRA HULL\b/g, 'EXTRA HP'], [/\b(AETHERFALL|KI STORM) CONSTELLATION\b/g, 'TECHNIQUE MAP'], [/\bCONSTELLATION\b/g, 'TECHNIQUE MAP'], [/\bATTUNEMENT\b/g, 'TRAINING'], [/\bRUSH ARMORY\b/g, 'RUSH DOJO'], [/\bARMORY\b/g, 'DOJO'],
+    [/\bINSTALLED\b/g, 'LEARNED'], [/\bINSTALLS\b/g, 'TEACH'], [/\bINSTALL\b/g, 'LEARN'], [/\bVISIBLE ON (FIGHTER|VESSEL|PILOT)\b/g, 'WHAT YOU SEE'], [/\bYOUR (FIGHTER|VESSEL) IS THE SHIP\b/g, 'YOUR FISTS ARE THE WEAPON'], [/\bSUB-LEGENDARIES\b/g, 'ELITE GUARD'],
     [/\bAETHER SURGE\b/g, 'LIMIT BREAK'], [/\bSURGE(S?)\b/g, 'POWER-UP$1'], [/\bTHE AETHER FORGE\b/g, 'THE DOJO'], [/\bAETHER FORGE\b/g, 'DOJO'],
     [/\bREFORGE\b/g, 'RETRAIN'], [/\bREALM FORGE\b/g, 'DOJO VISIT'], [/\bFORGE MENU\b/g, 'DOJO MENU'], [/\bFORGE A FUSION\b/g, 'MASTER A FUSION'], [/\bFORGE\b/g, 'DOJO'],
     [/\bAETHERFALL\b/g, 'KI STORM'], [/\bAETHERKIN\b/g, 'FIGHTERS'], [/\bVESSELS\b/g, 'FIGHTERS'], [/\bVESSEL\b/g, 'FIGHTER'], [/\bPARTNER\b/g, 'FIGHTER'], [/\bPILOT\b/g, 'FIGHTER'], [/\bHULL\b/g, 'BODY'],
     [/\bREALMS\b/g, 'WORLDS'], [/\bREALM\b/g, 'WORLD'], [/\bREGION\b/g, 'WORLD'], [/\bSOVEREIGNS\b/g, 'VILLAINS'], [/\bSOVEREIGN\b/g, 'VILLAIN'], [/\bMYTHIC\b/g, 'HIDDEN BOSS'],
     [/\bRELIC GLAIVE\b/g, 'RAZOR DISC'], [/\bRELICS\b/g, 'TECHNIQUES'], [/\bA RELIC ARC\b/g, 'A RAZOR DISC'], [/\bRELIC\b/g, 'DISC'], [/\bGLAIVES\b/g, 'DISCS'], [/\bGLAIVE\b/g, 'DISC'],
-    [/\bRESONANCE\b/g, 'TRAINING'], [/\bBLASTER HEAT\b/g, 'STRAIN'], [/\bBLASTER\b/g, 'KI'], [/\bOVERHEAT\b/g, 'EXHAUSTED'], [/\bHEAT HIGH\b/g, 'TIRED'], [/\bHEAT\b/g, 'STRAIN'], [/\bVENTING\b/g, 'BREATHING'], [/\bCOOLING\b/g, 'RESTING'],
+    [/\bDRONES\b/g, 'CLONES'], [/\bWINGMATES\b/g, 'SHADOWS'], [/\bKILLS\b/g, 'KOS'], [/\bKILL\b/g, 'KO'], [/\b(MAX )?POTIONS\b/g, 'HEALING BEANS'], [/\bMAX POTION\b/g, 'HEALING BEAN'], [/\bA ELEMENTAL\b/g, 'AN ELEMENTAL'],
+    [/\bCATCH NOT REGISTERED\b/g, "NOT ADDED TO YOUR SCOUTER"], [/\bCAUGHT!/g, "JOINS YOU!"],
+    [/\bMATRIX\b/g, 'RUSH'], [/\bRESONANCE\b/g, 'TRAINING'], [/\bBLASTER HEAT\b/g, 'STRAIN'], [/\bOVERHEATING\b/g, 'WEARING OUT'], [/\bOVERHEAT(ED|S)?\b/g, 'WORN OUT'], [/\bHEAT HIGH\b/g, 'TIRED'], [/\bHEAT\b/g, 'STRAIN'], [/\bVENTING\b/g, 'BREATHING'], [/\bCOOLING\b/g, 'RESTING'],
     [/\bBOLTS\b/g, 'BLASTS'], [/\bBOLT\b/g, 'BLAST'], [/\bVOLLEYS\b/g, 'VOLLEYS'], [/\bEXPEDITIONS\b/g, 'JOURNEYS'], [/\bEXPEDITION\b/g, 'JOURNEY'], [/\bLAUNCH\b/g, 'FIGHT'],
     [/\bWARD(S?)\b/g, 'BARRIER$1'], [/\bLEGENDARY\b/g, 'VILLAIN'], [/\bMYTHICAL\b/g, 'HIDDEN BOSS'], [/\bSENTINEL(S?)\b/g, 'ELITE$1'], [/\bHERALD(S?)\b/g, 'ELITE$1'],
-    [/\bEVOLUTION\b/g, 'TRANSFORMATION'], [/\bSUPER[- ]EFFECTIVE\b/g, 'CRITICAL MATCHUP'], [/\bARSENAL\b/g, 'TECHNIQUES'], [/\bPICKUPS\b/g, 'PICKUPS'], [/\bCODEX\b/g, 'SCOUTER'], [/\bVOYAGE\b/g, 'JOURNEY'], [/\bRIFT\b/g, 'STAR ORB'],
+    [/\bEVOLUTION\b/g, 'TRANSFORMATION'], [/\bSUPER[- ]EFFECTIVE\b/g, 'CRITICAL MATCHUP'], [/\bARSENAL\b/g, 'TECHNIQUES'], [/\bPICKUPS\b/g, 'PICKUPS'], [/\bCODEX\b/g, 'SCOUTER'], [/\bVOYAGE\b/g, 'JOURNEY'], [/\bRIFT\b/g, 'WISH STONE'],
     [/\bEMBER\b/g, 'BLAZE'], [/\bGROVE\b/g, 'LIFE'], [/\bSTONE\b/g, 'EARTH'], [/\bTIDE\b/g, 'WAVE'],
   ];
   // table copy is AETHERFALL's lexicon first, then ours
@@ -311,11 +315,11 @@
 
   const strings = Object.assign({}, AF.strings, {
     creature: 'FIGHTER', creatures: 'FIGHTERS', dexName: 'SCOUTER', dexGlyph: 'target', dexChar: '★',
-    catchItem: 'STAR ORB', researched: ' FIGHTERS SCANNED', newEntry: 'NEW! ADDED TO YOUR SCOUTER · +100 PTS', dupEntry: 'ALREADY SCANNED · +250 PTS',
-    shinyBang: 'GOLDEN FIGHTER!', shinyTag: 'GOLDEN', caughtWord: 'SCANNED', shinyDrop: '+500 · GUARANTEED STAR ORB',
+    catchItem: 'WISH STONE', researched: ' FIGHTERS SCANNED', newEntry: 'NEW! ADDED TO YOUR SCOUTER · +100 PTS', dupEntry: 'ALREADY SCANNED · +250 PTS',
+    shinyBang: 'GOLDEN FIGHTER!', shinyTag: 'GOLDEN', caughtWord: 'SCANNED', shinyDrop: '+500 · GUARANTEED WISH STONE',
     follows: 'YOUR FIGHTER FOLLOWS', evolvesIn: 'TRANSFORMS IN WORLDS 4 AND 7', evolvingLine: from => from + ' IS PUSHING PAST THE LIMIT!',
     endingTitle: 'THE WORLDS ARE SAFE', quickHint: 'FLYING MARTIAL ARTS SHOOTER · 27-STAGE JOURNEY', healName: 'HEALING BEAN', megaBang: 'LIMIT BREAK!',
-    typeWord: 'KI', orbWord: 'KI ORB', riftDesc: 'ONE OF THREE STAR ORBS — GATHER ALL THREE TO CALL THE DRAGON', partnerWord: 'FIGHTER', regionWord: 'WORLD',
+    typeWord: 'KI', orbWord: 'KI ORB', riftDesc: 'ONE OF THREE WISH STONES — GATHER ALL THREE TO CALL THE DRAGON', partnerWord: 'FIGHTER', regionWord: 'WORLD',
     rushName: 'VILLAIN RUSH', rushFoes: 'VILLAINS', dossierName: 'VILLAINS',
   });
   const fam = AF.elementFamilies, F2 = { ember: ['BLAZE', 'BURNS'], grove: ['LIFE', 'SPLITS'], stone: ['EARTH', 'GROUNDS'], storm: ['STORM', 'STRIKES'], tide: ['WAVE', 'QUENCHES'] };
@@ -333,13 +337,19 @@
     surge: ['RISING POWER', 'BATTLE RUSH', 'BLAZING AURA', 'BEYOND THE LIMIT'], bond: ['RAZOR DISC', 'RETURN SLASH', 'TWIN DISCS', 'DISC STORM'],
   };
 
+  // the eyepiece reading on every boss entrance: it only ever climbs
+  const POWER = [18e3, 53e4, 12e5, 44e5, 9e6, 28e6, 75e6, 4e8, 9e9];
+  const revealTag = (lvl, kind) => 'POWER LEVEL ' + Math.round(POWER[Math.min(8, Math.floor((lvl - 1) / 3))] * ({ sentinels: 0.4, legendary: 1, mythic: 1.6 }[kind] || 2.5)).toLocaleString('en-US');
+
   const KS = adoptAetherfall('kistorm', {
+    revealTag,
     affinities: false, actorScale: 1.18, relicDrops: true, art: KiArt.hooks, spriteMaker: KiArt.spriteMaker, spriteClassify: null, retainSpriteIds: null, spriteCacheStats: KiArt.stats,
     classes, disciplines, starterMon, names, gens, habitatPacks, finaleProfiles, stageTitles, regionIntros, stageFlavor, encounterObjectives, stageObjectiveSets, conditionNames,
+    typeNames: Object.fromEntries(Object.entries(AF.typeNames).map(([k, n]) => [k, k === 'flying' ? 'WIND' : k === 'steel' ? 'IRON' : n])),
     strings, lexicon, elementFamilies, treeLexicon, junkieItems,
     rosterGroups: [{ n: 'SPIRIT · FEEL THE KI', color: '#ff9a4a' }, { n: 'BODY · TRAIN HARDER', color: '#5ad7ff' }, { n: 'LEGEND · BORN TO FIGHT', color: '#ffd93a' }],
     acts: reName(AF.acts, [{ name: 'THE INVASION', color: '#ff9a4a', gens: 'WORLDS 1–3', verb: 'THE RAIDERS STRIKE FIRST' }, { name: 'THE MACHINES', color: '#5ad7ff', gens: 'WORLDS 4–6', verb: 'SOMETHING STUDIES HOW YOU FIGHT' }, { name: 'BEYOND THE LIMIT', color: '#ffd93a', gens: 'WORLDS 7–9', verb: 'ONLY LEGENDS ARE LEFT STANDING' }]),
-    dexRewards: reName(AF.dexRewards, [{ name: 'BARRIER BAND', desc: 'NEW JOURNEYS START WITH 1 SHIELD' }, { name: 'ORB RADAR', icon: 'target', desc: '+25% CHANCE TO FIND NEW FIGHTERS' }, { name: 'WARM-UP WEIGHTS', desc: 'NEW JOURNEYS START 25% POWERED UP' }, { name: 'VETERAN BELT', desc: 'NEW JOURNEYS START WITH +1 LIFE' }, { name: 'GOLDEN CHARM', desc: 'GOLDEN FIGHTERS APPEAR TWICE AS OFTEN' }]),
+    dexRewards: reName(AF.dexRewards, [{ name: 'BARRIER BAND', desc: 'NEW JOURNEYS START WITH 1 SHIELD' }, { name: 'STONE RADAR', icon: 'target', desc: '+25% CHANCE TO FIND NEW FIGHTERS' }, { name: 'WARM-UP WEIGHTS', desc: 'NEW JOURNEYS START 25% POWERED UP' }, { name: 'VETERAN BELT', desc: 'NEW JOURNEYS START WITH +1 LIFE' }, { name: 'GOLDEN CHARM', desc: 'GOLDEN FIGHTERS APPEAR TWICE AS OFTEN' }]),
     cheatItems: AF.cheatItems.map(c => Object.assign({}, c, { label: ({ fire: 'FIRE FIST', laser: 'EYE BEAM', wide: 'WIDE STANCE', slow: 'SLOW TIME', multi: 'SPLIT FORM', star: 'LUCKY STAR', draco: 'DRAGON FIST', magnet: 'KI PULL', _mega: 'FULL POWER', _element: 'KI ORB' })[c.k] || c.label })),
     gauntletEntranceNames: Object.fromEntries(Object.keys(AF.gauntletEntranceNames).map((k, i) => [k, ['POWER LEVELS RISING', 'THE SKY SPLITS', 'THE GROUND SHAKES', 'NO MORE GAMES', 'THE AIR GOES STILL', 'KI LIKE A STORM', 'THE REAL FIGHT BEGINS'][i % 7]])),
     bossAbilities: renamed(AF.bossAbilities, (B, b) => [[b + 80, B.ab]]), mythicAbilities: renamed(AF.mythicAbilities, (B, b) => [[b + 81, B.mab]]),
@@ -347,7 +357,7 @@
     motionById: Object.fromEntries(Object.keys(SPEC).map(id => [id, 'hover'])),
     bonusFlock: Object.assign({}, AF.bonusFlock, { name: 'FLYING CLOUDS!', sub: 'FAST AND HARMLESS — CHAIN THEM FOR REWARDS' }),
     secret: Object.assign({}, AF.secret, { name: 'TENRYO THE WISH DRAGON', breaking: 'SECRET ROUND · THE WISH DRAGON HAS BEEN CALLED', announce: 'THE SKY GOES DARK · TENRYO!', riftName: 'DRAGON CALL', homeRegion: 'MESA',
-      missWarn: 'MISS ANY ORB AND THE DRAGON WILL NOT COME', announceSub: 'SECRET ROUND · 3 PHASES — WIN AND MAKE A WISH', replaced: 'THE GREAT APE ROUND HAS BEEN REPLACED', hint1: "A SECOND STAR ORB IS HIDDEN IN THE MESA'S CHALLENGE", hint2: 'THE LAST STAR ORB LIES BEYOND VARGOS', conquered: 'WISH DRAGON · DEFEATED', courier: { id: 107, t: 'psychic', name: 'ORB THIEF' } }),
+      missWarn: 'MISS ANY STONE AND THE DRAGON WILL NOT COME', announceSub: 'SECRET ROUND · 3 PHASES — WIN AND MAKE A WISH', replaced: 'THE MOON GORILLA ROUND HAS BEEN REPLACED', hint1: "A SECOND WISH STONE IS HIDDEN IN THE MESA'S CHALLENGE", hint2: 'THE LAST WISH STONE LIES BEYOND VARGOS', conquered: 'WISH DRAGON · DEFEATED', courier: { id: 107, t: 'psychic', name: 'ORB THIEF' } }),
     stageNames: ['ARRIVAL', 'CHALLENGE', 'VILLAIN'],
   });
 
@@ -380,13 +390,38 @@
     ['A SECOND DISC SPINS UP', { desc: 'TWO DISCS FLY AT ONCE ON DIFFERENT CURVES' }], ['A CROWN OF DISCS CIRCLES YOU', { sdesc: 'A FULL BEAM ALSO THROWS EVERY DISC YOU HAVE STORED' }]]);
   const WEB = {
     scatter: ['SCATTERSHOT WAVE', 'EVERY BLAST IS A WIDE BURST · HITS HARDEST UP CLOSE', 'BOTH PALMS FLARE OPEN'], chainbolt: ['CHAIN SPARK', 'HITS JUMP TO 2 NEARBY ENEMIES · A LONE RIVAL TAKES THE SPARK TWICE', 'LIGHTNING CRAWLS OVER YOUR SHOULDERS'], bladering: ['DISC GUARD', '3 DISCS CIRCLE YOU AND CUT DOWN SHOTS · EVERY 8 CUTS THEY STRIKE', 'THREE RAZOR DISCS ORBIT YOU'],
-    calibrated: ['PRIMED STRIKE'], singularity: ['VACUUM WAVE'], aurora: ['SPIRIT DRIVE'], reactive: ['FURY COUNTER'], rescue: ['HEALING ORBIT'], salvage: ['SPIRIT CLONES'],
-    meteor: ['METEOR RUSH'], horizon: ['BLACK HOLE WAVE'], ascension: ['ASCENDED FORM'], immortal: ['UNDYING WILL'], guardian: ['GUARDIAN SPIRIT'], acewing: ['TWIN SHADOWS'], prismstorm: ['FIVE-COLOR BEAM'], hypernova: ['ENDLESS BARRAGE'], battery: ['BARRIER CANNON'], cataclysm: ['PLANET BREAKER'], lance: ['SPEAR OF LIGHT'], shepherd: ['COMET THROW'], mirror: ['MIRROR COUNTER'], chorus: ['WORLD SPIRIT'], formation: ['TEAM-UP ATTACK'],
-    warmachine: ['LIVING WEAPON'], celestial: ['DIVINE FORM'],
+    // [name, effect (null = the shared line, reworded), on your body, when it acts, when it is ready]
+    calibrated: ['PRIMED STRIKE', null, 'YOUR FISTS SMOKE AFTER EVERY BEAM', 'PRIMED BLASTS BURN WHITE-HOT'],
+    singularity: ['VACUUM WAVE', null, 'A DARK ORB TURNS BETWEEN YOUR PALMS', 'THE BLAST CAVES IN AND DRAGS THEM TOGETHER'],
+    aurora: ['SPIRIT DRIVE', null, 'A RIBBON OF LIGHT FEEDS YOUR AURA', 'GOLD SPARKS FLY HOME ON EVERY WEAK-POINT HIT'],
+    reactive: ['FURY COUNTER', null, 'GREEN AND GOLD KI WIND AROUND YOUR ARMS', 'A BLOCKED HIT MAKES YOUR AURA ROAR'],
+    rescue: ['HEALING ORBIT', 'HEALING BEANS ALSO RAISE +1 BARRIER · EVERY 6 DISC CATCHES RAISE +1 BARRIER', 'A PINK-GREEN GLOW CIRCLES WITH YOUR DISC', 'A HEARTBEAT RING MARKS EACH NEW BARRIER'],
+    salvage: ['SPIRIT CLONES', null, 'TWO SMALL SPIRIT COPIES HOVER BESIDE YOU', 'THE CLONES DIVE AT INCOMING FIRE'],
+    meteor: ['METEOR RUSH', 'BASIC HITS FILL THE RUSH · A FULL BEAM BRINGS DOWN SIX METEORS', 'EMBERS CIRCLE YOUR SHOULDERS', 'METEORS STREAK DOWN ONTO THEIR HEADS', 'THE EMBERS BRIGHTEN AS THE RUSH FILLS'],
+    horizon: ['BLACK HOLE WAVE', 'YOUR VACUUM WAVES BECOME BLACK HOLES · THEY SWALLOW ENEMY FIRE · EACH TARGET BURNS ONCE', 'A BLACK SPHERE WITH A BRIGHT RIM SPINS IN YOUR HANDS', 'A BLACK HOLE HANGS WHERE THE BEAM LANDED', 'THE RIM STAYS LIT WHILE A BLACK HOLE CAN FORM'],
+    ascension: ['ASCENDED FORM', 'POWERED UP, YOUR KI SHIFTS EVERY 1.5s TO BEAT WHOEVER YOU FACE', 'YOUR AURA SHIFTS THROUGH FIVE COLORS', 'A FLASH OF COLOR MARKS EACH SHIFT', 'THE FIVE COLORS TURN WHILE A POWER-UP IS BANKED'],
+    immortal: ['UNDYING WILL', 'ONCE PER WAVE: A FINISHING BLOW DRAINS YOUR POWER-UP METER INSTEAD OF A LIFE · NEEDS 25%', 'A GOLD-GREEN SHELL BURNS AROUND YOUR HEART', 'YOU REFUSE TO FALL · A SHOCKWAVE CLEARS THEIR FIRE', 'THE SHELL BURNS SOLID WHILE YOUR WILL HOLDS'],
+    guardian: ['GUARDIAN SPIRIT', 'HEALING, BLOCKS AND DISC CUTS CALL THE GUARDIAN (8) · IT CLEARS ENEMY FIRE AND HEALS +1 HP', 'A WINGED SPIRIT STANDS BEHIND YOU', 'GREAT WINGS SWEEP THE SKY CLEAN', 'EIGHT LIGHTS FILL BEHIND YOU'],
+    acewing: ['TWIN SHADOWS', 'TWO SHADOW FIGHTERS STAY AT YOUR SIDE · THEY FIRE SEEKING BLASTS · THEY BLOCK ENEMY FIRE', 'TWO SHADOWS FLY AT YOUR SIDE', 'THEIR BLASTS TRAIL YOUR COLOR, A SHADE DARKER', 'THE SHADOWS HOLD THEIR STANCE'],
+    prismstorm: ['FIVE-COLOR BEAM', 'EVERY 12TH HIT PRIMES FIVE BEAMS AT ONCE · EACH IN THE COLOR THAT HURTS MOST', 'FIVE SPARKS FAN OUT OVER YOUR HANDS', 'FIVE COLORED BEAMS FAN ACROSS THE SKY', 'THE SPARKS LIGHT UP AS YOUR HITS ADD UP (0-12)'],
+    hypernova: ['ENDLESS BARRAGE', 'POWERED UP, YOUR BARRAGE NEVER STOPS AND KEEPS SPEEDING UP · BLOCKED SHOTS FIRE BACK', 'YOUR FISTS BLUR INSIDE A GOLD AURA', 'EVERY BLOCKED SHOT SNAPS A BLAST BACK', 'RINGS ROUND YOUR FISTS SHOW THE SPEED'],
+    battery: ['BARRIER CANNON', 'BLOCKED SHOTS BUILD A WALL OF KI (3) · A FULL WALL TURNS YOUR NEXT BEAM INTO A COUNTERBEAM', 'A CLEAR KI WALL HOVERS IN FRONT OF YOU', 'THE WALL FOLDS AND FIRES', 'THE WALL GROWS PANE BY PANE (0-3)'],
+    cataclysm: ['PLANET BREAKER', 'A FULL BEAM MAY SPEND HALF YOUR POWER-UP METER · THE BLAST COVERS THE WHOLE SKY', 'A SMALL SUN SPINS OVER YOUR PALMS', 'THE SKY DIMS, THEN A RING OF GOLD SWEEPS IT', 'THE SMALL SUN GLOWS WHEN YOU CAN PAY FOR IT'],
+    lance: ['SPEAR OF LIGHT', 'BEHIND A BARRIER, A FULL BEAM SPENDS IT · IT BECOMES A SPEAR THAT PIERCES EVERYTHING', 'YOUR BARRIER NARROWS TO A POINT', 'THE SPEAR RUNS THROUGH EVERYTHING ON ITS LINE', 'THE BARRIER TURNS FORWARD WHILE YOU CHARGE'],
+    shepherd: ['COMET THROW', 'EVERY DISC YOU CATCH BANKS A COMET (MAX 3) · YOUR NEXT BEAM HURLS THEM ALL', 'SMALL COMETS CIRCLE BEHIND YOU', 'COMETS CURVE AWAY TOWARD THEIR TARGETS', 'COMETS CIRCLE YOU (0-3)'],
+    mirror: ['MIRROR COUNTER', 'DEFLECTED SHOTS AND BLOCKS ARE REMEMBERED (MAX 3) · YOUR NEXT BEAM THROWS THEM BACK', 'YOUR BARRIER SPLITS INTO COLORED PANES', 'THEIR OWN KI FLIES BACK AT THEM', 'COLORED PANES RING YOU (0-3)'],
+    chorus: ['WORLD SPIRIT', 'YOUR DISC GATHERS 3 DIFFERENT KINDS OF KI · THE WHOLE WORLD STRIKES BACK WITH YOU', 'FAINT SPIRITS CIRCLE YOUR DISC', 'THE SPIRITS JOIN INTO ONE GREAT ATTACK', 'THREE SPIRITS FILL IN BEHIND YOU'],
+    formation: ['TEAM-UP ATTACK', 'DISC THROWS CALL YOUR FRIENDS (8) · POWER UP WITH A FULL CALL AND THEY FIGHT BESIDE YOU FOR 8s', 'TWO FRIENDS WAIT AT YOUR SIDE', 'YOUR FRIENDS DIVE IN TOGETHER', 'THE CALL FILLS AROUND YOUR AURA'],
+    warmachine: ['LIVING WEAPON', 'BLASTS BUILD PRESSURE · A BEAM SPENDS IT ALL FOR HUGE DAMAGE · YOUR BLASTS NEVER SLOW DOWN', 'YOUR WHOLE BODY BURNS LIKE A BLADE', 'A DEEP BOOM WHEN THE PRESSURE GOES', 'THE PRESSURE CLIMBS YOUR ARMS'],
+    celestial: ['DIVINE FORM', 'KI, BARRIERS AND DISCS FILL THREE HALOS · A DIVINE WAVE CLEARS FIRE, CRACKS ARMOR AND RESTORES YOU', 'A SIX-POINTED HALO BURNS BEHIND YOU', 'THE HALO OPENS INTO WINGS OF LIGHT', 'THREE HALOS FILL BEHIND YOU'],
   };
-  for (const n of [...WEB_MERGES, ...WEB_BRIDGES, ...WEB_FUSIONS, ...WEB_APEXES]) { const w = WEB[n.key]; if (!w) continue; n.name = w[0]; if (w[1]) { n.desc = w[1]; delete n.sdesc; } if (w[2]) n.visual = w[2]; }
-  const ST = { orb: ['POWER WEIGHTS', 'ALL DAMAGE +6% — STACKS FOREVER'], ice: ['COOL HEAD', 'STRAIN −6% PER BLAST — STACKS FOREVER'], bell: ["CHAMPION'S BELT", 'ALL SCORE +6% — STACKS FOREVER'] };
-  for (const s of STACK_ITEMS) if (ST[s.key]) [s.name, s.desc] = ST[s.key];
+  for (const n of [...WEB_MERGES, ...WEB_BRIDGES, ...WEB_FUSIONS, ...WEB_APEXES]) { const w = WEB[n.key]; if (!w) continue; n.name = w[0]; if (w[1]) { if (n.sdesc) n.sdesc = w[1]; else n.desc = w[1]; } if (w[2]) n.visual = w[2]; if (w[3]) n.proc = w[3]; if (w[4]) n.ready = w[4]; }
+  WEB_MERGES[2].proc = 'YOUR DISCS SNAP AT INCOMING SHOTS, THEN FLY AT THE ENEMY';
+  const ST = { orb: ['POWER WEIGHTS', 'ALL DAMAGE +6% — STACKS FOREVER'], ice: ['COOL HEAD', 'STRAIN −6% PER BLAST — STACKS FOREVER'], bell: ["CHAMPION'S BELT", 'ALL SCORE +6% — STACKS FOREVER'],
+    dawn: ['SUNRISE TRAINING'], halo: ['CALM MIND'], grace: ['KIND HEART'], fang: ['WILD FURY'], tithe: ['BATTLE HUNGER'], hex: ['DARK FOCUS'] };
+  for (const s of [...STACK_ITEMS, ...WEB_SATELLITES]) if (ST[s.key]) { s.name = ST[s.key][0]; if (ST[s.key][1]) s.desc = ST[s.key][1]; }
+  Object.values(PATHS).forEach(p => p.tiers.forEach(t => { t.cname = ({ 'CONTROL CORE': 'STEADY KI', 'HEAVY CORE': 'HEAVY KI', 'POWER CORE': 'BURNING KI', 'SHATTER CORE': 'SHATTERING KI' })[t.cname] || t.cname; if (!t.cname) delete t.cname; }));
+  POWERS.laser.sname = "EYE BEAM"; POWERS.laser.sdesc = 'YOUR EYES FIRE BEAMS ON THEIR OWN';
   const SU = { heart: 'WISH FOR LIFE', lens: 'WISH FOR STRENGTH', echo: 'WISH FOR ALLIES' };
   for (const s of SECRET_UPGRADES) s.name = SU[s.key] || s.name;
   for (const t of Object.keys(elementFamilies.of)) TYPE_COLORS[t] = elementFamilies.fams[elementFamilies.of[t]].color;

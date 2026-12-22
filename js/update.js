@@ -3979,7 +3979,8 @@ function beginBossReveal(kind, brs) {
     kind, brs, ids: brs.map(b => b.poke.id), t: 0, phase: 'hold',
     holdDur: reduced ? 1.5 : 2.4, flyDur: reduced ? 0.28 : 0.65, reduced,
     title: brs.map(b => b.poke.n.toUpperCase()).join(' · '),
-    sub: lex(roleLine) + ' · ' + gen.name + ' · ' + bossPhaseCount(primary) + (bossPhaseCount(primary) > 1 ? ' PHASES' : ' PHASE'),
+    sub: lex(roleLine) + ' · ' + gen.name + ' · ' + bossPhaseCount(primary) + (bossPhaseCount(primary) > 1 ? ' PHASES' : ' PHASE')
+      + (SKIN.revealTag ? ' · ' + SKIN.revealTag(G.level, kind) : ''),
     cue,
   };
   // CONTINUITY: a revealed boss ENTERS where the portrait lands. The junkie

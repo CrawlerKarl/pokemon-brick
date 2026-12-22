@@ -16,6 +16,7 @@
 
   // ---------- scenery kit (all sizes in units of u = screen height / 100) ----------
   function mesa(q, x, y, w, h, c) {
+    if (w > h * 1.35) { x += (w - h * 1.35) / 2; w = h * 1.35; } // a wide screen gets the same rock, not a flat one
     const d = shade(c, -0.24), l = shade(c, 0.2);
     poly(q, [[x, y], [x + w * 0.12, y - h * 0.68], [x + w * 0.05, y - h * 0.96], [x + w * 0.5, y - h * 1.05, x + w * 0.95, y - h * 0.96], [x + w * 0.87, y - h * 0.6], [x + w, y]], c, 0);
     poly(q, [[x + w * 0.62, y], [x + w * 0.56, y - h * 0.6], [x + w * 0.62, y - h * 1.0], [x + w * 0.95, y - h * 0.96], [x + w * 0.87, y - h * 0.6], [x + w, y]], d, 0);
@@ -302,22 +303,35 @@
     return baked('gl' + color, 28, 28, q => { const x = 14; halo(q, x, x, 14, color, 0.7); q.beginPath(); for (let i = 0; i < 20; i++) { const a = i * TAU / 20, r = i % 2 ? 9 : 11.6; q.lineTo(x + Math.cos(a + (i % 2 ? 0 : 0.12)) * r, x + Math.sin(a + (i % 2 ? 0 : 0.12)) * r); } q.closePath(); q.fillStyle = rgba(color, 0.85); q.fill(); q.strokeStyle = '#fff'; q.lineWidth = 1.2; q.stroke(); q.beginPath(); q.arc(x, x, 6.4, 0, TAU); q.strokeStyle = '#ffffff'; q.lineWidth = 1.6; q.stroke(); q.beginPath(); q.arc(x, x, 3, 0.4, 3.4); q.stroke(); });
   }
   // ---------- pickups ----------
-  function orbArt(q, x, r, c, n) { // a star orb: n stars inside amber glass
-    halo(q, x, x, r * 2, c, 0.7); oval(q, x, x, r, r, c, 2.2); q.save(); q.beginPath(); q.arc(x, x, r - 1, 0, TAU); q.clip(); oval(q, x + r * 0.35, x + r * 0.45, r, r * 0.9, shade(c, -0.2), 0); oval(q, x - r * 0.1, x - r * 0.12, r * 0.8, r * 0.78, c, 0); q.restore();
-    q.fillStyle = '#c8261c'; const at = [[[0, 0]], [[-0.3, 0.1], [0.3, -0.1]], [[0, -0.34], [-0.34, 0.24], [0.34, 0.24]], [[-0.3, -0.28], [0.3, -0.28], [-0.3, 0.3], [0.3, 0.3]]][n - 1]; for (const [a, b] of at) { star(q, x + a * r, x + b * r, r * (n > 1 ? 0.27 : 0.46), r * (n > 1 ? 0.11 : 0.19)); q.fill(); }
-    oval(q, x - r * 0.4, x - r * 0.46, r * 0.26, r * 0.17, 'rgba(255,255,255,.85)', 0, -0.6);
+  function stoneArt(q, x, r, c, n) { // a wish stone: a cut crystal with n sparks burning inside
+    const at = [[0, -1.18], [0.82, -0.5], [0.82, 0.5], [0, 1.18], [-0.82, 0.5], [-0.82, -0.5]].map(([a, b]) => [x + a * r, x + b * r]);
+    halo(q, x, x, r * 2, c, 0.75); poly(q, at, c, 2.4);
+    poly(q, [at[0], at[1], [x, x - r * 0.42], at[5]], shade(c, 0.45), 0); poly(q, [at[1], at[2], at[3], [x, x - r * 0.42]], shade(c, -0.24), 0);
+    q.strokeStyle = INK; q.lineWidth = 2.4; trace(q, [...at, at[0]]); q.stroke();
+    q.fillStyle = '#ffffff'; for (let i = 0; i < n; i++) { q.beginPath(); q.arc(x + (i - (n - 1) / 2) * r * 0.46, x + r * 0.26, r * 0.17, 0, TAU); q.fill(); }
   }
   function drop(pu) {
     const k = pu.p.key, c = k === 'element' ? TYPE_COLORS[pu.p.t] || '#ffffff' : pu.p.color || '#ffd54f';
     let cv;
-    if (k === 'riftShard') cv = baked('dr_s' + (pu.shardIndex || 0), 64, 64, q => orbArt(q, 32, 16, '#ff9a1f', (pu.shardIndex || 0) + 1));
-    else if (k === 'pokeball') cv = baked('dr_b' + (pu.shiny ? 1 : 0), 60, 60, q => orbArt(q, 30, 14, pu.shiny ? '#ffe04a' : '#ff9a1f', 4));
+    if (k === 'riftShard') cv = baked('dr_s' + (pu.shardIndex || 0), 64, 64, q => stoneArt(q, 32, 16, ['#2fd6b4', '#5aa8ff', '#c77bff'][pu.shardIndex || 0], (pu.shardIndex || 0) + 1));
+    else if (k === 'pokeball') cv = baked('dr_b' + (pu.shiny ? 1 : 0), 60, 60, q => stoneArt(q, 30, 14, pu.shiny ? '#ffd23c' : '#2fd6b4', 1));
     else if (k === 'element') cv = baked('dr_e' + pu.p.t, 60, 60, q => { halo(q, 30, 30, 29, c, 0.8); oval(q, 30, 30, 15, 15, c, 2.4); oval(q, 27, 27, 10, 10, shade(c, 0.35), 0); drawGlyph(q, typeGlyph(pu.p.t), 30, 30, 8, INK); });
     else if (k === 'heal') cv = baked('dr_h', 60, 60, q => { halo(q, 30, 30, 28, '#8aff7a', 0.7); q.translate(30, 30); q.rotate(-0.5); poly(q, [[-16, 0], [-15, -12, 0, -8], [15, -12, 16, 0], [13, 12, 0, 9], [-13, 12, -16, 0]], '#6fd04a', 2.6); oval(q, -5, -4, 6, 2.6, '#d2ffb0', 0, -0.2); });
     else cv = baked('dr_' + k + c, 60, 60, q => { // a capsule: white cap, coloured body, icon window
       halo(q, 30, 30, 29, c, 0.6); q.beginPath(); q.roundRect(17, 9, 26, 42, 13); q.fillStyle = '#f6f2e6'; q.fill(); q.save(); q.clip(); q.fillStyle = c; q.fillRect(10, 30, 40, 30); q.fillStyle = 'rgba(20,10,40,.22)'; q.fillRect(35, 0, 20, 60); q.restore(); q.strokeStyle = INK; q.lineWidth = 2.6; q.stroke(); trace(q, [[17, 30], [43, 30]]); q.stroke(); oval(q, 30, 30, 9.6, 9.6, '#1d1836', 2); drawGlyph(q, pu.p.icon, 30, 30, 6.4, '#ffffff'); });
     blit(cv, 0, 0); return true;
   }
-  KiArt.hooks = { backdrop, actor: KiArt.actor, pilot, bolt, enemyShot, glaive, drop };
+  function vista(r, R, dim) { // cover-fit, keeping the horizon in view
+    const p = plate(r, 0, false), k = Math.max(R.w / p.width, R.h / p.height), sw = R.w / k, sh = R.h / k;
+    ctx.drawImage(p, (p.width - sw) / 2, Math.max(0, Math.min(p.height - sh, p.height * 0.62 - sh * 0.62)), sw, sh, R.x, R.y, R.w, R.h);
+    if (dim) { ctx.fillStyle = 'rgba(6,8,28,' + dim + ')'; ctx.fillRect(R.x, R.y, R.w, R.h); }
+    return true;
+  }
+  function flyer(id, x, y, s, t) {
+    const step = SETTINGS.reduceFlash ? 0 : ((t * 8) | 0) % STEPS, z = s * 1.15;
+    ctx.drawImage(auraFrame(FORM_AURA[1], step, true), x - z * 0.46, y + z * 0.5 - z * 1.2, z * 0.92, z * 1.27);
+    ctx.drawImage(frame(id > 0 ? id : 0, false, 'blast', step, 256), x - z / 2, y - z / 2, z, z); return true;
+  }
+  KiArt.hooks = { vista, flyer, backdrop, actor: KiArt.actor, pilot, bolt, enemyShot, glaive, drop };
   KiArt.plate = plate;
 })();

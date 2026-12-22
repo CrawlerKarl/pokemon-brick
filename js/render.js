@@ -9892,6 +9892,8 @@ function homeFoeIds() {
 }
 function drawDioStarfighter(mode, r, t, hero) {
   const cx = r.x + r.w / 2;
+  const ownVista = skinArt('vista');
+  if (hero && ownVista) ownVista(0, r);
   if (hero) {
     // THE HERO SCENE: the realm's Sovereign looms far behind the formation —
     // a presence, not an actor (low alpha, slow breath, under everything)
@@ -9981,12 +9983,13 @@ function drawDioStarfighter(mode, r, t, hero) {
   // the vessel: engine flame, then the hull (the player's chosen one, or a
   // rotating example) — upright, gliding, never wobbling
   const sx = shipX(t);
+  const pilot = menuStarfighterPilot(t), ownFlyer = skinArt('flyer');
+  if (ownFlyer && ownFlyer(pilot.id, sx, sy0, ps, t)) return;
   const fl = 0.75 + 0.25 * Math.sin(t * 31);
   ctx.fillStyle = 'rgba(159,232,255,0.55)';
   ctx.beginPath(); ctx.moveTo(sx - ps * 0.08, sy0 + ps * 0.3); ctx.lineTo(sx, sy0 + ps * (0.3 + 0.24 * fl)); ctx.lineTo(sx + ps * 0.08, sy0 + ps * 0.3); ctx.closePath(); ctx.fill();
   ctx.fillStyle = '#ffffff';
   ctx.beginPath(); ctx.moveTo(sx - ps * 0.035, sy0 + ps * 0.3); ctx.lineTo(sx, sy0 + ps * (0.3 + 0.12 * fl)); ctx.lineTo(sx + ps * 0.035, sy0 + ps * 0.3); ctx.closePath(); ctx.fill();
-  const pilot = menuStarfighterPilot(t);
   if (!drawAffinityVessel(pilot.id, sx, sy0, ps)) drawGlyph(ctx, 'star', sx, sy0, ps * 0.2, '#ffffff');
 }
 // the wall both brick modes play against: boxed bricks with their flyer
@@ -14275,7 +14278,8 @@ function drawVoyage() {
   const arrived = u >= 1;
   ctx.save();
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  if (!RealmView.inset(to,{x:0,y:0,w:W,h:H},.56)) uiStage(acc);
+  const ownVista = skinArt('vista');
+  if (!(ownVista && ownVista(to, { x: 0, y: 0, w: W, h: H }, 0.5)) && !RealmView.inset(to,{x:0,y:0,w:W,h:H},.56)) uiStage(acc);
   const enter = uiEnter(t, 0.3);
   ctx.globalAlpha = enter.a;
   ctx.translate(0, enter.dy);
@@ -14372,10 +14376,11 @@ function drawVoyage() {
     ctx.globalAlpha = enter.a * 0.55;
     ctx.drawImage(uiGlowDisc(acc), vx - vs * 0.8, vy - vs * 0.8, vs * 1.6, vs * 1.6);
     ctx.globalAlpha = enter.a;
-    const V2 = voyageVesselImage();
+    const V2 = voyageVesselImage(), ownFlyer = skinArt('flyer');
     ctx.save();
     ctx.translate(vx, vy); ctx.rotate(lean);
-    if (V2) {
+    if (ownFlyer && ownFlyer(V2 ? V2.id : 0, 0, 0, vs, t)) { /* the skin's own hero in flight */ }
+    else if (V2) {
       if (V2.id > 0) { // a baked silhouette as the drop shadow (depth, not a blur)
         const sh = getSilhouette(V2.id, '#060a18');
         if (sh) { ctx.globalAlpha = enter.a * 0.35; ctx.drawImage(sh, -vs / 2 + 3, -vs / 2 + 5, vs, vs); ctx.globalAlpha = enter.a; }
