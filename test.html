@@ -341,7 +341,8 @@ window.requestAnimationFrame = function () { return 0; };
     const base = holdTime('none', false);
     const fast = holdTime('electric', false);
     const cool = holdTime('none', true);
-    assert(base >= 6.5 && base <= 8.8, 'Adventure base overheat landed at ' + base.toFixed(2) + 's');
+    // owner playtest 2026-12-16 moved the barrel later (~7.6s → ~9.2s); the 5–10s fairness band still holds
+    assert(base >= 8 && base <= 10, 'Adventure base overheat landed at ' + base.toFixed(2) + 's');
     assert(Math.abs(fast - base) <= 1.2, 'fast partner changed overheat time too much (' + fast.toFixed(2) + ' vs ' + base.toFixed(2) + ')');
     assert(cool >= 20, 'Coolant is not materially useful (' + cool.toFixed(2) + 's)');
     assert(ERR.length === e0, 'heat simulation threw: ' + ERR.slice(e0).join(' | '));
@@ -3199,10 +3200,10 @@ window.requestAnimationFrame = function () { return 0; };
       // EASIER CHARGE TIMING: shortens the fill and widens the resonant
       // window ONLY when on — the tuned defaults stay untouched
       SETTINGS.easyCharge = false;
-      assert(Math.abs(chargeFillTime() - 1.1) < 1e-9, 'default fill time must stay 1.1s');
+      assert(Math.abs(chargeFillTime() - 0.85) < 1e-9, 'default fill time must stay 0.85s');
       assert(resonanceWindow() === RESONANCE_WINDOW, 'default resonant window must stay ' + RESONANCE_WINDOW);
       SETTINGS.easyCharge = true;
-      assert(chargeFillTime() > 0.7 && chargeFillTime() < 0.95, 'easy charge must shorten the fill (got ' + chargeFillTime() + ')');
+      assert(chargeFillTime() > 0.55 && chargeFillTime() < 0.8, 'easy charge must shorten the fill (got ' + chargeFillTime() + ')');
       assert(resonanceWindow() > RESONANCE_WINDOW, 'easy charge must widen the resonant window');
       SETTINGS.easyCharge = false;
       // OUTLINE STRENGTH: the hc ball keyline rebakes when the slider moves
@@ -6487,8 +6488,9 @@ window.requestAnimationFrame = function () { return 0; };
       const t30 = fullFromPress(30);
       const t120 = fullFromPress(120);
       const tHitch = fullFromPress(60, 400);
-      assert(Math.abs(t60 - 1.10) <= 0.06,
-        'full charge from press took ' + t60.toFixed(2) + 's at 60Hz — the promoted hold must credit the intent window (target 1.10±0.05)');
+      const fill = chargeFillTime(); // 0.85s in flight, 1.1s in BLASTER (owner playtest 2026-12-16)
+      assert(Math.abs(t60 - fill) <= 0.06,
+        'full charge from press took ' + t60.toFixed(2) + 's at 60Hz — the promoted hold must credit the intent window (target ' + fill.toFixed(2) + '±0.05)');
       assert(Math.abs(t30 - t120) <= 0.06, '30Hz vs 120Hz full-charge drift: ' + t30.toFixed(2) + 's vs ' + t120.toFixed(2) + 's');
       assert(Math.abs(tHitch - t60) <= 0.17, 'a single 150ms frame hitch shifted full charge by ' + Math.abs(tHitch - t60).toFixed(2) + 's');
       return 'touch and desktop share one charge arc measured from the press';
@@ -8188,7 +8190,7 @@ window.requestAnimationFrame = function () { return 0; };
     { const gm0 = G.mode; G.mode = 'blaster';
       assert(FINALE_WORK_MODE.blaster[3] === 0.85 && FINALE_WORK_MODE.blaster[8] === 0.9, 'the shared BLASTER work row moved');
       for (let r = 0; r < 9; r++) assert(finaleWorkMode(r) === FINALE_WORK_MODE.blaster[r], 'classic BLASTER finale work drifted at realm ' + (r + 1));
-      assert(rushRev('blaster') === 1 && rushRev('junkie') === 2, 'classic rush revisions drifted');
+      assert(rushRev('blaster') === 1 && rushRev('junkie') === 3, 'classic rush revisions drifted');
       G.mode = gm0; }
     let badges = 0, gold = 0, grey = 0, draws = 0, hashA, hashB;
     try {
