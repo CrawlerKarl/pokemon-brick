@@ -9619,18 +9619,18 @@ window.requestAnimationFrame = function () { return 0; };
       if (a && k && typeof a === 'object' && typeof k === 'object') { for (const x of new Set([...Object.keys(a), ...Object.keys(k)])) same(a[x], k[x], at + '.' + x); return; }
       if (typeof a === 'function' && typeof k === 'function') return;
       compared++;
-      if (a !== k && !(typeof a === 'string' && isCopy(k)) && !/^gens\.\d+\.boss\.n$|\.icon$/.test(at)) drift.push(at + ' ' + JSON.stringify(a) + ' → ' + JSON.stringify(k));
+      if (a !== k && !(typeof a === 'string' && isCopy(k)) && !/^gens\.\d+\.boss\.n$|\.icon$|^secret\.artId$/.test(at)) drift.push(at + ' ' + JSON.stringify(a) + ' → ' + JSON.stringify(k));
     };
     for (const x of ['gens', 'finaleProfiles', 'starterMon', 'bossAbilities', 'bossChannels', 'elementFamilies', 'stageObjectiveSets', 'encounterObjectives', 'habitatPacks', 'conditionNames', 'cheatItems', 'secret', 'dexRewards']) same(A[x], K[x], x);
     if (drift.length) throw new Error('drifted from AETHERFALL: ' + drift.slice(0, 4).join(' | '));
     if (compared < 1000) throw new Error('the comparison went hollow (' + compared + ' values)');
-    const ids = new Set([...K.gens.flatMap(g => [...Object.values(g.tiers).flat().map(x => x[0]), g.boss.id, g.gauntlet.myth[0]]), ...STARTER_KEYS.flatMap(k => K.starterMon[k].ids), 181]);
+    const ids = new Set([...K.gens.flatMap(g => [...Object.values(g.tiers).flat().map(x => x[0]), g.boss.id, g.gauntlet.myth[0]]), ...STARTER_KEYS.flatMap(k => K.starterMon[k].ids), K.secret.artId]);
     const old = new Set(Object.values(A.names)), trainee = KiArt.spec(-1);
     const real = gameRand; let draws = 0; gameRand = () => { draws++; return real(); };
     try {
       for (const id of ids) {
         if (KiArt.spec(id) === trainee) throw new Error('no design for ' + id);
-        if (id !== 181 && (!K.names[id] || old.has(K.names[id]))) throw new Error('no name of its own: ' + id + ' ' + K.names[id]);
+        if (id !== K.secret.artId && (!K.names[id] || old.has(K.names[id]))) throw new Error('no name of its own: ' + id + ' ' + K.names[id]);
       }
       for (const pose of ['idle', 'charge', 'fire', 'dive', 'fly', 'blast']) { const c = KiArt.frame(10, false, pose, 1); if (!c || !c.complete || !c.naturalWidth) throw new Error('pose ' + pose); }
       if (KiArt.frame(101, false, 'idle', 0) !== KiArt.frame(101, false, 'idle', 0)) throw new Error('frames are not cached');
@@ -9641,6 +9641,27 @@ window.requestAnimationFrame = function () { return 0; };
     const hits = [], walk = (v, at) => { if (typeof v === 'string') { if (bad.test(v)) hits.push(at + ': ' + v); } else if (v && typeof v === 'object') for (const k in v) walk(v[k], at + '.' + k); };
     for (const k of copy) walk(K[k], k);
     if (hits.length) throw new Error(hits.slice(0, 4).join(' | '));
+  });
+  test('HERO PICKS: a skin with a short cast shows only that cast — every card on screen and tappable, a stray starter falls back, other editions keep the catalog', async () => {
+    const realSkin = SKIN, w0 = W, h0 = H, page0 = menuPage, step0 = setupStep, st0 = SETTINGS.starter, mode0 = SETTINGS.mode;
+    try {
+      assert(!heroPicks() && !(setupStep = 'pilot', setupLayout()).picks, 'the loaded edition must keep its own hero screen');
+      SKIN = SKINS.kistorm;
+      const picks = heroPicks();
+      assert(picks.length === 5 && picks.every(p => STARTER_KEYS.includes(p.key) && p.tag), 'KI STORM casts five heroes');
+      assert(new Set(picks.map(p => SKIN.elementFamilies.of[p.key])).size === 5, 'one hero per element');
+      for (const [w, h] of [[412, 775], [320, 568], [390, 844], [667, 375], [820, 1180], [1280, 800]]) {
+        forceViewport(w, h);
+        const L = (setupStep = 'pilot', setupLayout()), rects = [L.back, L.hero, L.next, ...picks.map((_, i) => L.starter(i))];
+        assert(L.picks && !L.none && !L.browse, 'no solo flight and no catalog behind the cast');
+        rects.forEach((r, i) => {
+          assert(r.x >= 0 && r.y >= 0 && r.x + r.w <= W + 0.5 && r.y + r.h <= H + 0.5 && r.w >= 44 && r.h >= 44, 'control ' + i + ' at ' + w + 'x' + h);
+          for (const d of rects.slice(i + 1)) assert(r.x + r.w <= d.x + 0.5 || d.x + d.w <= r.x + 0.5 || r.y + r.h <= d.y + 0.5 || d.y + d.h <= r.y + 0.5, 'controls overlap at ' + w + 'x' + h);
+        });
+      }
+      SETTINGS.starter = 'bug'; openSetupFor('junkie');
+      assert(SETTINGS.starter === recommendedPilot(), 'a hero outside the cast must fall back to the recommended one');
+    } finally { SKIN = realSkin; menuPage = page0; setupStep = step0; SETTINGS.starter = st0; SETTINGS.mode = mode0; saveSettings(); forceViewport(w0, h0); }
   });
   test('SKIN CHOOSER: every edition has a card on screen, covers paint, a pick saves it, and a reskin\'s wording never renames another edition', async () => {
     const w0 = W, h0 = H, page0 = menuPage, state0 = G.state, real = gameRand; let draws = 0;

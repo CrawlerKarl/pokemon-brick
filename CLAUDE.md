@@ -265,7 +265,14 @@ phone — flag anything only verifiable there.
   and art (suite test 'KI STORM' compares every number and engine key). It is
   a fighting-anime HOMAGE with an ORIGINAL cast: the game is public, so never
   add a real character, technique, place or emblem from any show, and no
-  orange star orbs (pickups are cut WISH STONES). Three rules for shared
+  orange star orbs (pickups are cut WISH STONES). **Five heroes only**
+  (owner, same day: "only a few choices"): `SKIN.heroPicks` replaces the
+  catalog, FLY SOLO and the guided view with one row of cards
+  (`setupLayout().picks`), one hero per element. The cast (hero, prince,
+  mentor, prodigy, time traveler) and the nine worlds follow the genre's
+  classic roles and arcs: raiders and a moon beast, the ice tyrant's forms, a
+  sealed demon king, androids, a berserker, the perfect clone, the otherworld,
+  the pink demon, a fused god. New copy or cast must fit its arc. Three rules for shared
   code: gate an AETHERFALL feature on `aetherRules()`, never
   `SKIN.id === 'aetherfall'`, unless it is truly that skin's own art; a skin
   that draws its own actors, worlds or effects does it through `skinArt(hook)`
