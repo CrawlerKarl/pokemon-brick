@@ -9617,18 +9617,18 @@ window.requestAnimationFrame = function () { return 0; };
       if (a && k && typeof a === 'object' && typeof k === 'object') { for (const x of new Set([...Object.keys(a), ...Object.keys(k)])) same(a[x], k[x], at + '.' + x); return; }
       if (typeof a === 'function' && typeof k === 'function') return;
       compared++;
-      if (a !== k && !(typeof a === 'string' && isCopy(k)) && !/^gens\.\d+\.boss\.n$|\.icon$/.test(at)) drift.push(at + ' ' + JSON.stringify(a) + ' → ' + JSON.stringify(k));
+      if (a !== k && !(typeof a === 'string' && isCopy(k)) && !/^gens\.\d+\.boss\.n$|\.icon$|^secret\.artId$/.test(at)) drift.push(at + ' ' + JSON.stringify(a) + ' → ' + JSON.stringify(k));
     };
     for (const x of ['gens', 'finaleProfiles', 'starterMon', 'bossAbilities', 'bossChannels', 'elementFamilies', 'stageObjectiveSets', 'encounterObjectives', 'habitatPacks', 'conditionNames', 'cheatItems', 'secret', 'dexRewards']) same(A[x], K[x], x);
     if (drift.length) throw new Error('drifted from AETHERFALL: ' + drift.slice(0, 4).join(' | '));
     if (compared < 1000) throw new Error('the comparison went hollow (' + compared + ' values)');
-    const ids = new Set([...K.gens.flatMap(g => [...Object.values(g.tiers).flat().map(x => x[0]), g.boss.id, g.gauntlet.myth[0]]), ...STARTER_KEYS.flatMap(k => K.starterMon[k].ids), 181]);
+    const ids = new Set([...K.gens.flatMap(g => [...Object.values(g.tiers).flat().map(x => x[0]), g.boss.id, g.gauntlet.myth[0]]), ...STARTER_KEYS.flatMap(k => K.starterMon[k].ids), K.secret.artId]);
     const old = new Set(Object.values(A.names)), trainee = KiArt.spec(-1);
     const real = gameRand; let draws = 0; gameRand = () => { draws++; return real(); };
     try {
       for (const id of ids) {
         if (KiArt.spec(id) === trainee) throw new Error('no design for ' + id);
-        if (id !== 181 && (!K.names[id] || old.has(K.names[id]))) throw new Error('no name of its own: ' + id + ' ' + K.names[id]);
+        if (id !== K.secret.artId && (!K.names[id] || old.has(K.names[id]))) throw new Error('no name of its own: ' + id + ' ' + K.names[id]);
       }
       for (const pose of ['idle', 'charge', 'fire', 'dive', 'fly', 'blast']) { const c = KiArt.frame(10, false, pose, 1); if (!c || !c.complete || !c.naturalWidth) throw new Error('pose ' + pose); }
       if (KiArt.frame(101, false, 'idle', 0) !== KiArt.frame(101, false, 'idle', 0)) throw new Error('frames are not cached');

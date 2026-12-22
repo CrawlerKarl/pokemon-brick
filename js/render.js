@@ -2786,7 +2786,7 @@ function drawMewVmax(br, x, y) {
   }
   ctx.globalCompositeOperation = 'source-over';
   ctx.globalAlpha = introAlpha;
-  const vimg = SKIN.id === 'pokemon' ? MEW_VMAX_IMG : getSprite(SKIN.secret.id);
+  const vimg = SKIN.id === 'pokemon' ? MEW_VMAX_IMG : getSprite(secretArtId());
   if (vimg && vimg.complete && vimg.naturalWidth) {
     ctx.drawImage(vimg, x - s / 2, yy - s / 2, s, s);
     const turnGlow = morph ? bossMorphGlow(mk) : 0;
@@ -2797,7 +2797,7 @@ function drawMewVmax(br, x, y) {
       ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = introAlpha;
     }
     if (morph) { // the seam rises through the ascendant, masked to its shape
-      const cs = getSilhouette(SKIN.secret.id, phCol), ws = getSilhouette(SKIN.secret.id, '#ffffff');
+      const cs = getSilhouette(secretArtId(), phCol), ws = getSilhouette(secretArtId(), '#ffffff');
       ctx.save(); ctx.translate(x, yy);
       drawBossMorphSeam(s, mk, cs ? (q, dx, dy, ds) => q.drawImage(cs, dx, dy, ds, ds) : null,
         ws ? (q, dx, dy, ds) => q.drawImage(ws, dx, dy, ds, ds) : null, introAlpha);
@@ -9472,7 +9472,7 @@ function warmRevealArt(rIdx2) {
     for (const [sid] of gen.gauntlet.subs) bossRevealImage(sid);
     bossRevealImage(gen.gauntlet.myth[0]);
   }
-  if (rIdx2 === 0 && SKIN.secret) bossRevealImage(SKIN.secret.id);
+  if (rIdx2 === 0 && SKIN.secret) bossRevealImage(secretArtId());
 }
 function bossRevealImage(id) {
   if (revealImgCache[id]) return revealImgCache[id];
@@ -9616,7 +9616,7 @@ function drawBossReveal() {
         drawRevealPortrait(id, fx2, artCy, each, a, revealLatch(r));
       });
     } else {
-      drawRevealPortrait(r.ids[0], W / 2, artCy, side * pop, a, revealLatch(r));
+      drawRevealPortrait(r.kind === 'secret' ? secretArtId() : r.ids[0], W / 2, artCy, side * pop, a, revealLatch(r));
     }
     // the info panel — a dedicated band, never over the art. Title, roster
     // line and mechanic cue WRAP on narrow screens (AFT-022 F2): a boss's
@@ -9662,7 +9662,7 @@ function drawBossReveal() {
       }
       const cx = r.reduced ? tx : sx2 + (tx - sx2) * e;
       const cy = r.reduced ? ty : artCy + (ty - artCy) * e;
-      drawRevealPortrait(b.poke.id, cx, cy, r.reduced ? tSide : sSide + (tSide - sSide) * e, fade, revealLatch(r));
+      drawRevealPortrait(b.secretBoss ? secretArtId() : b.poke.id, cx, cy, r.reduced ? tSide : sSide + (tSide - sSide) * e, fade, revealLatch(r));
     });
   }
   ctx.restore();
@@ -11262,7 +11262,12 @@ function drawDex() {
   hg.addColorStop(0, 'rgba(5,8,25,0.97)'); hg.addColorStop(0.86, 'rgba(5,8,25,0.92)'); hg.addColorStop(1, 'rgba(5,8,25,0)');
   ctx.fillStyle = hg; ctx.fillRect(0, 0, W, hb);
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  title(SKIN.strings.dexName, HL.titleY, Math.min(34, W / (W < 560 ? 16 : 12)), '#ef5350');
+  let dexSize = Math.min(34, W / (W < 560 ? 16 : 12));
+  if (SKIN.id !== 'pokemon') { // a long name shrinks to stay clear of BACK
+    const cb = dexCloseGeom(); ctx.font = `900 ${dexSize}px Orbitron, sans-serif`;
+    dexSize *= Math.min(1, (W - 2 * (cb.x + cb.w + 8)) / ctx.measureText(SKIN.strings.dexName).width);
+  }
+  title(SKIN.strings.dexName, HL.titleY, dexSize, '#ef5350');
   drawDexTabs(HL);
   if (dexTab === 'boss') { drawDossierHeader(HL); drawDexBack(); uiSheet('dossier', drawDossierPage); return; }
   ctx.font = '700 12px Orbitron, sans-serif';
@@ -11369,10 +11374,10 @@ function drawDossierList(HL) {
       ctx.globalAlpha = 1;
       const sp = t.w - 10, sx = t.x + 5, sy = t.y + 4;
       if (c.seen) {
-        const img = getSprite(c.id);
+        const art = c.role === 'secret' ? secretArtId() : c.id, img = getSprite(art);
         if (img.complete && img.naturalWidth) ctx.drawImage(img, sx, sy, sp, sp);
       } else {
-        const sil = getSilhouette(c.id);
+        const sil = getSilhouette(art);
         if (sil) ctx.drawImage(sil, sx, sy, sp, sp);
         else {
           ctx.beginPath(); ctx.arc(sx + sp / 2, sy + sp / 2, sp * 0.3, 0, Math.PI * 2);
@@ -11415,8 +11420,8 @@ function drawDossierPage() {
   const pg = ctx.createRadialGradient(acx, acy, 8, acx, acy, A.w * 0.6);
   pg.addColorStop(0, col + '33'); pg.addColorStop(1, 'rgba(0,0,0,0)');
   ctx.fillStyle = pg; ctx.fillRect(A.x, A.y, A.w, A.h);
-  const rev = bossRevealImage(D.id);
-  const src = rev && rev.complete && rev.naturalWidth ? rev : getSprite(D.id);
+  const art = D.role === 'secret' ? secretArtId() : D.id, rev = bossRevealImage(art);
+  const src = rev && rev.complete && rev.naturalWidth ? rev : getSprite(art);
   if (src && src.complete && src.naturalWidth) {
     const ar = (src.naturalHeight || src.height || src.naturalWidth) / src.naturalWidth;
     const dw = ar > 1 ? A.w / ar : A.w, dh = ar > 1 ? A.h : A.h * ar;

@@ -143,11 +143,11 @@
   // ---------- BOSSES (villain · hidden boss · elites), same slots ----------
   const BOSS = [
     { leg: ['VARGOS, THE RAIDER GENERAL', { head: 'human', skin: '#d49a68', ...suit('#5a1f30', '#e8b04a', { plate: '#4a4258' }), hair: 'flame', hairC: '#a8283a', cape: '#2a1a3a', scout: '#ff4d6a' }],
-      myth: ['VARGOS, MOON BEAST', { head: 'ape', build: 'brute', skin: '#7a4a2f', ...suit('#5a1f30', '#e8b04a', { plate: '#4a4258', sleeve: '#7a4a2f', glove: '#7a4a2f', boot: '#7a4a2f' }), pantsC: '#7a4a2f', tail: '#7a4a2f' }],
+      myth: ['MOON BEAST', { head: 'ape', build: 'brute', skin: '#7a4a2f', ...suit('#5a1f30', '#e8b04a', { plate: '#4a4258', sleeve: '#7a4a2f', glove: '#7a4a2f', boot: '#7a4a2f' }), pantsC: '#7a4a2f', tail: '#7a4a2f' }],
       sents: [['THE FROST RAIDER', { head: 'imp', skin: '#8fd0f0', ...suit('#2a4a8a', '#cfe8ff') }], ['THE THUNDER RAIDER', { head: 'mask', build: 'slim', skin: '#e0b890', ...suit('#4a3a8a', '#ffe04a'), gem: '#ffb01a' }], ['THE BLAZE RAIDER', { head: 'horned', build: 'brute', skin: '#d8503a', ...suit('#3a2030', '#ff9a3a') }]],
       ab: 'VANISHING STEP', ch: 'PLANET CANNON', mab: 'FULL MOON ROAR', mch: 'BEAST RAMPAGE' },
     { leg: ['EMPEROR GELIDUS', { head: 'imp', build: 'slim', skin: '#c8ecff', gem: '#e0304f', ...suit('#23507f', '#e0304f', { plate: '#f2fbff' }), tail: '#a8d8f0', cape: '#8a1f3a' }],
-      myth: ['GELIDUS, FINAL FORM', { head: 'imp', skin: '#f4f0ff', gem: '#2fae8a', top: 'bare', pantsC: '#e4def4', trim: '#2fae8a', glove: '#f4f0ff', boot: '#f4f0ff', tail: '#e4def4', eye: '#d8203a' }],
+      myth: ['FINAL GELIDUS', { head: 'imp', skin: '#f4f0ff', gem: '#2fae8a', top: 'bare', pantsC: '#e4def4', trim: '#2fae8a', glove: '#f4f0ff', boot: '#f4f0ff', tail: '#e4def4', eye: '#d8203a' }],
       sents: [['COMMANDER VOLT', { head: 'horned', build: 'brute', skin: '#7a5ad0', ...suit('#23283f', '#ffe04a') }], ['COMMANDER BLAZE', { head: 'human', skin: '#ffb08a', ...suit('#23283f', '#ff6a3a'), hair: 'long', hairC: '#ffffff' }], ['COMMANDER SURF', { head: 'imp', build: 'brute', skin: '#4a8ad8', ...suit('#23283f', '#5ad7ff') }]],
       ab: 'STORM OF RUIN', ch: 'FINGER BEAM', mab: 'STOLEN LIFE', mch: 'PLANET KILLER' },
     { leg: ['OROCHIN, THE DEMON KING', { head: 'feeler', skin: '#5f9a5a', ...robe('#1f2438', '#5ad7ff'), beard: '#e8e4d8', cape: '#1f4a7a', eye: '#ff3a2a', eyeW: '#ffe9a0', hair: 'none' }],
@@ -171,7 +171,7 @@
       sents: [['THE THUNDER GATEKEEPER', { head: 'horned', build: 'brute', skin: '#5a6ff0', top: 'bare', pantsC: '#e8b04a', hair: 'short', hairC: '#ffe04a', boot: '#5a6ff0' }], ['THE DREAM GATEKEEPER', { head: 'mask', build: 'brute', skin: '#c88af0', ...robe('#6a2f8a', '#ffd166'), gem: '#ff5ab0' }], ['THE GROVE GATEKEEPER', { head: 'seed', build: 'brute', skin: '#5ab04a', top: 'vest', topC: '#7a4a2a', trim: '#ffd166', pantsC: '#4a3a2a' }]],
       ab: 'VEIL OF THE DEAD', ch: 'HELLFALL', mab: 'SHADOW COMBO', mch: 'POWER THEFT' },
     { leg: ['GUMMO, THE PINK DEMON', { head: 'majin', build: 'brute', skin: '#ff8fc0', top: 'vest', topC: '#3a1f5a', trim: '#5ad7ff', under: '#ff8fc0', pantsC: '#5a3a9a', legs: 'baggy', cape: '#3a1f5a', glove: '#5ad7ff', boot: '#5ad7ff', hair: 'none' }],
-      myth: ['GUMMO, PURE CHAOS', { head: 'majin', build: 'small', skin: '#e85a9a', top: 'bare', pantsC: '#2f5a3a', trim: '#a8f07a', legs: 'baggy', glove: '#e85a9a', boot: '#a8f07a', eye: '#a8f07a', hair: 'none' }],
+      myth: ['PURE CHAOS', { head: 'majin', build: 'small', skin: '#e85a9a', top: 'bare', pantsC: '#2f5a3a', trim: '#a8f07a', legs: 'baggy', glove: '#e85a9a', boot: '#a8f07a', eye: '#a8f07a', hair: 'none' }],
       sents: [['CAPTAIN AMP', { head: 'robot', build: 'brute', skin: '#e8c84a', top: 'robot', topC: '#3a3f5a', trim: '#e8c84a' }], ['CAPTAIN DRAKE', { head: 'lizard', build: 'brute', skin: '#3f8a5a', ...suit('#1f3a2a', '#ffcf5e'), tail: '#3f8a5a' }], ['CAPTAIN FROST', { head: 'mask', build: 'brute', skin: '#a8d8f0', ...suit('#23407f', '#d8f4ff'), gem: '#3a8ad8' }]],
       ab: 'ANTENNA BEAM', ch: 'WORLDBREAKER', mab: 'STRETCHING ARMS', mch: 'PLANET BURST' },
     { leg: ['ZENTHAR, THE FUSED GOD', { head: 'human', skin: '#d8c8ff', ...suit('#2a1f5a', '#ffcf5e', { plate: '#fff4d8' }), hair: 'long', hairC: '#ffffff', cape: '#7a2fd0', eye: '#ff4fa8', gem: '#ffcf5e', wings: '#ffe9a0' }],
@@ -208,7 +208,7 @@
     put(base + 80, B.leg); put(base + 81, B.myth); B.sents.forEach((x, i) => put(base + 90 + i, x));
     return Object.assign({}, g, WORLDS[r], { boss: Object.assign({}, g.boss, { n: cap(B.leg[0].split(',')[0]) }) });
   });
-  SPEC[181] = { kind: 'dragon', big: true, skin: '#2fa84f', topC: '#f2e08a', hornC: '#c98f3c' };
+  SPEC[182] = { kind: 'dragon', big: true, skin: '#2fa84f', topC: '#f2e08a', hornC: '#c98f3c' };
   // NO PARTNER flies as the trainee; it also covers any id without a design
   const TRAINEE = { back: true, build: 'mid', skin: '#ffd2a1', top: 'gi', topC: '#f2ead8', trim: '#3a3f5a', under: '#3a3f5a', glove: '#3a3f5a', boot: '#3a3f5a', legs: 'baggy', hair: 'short', hairC: '#1c1524', head: 'human' };
   KiArt.setSpecs(id => SPEC[id] || TRAINEE);
@@ -367,7 +367,7 @@
     bossChannels: renamed(AF.bossChannels, (B, b) => [[b + 80, B.ch], [b + 81, B.mch]]),
     motionById: Object.fromEntries(Object.keys(SPEC).map(id => [id, 'hover'])),
     bonusFlock: Object.assign({}, AF.bonusFlock, { name: 'FLYING CLOUDS!', sub: 'FAST AND HARMLESS — CHAIN THEM FOR REWARDS' }),
-    secret: Object.assign({}, AF.secret, { name: 'TENRYO THE WISH DRAGON', breaking: 'SECRET ROUND · THE WISH DRAGON HAS BEEN CALLED', announce: 'THE SKY GOES DARK · TENRYO!', riftName: 'DRAGON CALL', homeRegion: 'MESA',
+    secret: Object.assign({}, AF.secret, { artId: 182, name: 'TENRYO THE WISH DRAGON', breaking: 'SECRET ROUND · THE WISH DRAGON HAS BEEN CALLED', announce: 'THE SKY GOES DARK · TENRYO!', riftName: 'DRAGON CALL', homeRegion: 'MESA',
       missWarn: 'MISS ANY STONE AND THE DRAGON WILL NOT COME', announceSub: 'SECRET ROUND · 3 PHASES — WIN AND MAKE A WISH', replaced: 'THE MOON BEAST ROUND HAS BEEN REPLACED', hint1: "A SECOND WISH STONE IS HIDDEN IN THE MESA'S CHALLENGE", hint2: 'THE LAST WISH STONE LIES BEYOND VARGOS', conquered: 'WISH DRAGON · DEFEATED', courier: { id: 107, t: 'psychic', name: 'ORB THIEF' } }),
     stageNames: ['ARRIVAL', 'CHALLENGE', 'VILLAIN'],
   });
