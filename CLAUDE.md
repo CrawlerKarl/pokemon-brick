@@ -1520,20 +1520,33 @@ in a public GitHub repo are readable whatever the site does.
   (challenge weather never showed in flight); `FLIGHT_WEATHER` takes its
   stage from `G.level` instead.
 - **ORBIT JUNKIE (`js/junkyard.js`, skin `junkyard`) is the Space Junkie
-  edition (owner, 2026-12-22: "aliens are also too tightly packed together.
-  Get closer to the feel of that game").** A reskin on `base: 'aetherfall'`
-  that also brings its own ordinary flight waves: ONE tiny species per wave,
-  moving in lines over black, a small ship fixed to the bottom, blue sparks,
-  violet orbs, a one-line status HUD with GUN TEMPERATURE. Finales keep
-  AETHERFALL's formats and free flight. Rules: (1) AIR is the look — its riders
-  carry `flight.free` and skip the separation solver, so spacing lives in the
-  paths: `seatChain` picks the gap that threads a self-crossing curve and seats
-  fewer riders when none can (suite-asserted through `SKIN.formationAt`).
-  (2) Waves are a pure function of `G.encounter.t`, never `gameRand`. (3) No
+  edition (owner, 2026-12-22: "get closer to the feel of that game", then "the
+  ships are way too pixelated… bring it into a modern polished flare").** A
+  reskin on `base: 'aetherfall'` that also brings its own ordinary flight
+  waves: ONE small species per wave, moving in lines over black, a ship fixed
+  to the bottom, a one-line status HUD with GUN TEMPERATURE. Finales keep
+  AETHERFALL's formats, upgrades and free flight. Rules: (1) AIR is the look —
+  its riders carry `flight.free` and skip the separation solver, so spacing
+  lives in the paths: `seatChain` picks the gap that threads a self-crossing
+  curve (suite-asserted through `SKIN.formationAt`; a picture that has broken
+  apart is `loose` and may overlap). (2) Waves are a pure function of
+  `G.encounter.t`, never `gameRand`. The first flight of each slot follows the
+  1995 game's own fourteen waves (bug line, ghost rings, marching jellies, one
+  wide ellipse, the smiley that falls apart, the V, the triangle…). (3) No
   explanation cards, conditions, armour or matchup marks in ordinary waves
-  (`introMute`, `quietStages`). (4) All art is original, baked at 28px in the
-  6x6x6 palette; never trace the 1993 sprites. Measure it with
-  `BASE_SKIN=junkyard` on `npm run baseline`.
+  (`introMute`, `quietStages`). (4) Art is SMOOTH and lit: sketches in a ±50
+  box through `kit`, baked by `bake` (house light, rim, halo; dark subjects get
+  a stronger halo) — never pixel art, never traced from the 1993 sprites; only
+  the status font stays bitmap. (5) Late stages grow by `moreFlights`,
+  `waveFire(lvl)`, gold-ringed captains and swooping divers, never by a denser
+  screen. Measure with `BASE_SKIN=junkyard` on `npm run baseline`. (6) WORLDS
+  are presentation only (names, ships, creatures, sky, shot colours): element
+  and numbers come from `CLAN`, so one balance sweep covers them all. The
+  public worlds are `js/junkstories.js` (STAR FRONTIER, OLD TALES, DRAGON
+  PEAKS): our own designs or old folklore only, never a name or design from a
+  film, show, book or game in copyright. An optional `JUNK_WORLDS` global adds
+  a private pack; never put that file inside this folder, because `build-dist`
+  copies all of `js/`.
 - **THE MERGES (owner, 2026-12-22: "it just gets to be more of the same in
   the upgrades" · "constant upgrades that are interesting and exciting").**
   Two weapon families at rank 2 become ONE new weapon: SCATTER CANNON
