@@ -644,7 +644,7 @@ in a public GitHub repo are readable whatever the site does.
   heat). Past ~1.4s the barrel OVERCHARGES (heat outpaces cooling). The
   FIRE pad must always name the current point in that arc (% → RESONANT!
   → RELEASE! → OVERCHARGE). **Heat fairness is a tested invariant:**
-  sustained spam overheats in the 5–10s band on Normal (7.6s today) and a
+  sustained spam overheats in the 5–10s band on Normal (~9.2s since 2026-12-16) and a
   fire-rate upgrade may only ever make that band KINDER.
 - **Boss desperation channels are data-driven (M4) — all NINE finale
   legendaries AND all NINE mythicals carry the template.** The
@@ -729,7 +729,7 @@ in a public GitHub repo are readable whatever the site does.
   and `weaponScale()` == `settingsScale()` — nothing hostile or cinematic
   may EVER scale player projectiles or charge. Touch charge credits from
   the PRESS (`TOUCH_CHARGE_HOLD_MS` promotion back-credits the hold), full
-  charge lands at 1.10s on every input and frame rate, and pause/
+  charge lands at 0.85s in flight (1.10s in BLASTER) on every input and frame rate, and pause/
   visibility-loss DISARM a held charge (`inputNow()`, input.js).
 - **Finale/boss work is MEASURED, not guessed (AFT-021).** `sovereignHp()`
   (state.js) composes `FINALE_WORK[region]` × `FINALE_WORK_MODE[mode]` —
