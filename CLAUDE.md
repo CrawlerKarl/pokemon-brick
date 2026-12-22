@@ -1511,7 +1511,12 @@ phone — flag anything only verifiable there.
   explanation cards, conditions, armour or matchup marks in ordinary waves
   (`introMute`, `quietStages`). (4) All art is original, baked at 28px in the
   6x6x6 palette; never trace the 1993 sprites. Measure it with
-  `BASE_SKIN=junkyard` on `npm run baseline`.
+  `BASE_SKIN=junkyard` on `npm run baseline`. (5) The owner's own screenshot
+  (2026-12-22) is the look: a small orange-and-yellow pod for EVERY class (the
+  class colour is only its core and fins), scowling violet ghosts on wave 2,
+  about a dozen aliens at 2.3+ bodies apart, small magenta orbs, thin gun gauge.
+  Sparse waves are paid for with `moreFlights` and `waveFire`, never tougher
+  or denser aliens.
 - **THE MERGES (owner, 2026-12-22: "it just gets to be more of the same in
   the upgrades" · "constant upgrades that are interesting and exciting").**
   Two weapon families at rank 2 become ONE new weapon: SCATTER CANNON

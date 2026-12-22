@@ -107,6 +107,8 @@ function adoptAetherfall(id, own) {
 // SKIN.buildWave / spawnFlight / flightPath — a skin may AUTHOR the flight
 // game's ordinary waves (sim: deterministic). Its riders carry
 // flight.kind 'skin' + free: true and own their spacing (no solver).
+// SKIN.moreFlights(lvl) — extra reinforcement flights in an ordinary stage.
+// SKIN.waveFire — ordinary flight waves shoot this many times as often.
 // SKIN.introMute (Set) — introduction-schedule keys that never open.
 // SKIN.fixedShip — the ship stays on the bottom line in ordinary waves.
 //   blade(color) → sprite for BLADE RING

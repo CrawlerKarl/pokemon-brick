@@ -66,13 +66,15 @@
       oval(g, 0, 1, 11, 4.8, lit(g, 0, 0, 11, '#b6ff9a', '#22c838', '#04550f'));
       oval(g, 0, -1.6, 5.5, 3.6, lit(g, 0, -2, 5.5, '#e2ffd0', '#36dd4a', '#0a8a1e'));
       both(g, s => oval(g, s * 2.2, -1.2, 1.1, 1.3, '#061a06')); }],
-    ['SPOOK POD', 'ghost', (g, f) => { const a = swing(f);
-      g.fillStyle = lit(g, 0, -3, 12, '#f3ccff', '#a858f0', '#4a128c');
-      g.beginPath(); g.moveTo(-9, 9); g.lineTo(-9, -2); g.bezierCurveTo(-9, -14, 9, -14, 9, -2); g.lineTo(9, 9);
-      for (let i = 0; i < 4; i++) { const x = 9 - i * 4.5; g.lineTo(x - 2.2, 5.5 + a * (i % 2 ? 1 : -1)); g.lineTo(x - 4.5, 9.5 - a * (i % 2 ? 1 : -1)); }
+    ['SPOOK POD', 'ghost', (g, f, yell) => { const a = swing(f);
+      g.fillStyle = lit(g, 0, -4, 14, '#f6d4ff', '#ae62ff', '#5a1cc0');
+      g.beginPath(); g.moveTo(-10, 11); g.lineTo(-10, -1); g.bezierCurveTo(-10, -15.5, 10, -15.5, 10, -1); g.lineTo(10, 11);
+      for (let i = 0; i < 3; i++) { const x = 10 - i * 6.6, d = a * (i % 2 ? 1 : -1); g.lineTo(x - 2.6, 11 - d * 0.6); g.lineTo(x - 3.3, 7.4 + d); g.lineTo(x - 6.6, 11 + (i < 2 ? d * 0.6 : 0)); }
       g.closePath(); g.fill();
-      poly(g, [[-7, -4.5], [7, -4.5], [5, 0.6], [-5, 0.6]], '#22063a');
-      both(g, s => oval(g, s * 3 + a * 0.5, -2, 1.6, 1.6, '#ff3a6e')); }],
+      // a scowl: red eyes slanting in, a flat pale mouth that opens gold to shoot
+      both(g, s => { poly(g, [[s * 1.4, -1], [s * 7.4, -5.4], [s * 7.2, 0.2], [s * 3, 1.8]], '#c8147c'); oval(g, s * 4.4, -1, 1.3, 1.2, '#ff3c50'); });
+      if (yell) { oval(g, 0, 5.4, 5.6, 3, '#7a0a5a'); oval(g, 0, 5.4, 4.4, 2, '#ffd83c'); }
+      else line(g, '#ffc4ec', 1.7, [-4.4, 4.8], [4.4, 4.8]); }],
     ['BRAINCAP', 'grass', (g, f) => { const a = swing(f);
       for (const x of [-7, -2.6, 2.6, 7]) line(g, '#8b3cf0', 1.9, [x, 2], [x * 1.12, 6], [x * 1.05 + a * (x < 0 ? 1.4 : -1.4), 11]);
       g.fillStyle = lit(g, 0, -4, 12, '#c4ffa8', '#1fbe34', '#035010');
@@ -164,22 +166,21 @@
   function a4(f) { return [0, 1, 0, -1][f]; }
   for (const s of SPECIES) if (s[1] === 'steel2') s[1] = 'normal'; // silver = the STONE family
 
-  // THE SHIP: a stubby silver capsule on blue fins, engine always burning.
-  // Forms II and III add fins and guns; the fins take the class colour.
+  // THE SHIP: a small two-pronged pod, lit yellow on the left and burning
+  // orange on the right, whatever the class. The class colour is the core in
+  // the notch and, from form II, the side fins; form III adds guns.
   const mixHex = (hex, k) => { const n = parseInt(hex.slice(1), 16), t = k < 0 ? 0 : 255, a = Math.abs(k);
     return '#' + [16, 8, 0].map(b => Math.round(((n >> b) & 255) * (1 - a) + t * a).toString(16).padStart(2, '0')).join(''); };
-  const shipSketch = (form, fin) => (g, f) => {
-    both(g, s => {
-      if (form >= 1) poly(g, [[s * 5, 1], [s * 13, 7], [s * 12.4, 11], [s * 5, 8]], mixHex(fin, -0.35));
-      poly(g, [[s * 3.5, -1], [s * 10.6, 4], [s * 10.6, 10.5], [s * 7, 11.5], [s * 3.5, 8]], s < 0 ? mixHex(fin, 0.25) : fin);
-      line(g, mixHex(fin, 0.65), 0.9, [s * 4.5, 0.5], [s * 10, 4.6]);
-      if (form >= 2) { line(g, '#f2f4fa', 1.9, [s * 8.4, 3], [s * 8.4, -6]); oval(g, s * 8.4, -6.4, 1.2, 1.2, '#7ae8ff'); }
-    });
-    g.fillStyle = lit(g, -1, -3, 11, '#ffffff', '#c2c6d2', '#4e5466');
-    g.beginPath(); g.moveTo(-5, 9.5); g.lineTo(-5.4, -2); g.bezierCurveTo(-5, -10, -2, -13, 0, -13.4);
-    g.bezierCurveTo(2, -13, 5, -10, 5.4, -2); g.lineTo(5, 9.5); g.closePath(); g.fill();
-    oval(g, 0, -4, 2.9, 4, '#16181f'); oval(g, -0.9, -5.4, 1, 1.6, '#8fb8ff');
-    line(g, '#5c6274', 1, [-4.6, 5.4], [4.6, 5.4]);
+  const shipSketch = (form, core) => g => {
+    if (form >= 1) both(g, s => { poly(g, [[s * 7, -1], [s * 13.4, 6], [s * 12.6, 11.5], [s * 5, 8]], s < 0 ? mixHex(core, 0.3) : core); });
+    if (form >= 2) both(g, s => { line(g, '#fff0b0', 1.8, [s * 11, 4], [s * 11, -5]); oval(g, s * 11, -5.6, 1.3, 1.3, '#ffffff'); });
+    const lobe = (s, hi, mid, lo) => {
+      g.fillStyle = lit(g, s * 5, 0, 12, hi, mid, lo);
+      g.beginPath(); g.moveTo(s * 0.2, 0); g.lineTo(s * 1.5, -5); g.lineTo(s * 3, -12.6); g.bezierCurveTo(s * 7.5, -9, s * 10.4, -3, s * 10, 2);
+      g.bezierCurveTo(s * 9.6, 7.4, s * 5, 11.4, s * 0.2, 12.4); g.closePath(); g.fill(); };
+    lobe(1, '#ffa040', '#ff5a00', '#b01c00'); lobe(-1, '#ffffa0', '#ffdc14', '#e08a00');
+    line(g, '#a83800', 1.1, [0.2, 1], [0.2, 11]);
+    poly(g, [[-1.8, -4], [1.8, -4], [0, 2.4]], '#3c0a00'); oval(g, 0, 1.6, 2.1, 2.6, core); oval(g, -0.6, 0.8, 0.8, 0.9, '#ffffff');
   };
 
   // bosses are the same creatures at three times the pixels, plated & crowned
@@ -195,11 +196,12 @@
 
   const baked = new Map();
   const memo = (key, make) => { let v = baked.get(key); if (!v) baked.set(key, v = make()); return v; };
-  const alienFrame = (sp, f) => memo('a' + sp + '_' + f, () => pixelBake(SPECIES[sp][2], f, GRID, 6));
+  const alienFrame = (sp, f, yell) => memo('a' + sp + '_' + f + (yell ? 'y' : ''), () => pixelBake((g, n) => SPECIES[sp][2](g, n, yell), f, GRID, 6));
   const whiteOf = (sp, f) => memo('w' + sp + '_' + f, () => {
     const s = alienFrame(sp, f), c = mk(s.width), g = c.getContext('2d');
     g.drawImage(s, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.width); return c; });
-  const FIN = {}; // class key → fin colour, filled once TYPE_COLORS is final
+  const CORE = '#3a78ff'; // no class: a blue core
+  const FIN = {}; // class key → core and fin colour, filled once TYPE_COLORS is final
   const shipFrame = (form, fin) => memo('s' + form + fin, () => pixelBake(shipSketch(form, fin), 0, 30, 6));
   const bossFrame = (sp, rank, f) => memo('b' + sp + '_' + rank + '_' + f, () => pixelBake(bossSketch(sp, rank), f, rank ? 60 : 44, 5));
 
@@ -215,7 +217,7 @@
     return null;
   }
   function spriteFor(id, f = 0) {
-    if (id >= 10 && id < 64) return shipFrame((id - 10) % 3, FIN[STARTER_KEYS[Math.floor((id - 10) / 3)]] || '#3a50ff');
+    if (id >= 10 && id < 64) return shipFrame((id - 10) % 3, FIN[STARTER_KEYS[Math.floor((id - 10) / 3)]] || CORE);
     const b = bossOf(id) || (id === 181 ? [15, 2] : null);
     return b ? bossFrame(b[0], b[1], f) : alienFrame(spOf(Math.max(100, id)), f);
   }
@@ -226,7 +228,7 @@
     poly(g, [[0, -h - 2], [w + 2, 0], [0, h + 2], [-w - 2, 0]], '#1e3cff'); poly(g, [[0, -h + 1], [w - 1, 0], [0, h - 1], [-w + 1, 0]], '#8ab8ff');
     oval(g, 0, 0, 3, 3, '#ffffff'); }, 0, 14, 4));
   const orb = big => memo('orb' + big, () => pixelBake(g => {
-    oval(g, 0, 0, 12.5, 12.5, lit(g, 0, 0, 12.5, '#ffd6ff', big ? '#ff2a6a' : '#d424d8', big ? '#5c0018' : '#4c0050')); oval(g, -4, -5, 3, 2.4, '#ffffff'); },
+    oval(g, 0, 0, 12.5, 12.5, lit(g, 0, 0, 12.5, '#ff9cff', big ? '#ff2a6a' : '#b41cb4', big ? '#5c0018' : '#4c0050')); oval(g, -4, -5, 3, 2.6, '#ffc8ff'); },
     0, big ? 24 : 14, 4));
   const BOOM = 7;
   const boom = f => memo('boom' + f, () => pixelBake(g => {
@@ -237,25 +239,27 @@
       oval(g, Math.cos(a) * r, Math.sin(a) * r, s, s, ['#fff3a0', '#ffb01e', '#ff5a00', '#c41400'][Math.floor(rnd() * 2 + u * 2.2)] || '#c41400'); }
   }, 0, 26, 4));
 
-  // the status font: a chunky 5×5 bitmap face
-  const FONT = { A: '0E 11 1F 11 11', B: '1E 11 1E 11 1E', C: '0F 10 10 10 0F', D: '1E 11 11 11 1E', E: '1F 10 1E 10 1F', F: '1F 10 1E 10 10',
-    G: '0F 10 13 11 0F', H: '11 11 1F 11 11', I: '0E 04 04 04 0E', J: '07 02 02 12 0C', K: '11 12 1C 12 11', L: '10 10 10 10 1F', M: '1B 15 15 11 11',
-    N: '19 15 15 13 11', O: '0E 11 11 11 0E', P: '1E 11 1E 10 10', Q: '0E 11 15 12 0D', R: '1E 11 1E 12 11', S: '0F 10 0E 01 1E', T: '1F 04 04 04 04',
-    U: '11 11 11 11 0E', V: '11 11 11 0A 04', W: '11 11 15 15 0A', X: '11 0A 04 0A 11', Y: '11 0A 04 04 04', Z: '1F 02 04 08 1F',
-    0: '0E 13 15 19 0E', 1: '0C 04 04 04 0E', 2: '1E 01 0E 10 1F', 3: '1E 01 0E 01 1E', 4: '12 12 1F 02 02', 5: '1F 10 1E 01 1E', 6: '0E 10 1E 11 0E',
-    7: '1F 01 02 04 04', 8: '0E 11 0E 11 0E', 9: '0E 11 0F 01 0E', '>': '08 0C 0E 0C 08', '<': '02 06 0E 06 02', '/': '01 02 04 08 10', '-': '00 00 0E 00 00' };
+  // the status font: a round, heavy bitmap face, two pixels to a stroke and
+  // seven tall. Each glyph is its width, then one hex row per pixel row.
+  const FONT = {}; ('A6 1E 33 33 3F 33 33 33|B6 3E 33 33 3E 33 33 3E|C6 1E 33 30 30 30 33 1E|D6 3E 33 33 33 33 33 3E|E6 1F 30 30 3E 30 30 1F|F6 1F 30 30 3E 30 30 30|'
+    + 'G6 1F 30 30 37 33 33 1F|H6 33 33 33 3F 33 33 33|I2 3 3 3 3 3 3 3|J6 3 3 3 3 33 33 1E|K6 33 33 36 3C 36 33 33|L6 30 30 30 30 30 30 1F|M8 FE DB DB DB DB DB DB|N6 3E 33 33 33 33 33 33|'
+    + 'O6 1E 33 33 33 33 33 1E|P6 3E 33 33 3E 30 30 30|Q6 1E 33 33 33 33 36 1B|R6 3E 33 33 3E 33 33 33|S6 1F 30 30 1E 3 3 3E|T6 3F C C C C C C|U6 33 33 33 33 33 33 1E|V6 33 33 33 33 33 1E C|'
+    + 'W8 DB DB DB DB DB DB 7F|X6 33 33 1E C 1E 33 33|Y6 33 33 33 1F 3 3 1E|Z6 3F 3 6 C 18 30 3F|06 1E 33 33 33 33 33 1E|14 6 E 6 6 6 6 F|26 3E 3 3 1E 30 30 3F|36 3E 3 3 1E 3 3 3E|'
+    + '46 33 33 33 1F 3 3 3|56 3F 30 30 3E 3 3 3E|66 1E 30 30 3E 33 33 1E|76 3F 3 6 C C C C|86 1E 33 33 1E 33 33 1E|96 1E 33 33 1F 3 3 1E|-4 0 0 0 F 0 0 0| 4 0 0 0 0 0 0 0')
+    .split('|').forEach(d => { const [h, ...rows] = [d.slice(0, 2), ...d.slice(3).split(' ')]; FONT[h[0]] = [+h[1], rows.map(r => parseInt(r, 16))]; });
+  const FONT_H = 7, glyph = ch => FONT[ch] || FONT[' '];
+  const textW = str => { let w = -1; for (const ch of str) w += glyph(ch)[0] + 1; return Math.max(1, w); };
   const textCache = new Map();
   function pixText(str, col) {
     const key = col + str; let c = textCache.get(key); if (c) return c;
     if (textCache.size > 240) textCache.clear(); // the score writes a new string per change
-    c = mk(Math.max(1, str.length * 6 - 1), 5); const g = c.getContext('2d'); g.fillStyle = col;
-    [...str].forEach((ch, i) => (FONT[ch] || '0 0 0 0 0').split(' ').forEach((h, y) => { const v = parseInt(h, 16);
-      for (let x = 0; x < 5; x++) if (v & (16 >> x)) g.fillRect(i * 6 + x, y, 1, 1); }));
+    c = mk(textW(str), FONT_H); const g = c.getContext('2d'); g.fillStyle = col; let at = 0;
+    for (const ch of str) { const [w, rows] = glyph(ch); rows.forEach((v, y) => { for (let x = 0; x < w; x++) if (v & (1 << (w - 1 - x))) g.fillRect(at + x, y, 1, 1); }); at += w + 1; }
     textCache.set(key, c); return c;
   }
   function say(str, x, y, px, col, align = 0) { // align: 0 left · 0.5 centre · 1 right
     const c = pixText(str, col), w = c.width * px;
-    ctx.imageSmoothingEnabled = false; ctx.drawImage(c, Math.round(x - w * align), Math.round(y), w, 5 * px); ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingEnabled = false; ctx.drawImage(c, Math.round(x - w * align), Math.round(y), w, FONT_H * px); ctx.imageSmoothingEnabled = true;
     return w;
   }
 
@@ -293,7 +297,7 @@
 
   // How many riders a line holds, and how far apart. A line that crosses
   // itself is a level crossing: with the wrong gap two riders meet there. So
-  // the gap is chosen (1.7 to 2.8 bodies) to thread every crossing, and
+  // the gap is chosen (2.3 to 4.2 bodies) to thread every crossing, and
   // riders are left out only when no gap can.
   function seatChain(T, want, D) {
     const near = []; // closest two riders `k/256` of the line apart ever come
@@ -303,9 +307,9 @@
     const apart = d => { const q = (d / T.L) % 1 * 256, k = q > 128 ? 256 - q : q, i = Math.floor(k); return near[i] + ((near[i + 1] ?? near[i]) - near[i]) * (k - i); };
     let best = [1, D * 2, 0];
     for (let n = want; n > 1; n--) {
-      const hi = Math.min(D * 2.8, T.L / n);
+      const hi = Math.min(D * 4.2, T.L / n);
       for (let s = 0; s <= 30; s++) {
-        const gap = hi - (hi - D * 1.7) * s / 30; if (gap < D * 1.6) break;
+        const gap = hi - (hi - D * 2.3) * s / 30; if (gap < D * 2.2) break;
         let m = 1e9; for (let k = 1; k < n && m > best[2]; k++) m = Math.min(m, apart(k * gap));
         if (m > best[2]) best = [n, gap, m];
       }
@@ -315,17 +319,17 @@
   }
 
   // PICTURES the aliens stand in (one letter = one rider)
-  const PICTURES = {
-    grin: ['..###..', '.#...#.', '#.#.#.#', '#.....#', '#.#.#.#', '.#.#.#.', '..###..'],
-    delta: ['#######', '.#...#.', '..#.#..', '...#...'],
-    saucer: ['..###..', '.#...#.', '#######', '.#.#.#.'],
-    anchor: ['...#...', '..#.#..', '...#...', '#..#..#', '.#.#.#.', '..###..'],
-    skull: ['.#####.', '#.....#', '#.#.#.#', '#..#..#', '.#####.', '..#.#..'],
-    arrows: ['#..#..#', '.#.#.#.', '..###..', '#..#..#', '.#.#.#.'],
+  const PICTURES = { // no two riders side by side: every picture is mostly sky
+    grin: ['.#...#.', '...#...', '#.....#', '.#...#.', '..#.#..'],
+    delta: ['#.#.#.#', '.#.#.#.', '..#.#..', '...#...'],
+    saucer: ['..#.#..', '.#.#.#.', '#.#.#.#', '.#...#.'],
+    anchor: ['...#...', '..#.#..', '...#...', '#..#..#', '.#...#.', '..#.#..'],
+    skull: ['..#.#..', '#.....#', '..#.#..', '#.....#', '.#.#.#.'],
+    arrows: ['...#...', '.#...#.', '#..#..#', '.#...#.', '#.....#'],
   };
   // stage → its species' formations, one per flight, in order
   const FLIGHTS = [
-    ['zigzag', 'eight'], ['rings', 'ellipse'],
+    ['ellipse', 'eight'], ['zigzag', 'rings'],
     ['block', 'snake'], ['ellipse', 'heart'],
     ['bricks', 'bowtie'], ['eight', 'rings'],
     ['grin', 'pretzel', 'block', 'eight'], ['tall8', 'horseshoe', 'ellipse', 'snake'],
@@ -336,16 +340,16 @@
     ['diamond', 'star', 'arrows', 'eight', 'clover', 'rings', 'bricks', 'heart'], ['grin', 'pretzel', 'wings', 'skull', 'snake', 'star', 'tall8', 'arrows'],
   ];
   const stageSlot = lvl => (regionIdx(lvl) * 2 + Math.min(1, stageIdx(lvl))) % FLIGHTS.length;
-  const alienSize = () => W < 560 ? Math.max(25, Math.min(31, W * 0.07)) : Math.min(38, Math.max(30, Math.min(W * 0.034, H * 0.047)));
+  const alienSize = () => W < 560 ? Math.max(23, Math.min(29, W * 0.064)) : Math.min(38, Math.max(30, Math.min(W * 0.034, H * 0.047)));
   function airspace() {
     const D = alienSize(), wide = Math.min(W - 28, H * 1.25);
     return { D, x0: (W - wide) / 2 + D / 2, x1: (W + wide) / 2 - D / 2, y0: SAFE_T + Math.max(112, H * 0.13) + D / 2, y1: H * (W < 560 ? 0.52 : 0.58) };
   }
   // → [{ path | slot…, off }] for one flight. Spacing is a floor, not a hope:
-  // a chain seats what its line holds at 1.7 bodies apart, and no more.
+  // a chain seats what its line holds at 2.3 bodies apart, and no more.
   function formation(kind, want, lvl) {
     const A = airspace(), D = A.D, cx = (A.x0 + A.x1) / 2, cy = (A.y0 + A.y1) / 2, rx = (A.x1 - A.x0) / 2, ry = (A.y1 - A.y0) / 2;
-    const v = Math.min(W, 820) * (0.27 + Math.min(0.13, regionIdx(lvl) * 0.016)), out = [];
+    const v = Math.min(W, 640) * (0.27 + Math.min(0.13, regionIdx(lvl) * 0.016)), out = [];
     const chain = (T, n, dir) => {
       const [seats, gap] = seatChain(T, n, D);
       n = seats;
@@ -354,12 +358,12 @@
       const r = Math.min((rx - D * 0.75) / 2, ry * 0.8);
       for (const s of [-1, 1]) chain(track(CURVES.ellipse, cx + s * Math.min(rx - r, r + D * 1.6), cy, r, r), Math.ceil(want / 2), s);
     } else if (kind === 'wings') {
-      const n = Math.min(Math.floor(want / 2), Math.floor((A.y1 - A.y0) / (D * 1.4)) + 1), sp = Math.min(D * 1.75, (A.y1 - A.y0) / (n - 1));
+      const n = Math.min(Math.floor(want / 2), Math.floor((A.y1 - A.y0) / (D * 1.7)) + 1), sp = Math.min(D * 2.3, (A.y1 - A.y0) / (n - 1));
       for (const s of [-1, 1]) for (let i = 0; i < n; i++) out.push({ m: 'wings', s, i, cx, y0: A.y0, sp, rx, n });
     } else if (kind === 'block' || kind === 'bricks' || PICTURES[kind]) {
       const pic = PICTURES[kind], cells = [];
-      const cols = pic ? pic[0].length : Math.max(4, Math.min(7, Math.floor((A.x1 - A.x0) * 0.72 / (D * 1.7)))), rows = pic ? pic.length : Math.ceil(want / cols);
-      const gx = Math.min(D * (pic ? 1.55 : 1.8), (A.x1 - A.x0) * 0.8 / Math.max(1, cols - 1)), gy = Math.min(D * 1.55, (A.y1 - A.y0) * 0.82 / Math.max(1, rows - 1));
+      const cols = pic ? pic[0].length : Math.max(4, Math.min(6, Math.floor((A.x1 - A.x0) * 0.8 / (D * 2.5)) + 1)), rows = pic ? pic.length : Math.ceil(want / cols);
+      const gx = Math.min(D * (pic ? 1.9 : 2.7), (A.x1 - A.x0) * 0.8 / Math.max(1, cols - 1)), gy = Math.min(D * (pic ? 1.9 : 2.3), (A.y1 - A.y0) * 0.82 / Math.max(1, rows - 1));
       for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
         if (pic ? pic[r][c] !== '#' : cells.length >= want) continue;
         cells.push([(c - (cols - 1) / 2) * gx + (kind === 'bricks' && r % 2 ? gx / 2 : 0), r * gy]);
@@ -412,7 +416,8 @@
     });
     return riders.length;
   }
-  const crew = lvl => Math.min(26, (W < 560 ? 18 : 20) + regionIdx(lvl)); // riders per line
+  const crew = lvl => (W < 560 ? 11 : 13) + Math.ceil(regionIdx(lvl) * 0.6); // aliens on screen: few, with room between them
+  const moreFlights = lvl => regionIdx(lvl) < 1 ? 0 : regionIdx(lvl) < 6 ? 1 : 2; // so the work comes as more waves, never a denser one
   const hull = (lvl, p) => Math.max(1, Math.round((0.9 + Math.floor((lvl - 1) / STAGES) * 0.5) * p.brickHp));
   function buildWave(lvl, p) {
     G.encounter = { family: 'junkyard', act: actIdx(lvl) + 1, actBeat: 'establish', t: 0, squads: [], attackSq: -1, flightN: 0 };
@@ -423,29 +428,31 @@
     const lvl = G.level, plan = FLIGHTS[stageSlot(lvl)];
     if (!G.encounter) G.encounter = { squads: [], attackSq: -1, t: 0, flightN: 0 };
     const n = G.encounter.flightN = (G.encounter.flightN || 0) + 1;
-    launch(plan[n % plan.length], stageSlot(lvl), crew(lvl) - (lvl <= 3 ? 3 : 0), hull(lvl, preset()), lvl, { reinf: true, rnd: roundRider ? 1 : 0 });
+    launch(plan[n % plan.length], stageSlot(lvl), crew(lvl) - (lvl <= 3 ? 2 : 0), hull(lvl, preset()), lvl, { reinf: true, rnd: roundRider ? 1 : 0 });
     G.fx = G.fy = 0; SFX.roar();
   }
 
   // ───────────────────────── DRAW HOOKS (render-only) ─────────────────────────
   const still = () => SETTINGS.reduceFlash;
   const stars = []; { let s = 4242; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
-    for (let i = 0; i < 64; i++) stars.push([r(), r(), r(), ['#ffffff', '#9aa0c8', '#5a8a6a', '#8a6a5a'][Math.floor(r() * 4)]]); }
+    for (let i = 0; i < 46; i++) stars.push([r(), r(), r(), ['#ffffff', '#9aa0c8', '#5a8a6a', '#8a6a5a'][Math.floor(r() * 4)]]); }
   function backdrop() {
     ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
     const t = still() ? 0 : G.time;
     for (const [x, y, z, c] of stars) {
       ctx.globalAlpha = 0.35 + z * 0.6; ctx.fillStyle = c;
-      const s = z > 0.8 ? 2 : 1.2; ctx.fillRect(x * W, (y * H + t * (4 + z * 22)) % H, s, s);
+      const s = z > 0.85 ? 1.6 : 1; ctx.fillRect(x * W, (y * H + t * (2 + z * 7)) % H, s, s);
     }
     ctx.globalAlpha = 1; return true;
   }
   const blasts = [], seen = new Map();
+  // mouth open: about to shoot, or just did (only the spook pod has a second face)
+  const yelling = br => br.sp === 1 && (G.time - (br.firedAt ?? -9) < 0.35 || G.telegraphs.some(t => t.br === br));
   function flyer(br, x, y) {
     if (br.sp == null) return false;
     const f = Math.floor((G.time * 7 + br.col * 0.6)) & 3, s = br.w * 1.12;
     ctx.imageSmoothingEnabled = false;
-    ctx.drawImage(alienFrame(br.sp, f), x - s / 2, y - s / 2, s, s);
+    ctx.drawImage(alienFrame(br.sp, f, yelling(br)), x - s / 2, y - s / 2, s, s);
     if (br.flash > 0.3) { ctx.globalAlpha = Math.min(0.95, br.flash); ctx.drawImage(whiteOf(br.sp, f), x - s / 2, y - s / 2, s, s); ctx.globalAlpha = 1; }
     ctx.imageSmoothingEnabled = true;
     if (br.maxHp > 1 && br.hp < br.maxHp) { // damage: a four-pixel green/red bar, like the gun gauge
@@ -466,12 +473,12 @@
     }
   }
   function pilot(x, y, s, o) {
-    const k = SETTINGS.starter, form = Math.max(0, Math.min(2, (G.starterLvl || 1) - 1)), img = shipFrame(form, FIN[k] || '#3a50ff');
-    const z = o.preview ? s * 1.2 : s * 0.6;
+    const k = SETTINGS.starter, form = Math.max(0, Math.min(2, (G.starterLvl || 1) - 1)), img = shipFrame(form, FIN[k] || CORE);
+    const z = o.preview ? s * 1.1 : s * 0.5;
     const fl = still() ? 0.8 : 0.65 + 0.35 * Math.abs(Math.sin(G.time * 31));
     ctx.save(); ctx.translate(Math.round(x), Math.round(y));
-    for (const [w, h, c] of [[0.24, 0.34, '#d42a00'], [0.17, 0.25, '#ff9a00'], [0.09, 0.15, '#fff6a0']]) {
-      ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(-z * w / 2, z * 0.33); ctx.lineTo(z * w / 2, z * 0.33); ctx.lineTo(0, z * (0.33 + h * fl)); ctx.fill();
+    for (const [w, h, c] of [[0.2, 0.22, '#d42a00'], [0.1, 0.12, '#fff6a0']]) { // a short lick of flame
+      ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(-z * w / 2, z * 0.4); ctx.lineTo(z * w / 2, z * 0.4); ctx.lineTo(0, z * (0.4 + h * fl)); ctx.fill();
     }
     if (o.mega) { ctx.strokeStyle = '#ffee44'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 0, z * 0.68, 0, 7); ctx.stroke(); }
     ctx.imageSmoothingEnabled = false; ctx.drawImage(img, -z / 2, -z / 2, z, z); ctx.imageSmoothingEnabled = true;
@@ -494,23 +501,26 @@
   }, 0, 20, 3));
   function enemyShot(s, kind, col, r) {
     if (s.orbit || s.feather) return false; // boss gadgets keep their own tells
-    const d = Math.max(11, r * 1.15); ctx.imageSmoothingEnabled = false;
+    const d = Math.max(13, r * 1.15); ctx.imageSmoothingEnabled = false;
     ctx.drawImage(orb(s.heavy || r > 16 ? 1 : 0), s.x - d / 2, s.y - d / 2, d, d); ctx.imageSmoothingEnabled = true; return true;
   }
-  const VIOLET = '#c43cff', GREEN = '#22e62a', GOLD = '#ffee22';
-  // the status strip: SCORE · WAVE · LIVES, the rule, and GUN TEMPERATURE
+  enemyShot.bare = true; // a plain round ball, no streak behind it
+  const VIOLET = '#b62ce6', RULE = '#7c1ca4', GREEN = '#22e62a', GOLD = '#ffee22';
+  // the status strip: SCORE · WAVE · LIVES · GUN TEMPERATURE over one violet
+  // rule. One line where there is room; a phone gives the gun its own line.
   function hud(BL) {
-    const px = W < 560 ? 2 : 3, x0 = BL.scoreX, x1 = BL.right, y1 = W < 560 ? 12 : 14, y2 = y1 + 8 * px;
-    ctx.fillStyle = '#000'; ctx.fillRect(0, -SAFE_T, W, SAFE_T + HUD_BAR_H); ctx.fillStyle = '#a81ee0'; ctx.fillRect(0, HUD_BAR_H - 2, W, 2);
-    const pair = (label, val, x, align) => { const lw = (label.length * 6 + 3) * px, w = lw + (val.length * 6 - 1) * px, l = x - w * align;
-      say(label, l, y1, px, VIOLET); say(val, l + lw, y1, px, GREEN); };
-    pair('SCORE', String(Math.floor(G.scoreShown)), x0, 0);
-    const wide = (label, val) => (label.length * 6 + 2 + val.length * 6) * px, score = String(Math.floor(G.scoreShown)), lives = String(Math.max(0, G.lives));
-    pair('WAVE', String(G.level), (x0 + wide('SCORE', score) + x1 - wide('LIVES', lives)) / 2, 0.5);
-    pair('LIVES', lives, x1, 1);
-    const hot = G.overheat > 0, lab = W < 400 ? 'GUN TEMP' : 'GUN TEMPERATURE', gx = x0 + say(lab, x0, y2, px, VIOLET) + 4 * px;
-    if (hot) say('OVERHEATED', gx, y2, px, Math.floor(G.time * 5) % 2 || still() ? GOLD : '#ff7a00');
-    else { const w = x1 - gx, k = Math.min(1, G.heat); ctx.fillStyle = GREEN; ctx.fillRect(gx, y2, w, 5 * px - 2); ctx.fillStyle = '#ff1c10'; ctx.fillRect(gx, y2, w * k, 5 * px - 2); }
+    const slim = W < 760, px = slim ? 1.5 : 2, x0 = BL.scoreX, x1 = BL.right, gap = 6 * px, y1 = slim ? 11 : 20, y2 = slim ? 32 : y1;
+    ctx.fillStyle = '#000'; ctx.fillRect(0, -SAFE_T, W, SAFE_T + HUD_BAR_H); ctx.fillStyle = RULE; ctx.fillRect(0, HUD_BAR_H - 2, W, 2);
+    const wide = (label, val) => (textW(label) + textW(val)) * px + gap;
+    const pair = (label, val, x) => { say(val, x + say(label, x, y1, px, VIOLET) + gap, y1, px, GREEN); };
+    const score = String(Math.floor(G.scoreShown)), wave = String(G.level), lives = String(Math.max(0, G.lives));
+    const sw = wide('SCORE', score), ww = wide('WAVE', wave), lw = wide('LIVES', lives), lab = 'GUN TEMPERATURE', gw = textW(lab) * px;
+    const bar = slim ? 0 : Math.min(150, (x1 - x0) * 0.16), gx = slim ? x0 : x1 - bar - gap - gw, end = slim ? x1 : gx - 26, livesX = end - lw;
+    pair('SCORE', score, x0); pair('WAVE', wave, (x0 + sw + livesX - ww) / 2); pair('LIVES', lives, livesX);
+    say(lab, gx, y2, px, VIOLET);
+    const bx = gx + gw + gap, w = x1 - bx, h = slim ? 4 : 5, by = y2 + (FONT_H * px - h) / 2;
+    if (G.overheat > 0) say('OVERHEATED', bx, y2, px, Math.floor(G.time * 5) % 2 || still() ? GOLD : '#ff7a00');
+    else { ctx.fillStyle = GREEN; ctx.fillRect(bx, by, w, h); ctx.fillStyle = '#ff1c10'; ctx.fillRect(bx, by, w * Math.min(1, G.heat), h); }
     return true;
   }
   function overlay() { // over the world, under the menus
@@ -529,7 +539,7 @@
     ctx.fillStyle = '#000'; ctx.fillRect(R.x, R.y, R.w, R.h);
     for (const [x, y, z, c] of stars) {
       ctx.globalAlpha = 0.35 + z * 0.6; ctx.fillStyle = c;
-      const s = z > 0.8 ? 2 : 1.2; ctx.fillRect(R.x + x * R.w, R.y + (y * h + T * (3 + z * 10)) % h, s, s);
+      const s = z > 0.85 ? 1.6 : 1; ctx.fillRect(R.x + x * R.w, R.y + (y * h + T * (3 + z * 10)) % h, s, s);
     }
     ctx.globalAlpha = 1; ctx.imageSmoothingEnabled = false;
     const n = Math.max(4, Math.min(7, Math.floor(R.w * 0.86 / (a * 1.7)))), gap = R.w * 0.86 / n, rows = h > a * 6 ? 3 : h > a * 4.2 ? 2 : 1;
@@ -539,7 +549,7 @@
     }
     const sx = cx + Math.sin(T * 0.7) * R.w * 0.16, sy = R.y + h - sh * 0.56, y0 = R.y + h * 0.2 + (rows - 1) * a * 1.55 + a * 0.8, run = sy - sh * 0.5 - y0;
     if (run > 12) for (let i = 0; i < 2; i++) { const k = (T * 1.1 + i * 0.5) % 1, s = sh * 0.3; ctx.drawImage(spark(Math.floor(T * 12) & 1), sx - s / 2, sy - sh * 0.5 - k * run - s / 2, s, s); }
-    ctx.drawImage(shipFrame(1, '#3a50ff'), sx - sh / 2, sy - sh / 2, sh, sh);
+    ctx.drawImage(shipFrame(0, CORE), sx - sh / 2, sy - sh / 2, sh, sh);
     ctx.restore();
   }
 
@@ -589,14 +599,14 @@
     spriteMaker: id => spriteFor(id), retainSpriteIds() {}, spriteCacheStats: () => ({ count: baked.size, decodedBytes: 0 }),
     // the original has none of these; the waves ARE the game here
     introMute: { has: k => MUTED.has(k) || (k === 'matchups' && !G.gauntlet && !G.finale) }, // one element per wave, never one that resists you: nothing to read until a boss
-    quietStages: true, fixedShip: true, bareShip: true, formationAt, buildWave, spawnFlight, flightPath,
+    quietStages: true, waveFire: 1.6, fixedShip: true, bareShip: true, formationAt, moreFlights, buildWave, spawnFlight, flightPath,
     art: { backdrop, alien: flyer, pilot, bolt, enemyShot, glaive, blade, hud, overlay }, cover,
   });
 
   if (SKIN.id !== ID) return;
   const EF = AF.elementFamilies;
   for (const t of Object.keys(EF.of)) TYPE_COLORS[t] = EF.fams[EF.of[t]].color;
-  for (const k of STARTER_KEYS) FIN[k] = k === 'normal' ? '#3a50ff' : TYPE_COLORS[k];
+  for (const k of STARTER_KEYS) FIN[k] = k === 'normal' ? CORE : TYPE_COLORS[k];
   PATHS.surge.name = 'CRESCENDO';
   applyLexicon([PATHS, STARTER_KIT, STACK_ITEMS, AFFINITIES, SECRET_UPGRADES, WEB_MERGES, WEB_BRIDGES, WEB_FUSIONS, WEB_APEXES, WEB_SATELLITES, CHEAT_ITEMS, MODES]);
   const jm = MODES.find(m => m.key === 'junkie');

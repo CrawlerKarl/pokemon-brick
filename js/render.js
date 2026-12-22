@@ -6093,7 +6093,7 @@ function drawProjectiles() {
     const ux = (s.vx || 0) / sp, uy = (s.vy || 1) / sp;
     ctx.save();
     const tail = s.tail || (s.heavy ? 34 : 24);
-    if (!litFire) {
+    if (!litFire && !(ownShot && ownShot.bare)) { // .bare: the skin's shots fly without a tracer
       const tailStartX = s.x - ux * Math.min(8, r * 0.3), tailStartY = s.y - uy * Math.min(8, r * 0.3);
       // Dark under-tracer + bright element tracer: small needles remain visible
       // over pale route skies, saturated boss arenas, and the player’s own FX.
