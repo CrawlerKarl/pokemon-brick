@@ -75,12 +75,16 @@ content zone to a single HERO card for the flight game (`junkie`):
 ranks, the vessel, the realm's Sovereign looming behind), ONE recipe line,
 the nine-realm journey strip, and the action row — `PLAY`, or `CONTINUE` +
 `NEW` when a checkpoint exists (CONTINUE still outranks the skin pill in
-tap order). Tapping the hero anywhere opens vessel selection in one step
+tap order). **PLAY IS ONE TAP TO THE FIGHT (owner, 2026-12-22: "when somebody presses
+play, it should take them right into the game")**: `quickPlay(mode)` (input.js)
+starts at once with the last vessel, oath and difficulty (a first visit gets
+the recommended vessel, unsworn). Vessel, difficulty and trials live behind the
+chip in the scene's corner (`L.pick`). Never put a screen between PLAY and the
+fight again. The chip opens vessel selection in one step
 (`openSetupFor`, input.js). BREAKER, BLASTER and the daily run (it IS a
 Breaker run) live in **THE VAULT** — a sheet (`vaultOpen`, `vaultLayout`,
 `drawVault`) opened by the small unlabelled four-plate key at the end of
-the utility row (`L.vault`); its cards open that game's setup exactly as
-the old doors did. Nothing about the two games themselves changed — only
+the utility row (`L.vault`); its cards start that game at once. Nothing about the two games themselves changed — only
 where they are reached from. Do NOT put them back on the home screen, or
 restore the three-door layout, without being asked. The edition pill
 (`skinPillRect`) toggles skins in the workshop and must stay clear of the
@@ -283,11 +287,16 @@ in a public GitHub repo are readable whatever the site does.
   orange star orbs (pickups are cut WISH STONES). **Five heroes only**
   (owner, same day: "only a few choices"): `SKIN.heroPicks` replaces the
   catalog, FLY SOLO and the guided view with one row of cards
-  (`setupLayout().picks`), one hero per element. The cast (hero, prince,
-  mentor, prodigy, time traveler) and the nine worlds follow the genre's
-  classic roles and arcs: raiders and a moon beast, the ice tyrant's forms, a
-  sealed demon king, androids, a berserker, the perfect clone, the otherworld,
-  the pink demon, a fused god. New copy or cast must fit its arc. Three rules for shared
+  (`setupLayout().picks`), one hero per element. The cast is wholly ours: KAIRO
+  the fire nomad, KUROGA the storm heir, MIDORO the grove elder, HARU the sea
+  child, TAKERU the hat-and-hammer pilgrim, and each one's ELEMENT grows on
+  them over three forms (wings, crowns, blossom, fins, stone). Never move a
+  design, a world or a line of story toward a known show's. **The edition
+  opens on its heroes and one tap on a hero starts the fight** (owner: "take me
+  straight to the screen", `landOnEdition`, chooser.js); difficulty, practice
+  and a saved journey are the bar under them. Figures share one painter for
+  front and back (`figure`, `p.back`) and one light (`lit`): tapered limbs,
+  form shade, lit edge, ki rim, all baked. Three rules for shared
   code: gate an AETHERFALL feature on `aetherRules()`, never
   `SKIN.id === 'aetherfall'`, unless it is truly that skin's own art; a skin
   that draws its own actors, worlds or effects does it through `skinArt(hook)`

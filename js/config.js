@@ -238,6 +238,12 @@ const PILOT_ARCHETYPES = [
 // no catalog behind it and no flying solo.
 function heroPicks() { return (typeof SKIN !== 'undefined' && SKIN.heroPicks) || null; }
 function recommendedPilot() { const list = heroPicks() || PILOT_ARCHETYPES; return (list.find(a => a.recommended) || list[0]).key; }
+// the vessel PLAY flies: the last one chosen, or the recommended one when
+// nothing playable is stored (an explicit FLY SOLO is respected)
+function quickStarter() {
+  if (SKIN.starterMon[SETTINGS.starter] && (!heroPicks() || heroPicks().some(p => p.key === SETTINGS.starter))) return SETTINGS.starter;
+  return heroPicks() || pilotFreshSession() ? recommendedPilot() : 'none';
+}
 function pilotFreshSession() {
   return !(typeof RUN_CKPT !== 'undefined' && RUN_CKPT)
     && (typeof DEX === 'undefined' || !DEX || DEX.size === 0);
@@ -344,10 +350,13 @@ function menuLayout() {
     resume = { x: text.x, y: by, w: text.w - nw - gap, h: bh };
     play = { x: text.x + text.w - nw, y: by, w: nw, h: bh };
   } else play = { x: text.x, y: by, w: text.w, h: bh };
+  // PLAY starts the fight at once (owner, 2026-12-22), so changing vessel and
+  // difficulty has its own chip in the corner of the scene
+  const pick = { x: dio.x + 8, y: dio.y + 8, w: Math.min(dio.w - 16, short ? 176 : 206), h: tapH };
   return {
     s: Math.max(0.72, Math.min(1, H / 760)), short, narrow, stacked, tight,
     pad, gap, headerY, headerH, titleY, titleSize, brand,
-    hero, dio, text, play, resume, vault, skin, dex, adv,
+    hero, dio, text, play, resume, pick, vault, skin, dex, adv,
     preview: dio, quick: play,
   };
 }
@@ -408,7 +417,7 @@ function setupLayout() {
   const gap = short ? 8 : 12;
   const safeT = typeof SAFE_T !== 'undefined' ? SAFE_T : 0;
   const safeB = typeof SAFE_B !== 'undefined' ? SAFE_B : 0;
-  const contentW = Math.min(W - gut * 2, twoCol ? 1180 : 600);
+  const contentW = Math.min(W - gut * 2, twoCol ? (heroPicks() && setupStep === 'pilot' ? Math.max(1180, W * 0.82) : 1180) : 600);
   const x0 = cx - contentW / 2;
   // header: BACK + mode name on one row; the step bar under it (portrait) or
   // at the row's right end (two-column)
@@ -443,7 +452,10 @@ function setupLayout() {
       const cardH = twoCol ? Math.max(tapH, Math.min(room, cardW * 1.9)) : Math.max(tapH, Math.min(cardW * 1.9, room * 0.34));
       const rowY = twoCol ? colTop + (room - cardH) / 2 : colBot - cardH;
       const hero = { x: x0, y: bodyTop, w: heroW, h: (twoCol ? bottom : rowY - gap) - bodyTop };
-      return { ...base, step: 'pilot', picks: true, hero, info: hero, none: null, next: bar,
+      // tapping a hero starts the fight; the bar holds a saved journey (when
+      // there is one) beside the door to difficulty and practice
+      const saved = typeof RUN_CKPT !== 'undefined' && !!RUN_CKPT;
+      return { ...base, step: 'pilot', picks: true, hero, info: hero, none: null, next: saved ? barSec : bar, resume: saved ? barPri : null,
         starter: i => ({ x: colX + i * (cardW + tg), y: rowY, w: cardW, h: cardH }) };
     }
     // AFT-023: the guided FIRST-SESSION view — four archetype cards in a 2×2
