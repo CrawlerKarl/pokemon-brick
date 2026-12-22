@@ -93,6 +93,8 @@ function adoptAetherfall(id, own) {
 //   actor(br, img)                         → the canvas to draw for an enemy
 //   pilot(x, y, size, {preview, atk, tilt, col, mega, dim})
 //   bolt(L) · enemyShot(s, kind, col, r, heading)   one projectile
+//   vista(realmIdx, rect, dim)             a world seen through a window (menus)
+//   flyer(id, x, y, size, t)               the hero in flight on a menu
 //   glaive(color) · drop(p)                baked canvas / one falling pickup
 //   alien(br, x, y)                        one free-flying enemy, whole body
 //   hud(BL)                                score, title and health in the top bar
