@@ -461,7 +461,8 @@ window.__BOT = {
     // deterministic, no gameRand) and then drafts from the dealt hand.
     if (G.forge && G.forge.step === 'menu') {
       const acts = typeof forgeActions === 'function' ? forgeActions() : [];
-      if (acts.length) { forgeChoose(acts[0].key); return; }
+      const mg = acts.find(a => a.name === 'MERGE'); // a ready merge is the pick a player builds toward
+      if (acts.length) { forgeChoose((mg || acts[0]).key); return; }
     }
     if (!G.upgradeChoices) {
       this.upgWaitT += 1 / 60;
@@ -470,7 +471,9 @@ window.__BOT = {
     }
     this.upgWaitT = 0;
     const cs = G.upgradeChoices;
-    let idx = 0;
+    let idx = cs.findIndex(c => c.webKind === 'merge');
+    if (idx >= 0) { pickUpgrade(idx); return; }
+    idx = 0;
     if (this.cfg.draft === 'spread') {
       let bestL = 1e9;
       for (let i = 0; i < cs.length; i++) {
@@ -647,6 +650,17 @@ function buildScenarios(quick) {
       for (let si = 0; si < 7; si++) S.push({
         name: 'E-path-' + p + (si ? '-S' + (si + 1) : ''), group: 'E',
         launch: { level: 15, mode: 'junkie', diff: 'normal', seed: 'BASE-P' + (si || ''), starter: 'fire', upg: p + ':4' },
+        simCap: 300,
+      });
+    }
+    // M — MERGES (js/merges.js): each early merge beside the SAME build
+    // without it, on realm 2's Sovereign and realm 4's. Informational: the
+    // clear rule still applies; read `plain` vs merge for how hard it lands.
+    const mergeBuilds = { scatter: 'arsenal:2,impact:2', chainbolt: 'arsenal:2,prism:2', bladering: 'bond:2,aegis:2' };
+    for (const [m, upg] of Object.entries(mergeBuilds)) for (const lvl of (process.env.BASE_MLEVELS || '6,12').split(',').map(Number)) for (const withIt of [0, 1]) for (let si = 0; si < 3; si++) {
+      S.push({
+        name: 'M-' + m + '-L' + lvl + (withIt ? '' : '-plain') + (si ? '-S' + (si + 1) : ''), group: 'M',
+        launch: { level: lvl, mode: 'junkie', diff: 'normal', seed: 'BASE-M-' + lvl + (si || ''), starter: 'fire', upg: upg + (withIt ? ',' + m : '') },
         simCap: 300,
       });
     }

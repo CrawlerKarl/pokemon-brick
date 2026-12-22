@@ -5,6 +5,36 @@ decisions. Newest entries first. Roadmap: `FULL_GAME_ROADMAP.md`.
 
 ---
 
+## 2026-12-22 — THE MERGES: three early weapons made from two
+
+Owner: play stops "world two or three… more of the same in the upgrades",
+wants "constant upgrades that are interesting and exciting", "look feel
+spectacular" while "super smooth on mobile".
+
+**What changed.** The first real transformation used to need the Final Form
+(realm 7+). Now two families at rank 2 merge into a new weapon, as early as
+the start of realm 2: SCATTER CANNON, CHAIN BOLT, BLADE RING (`js/merges.js`,
+`WEB_MERGES`). A merged pair counts as one family, so a slot opens and the
+build keeps growing. The 15 fusions open at Form II (about realm 4) instead
+of Form III. Saves are additive (schema v5 unchanged).
+
+**Measured** (autopilot, old game against new, three continuous journeys):
+first merge at stage 5 in all three, a second at stage 11 or 18 in two;
+plain mastery repeats 9/8/13 → 3/0/2; knockouts 1/1/5 → 2/0/0; journey time
+1595/1505/2336s → 1285/1463/1332s. Bot times are not human times. (Read
+before the health change below.)
+
+**Balance.** The stronger early weapons cut realm 4-6 ordinary stages by
+25-50% and dropped L18 under its band, so `mergeWaveMul` adds 20% to realm
+4-6 rank and file and two finales carry more work
+(`FINALE_WORK_MODE_RING.junkie`, realms 2 and 6; `RUSH_REV_RING.junkie` 3).
+Scatter also lost too much at range: the cone now stops widening at 340px
+and a far pellet does 30%.
+
+**Phone cost** (412×775, software canvas): merges add at most 0.2ms of draw
+and 0.35 painted screens a frame, no gradients, no blur. The physical Pixel
+is still unconfirmed.
+
 ## 2026-12-12 — MATCHUP MARKS, THE TOAST, RELIC DEPTH
 
 Owner, after the 60 FPS fix ("It's better"): make super-effective / weak hits more obvious, make the falling objects less flat, and find a less intrusive, more informative way for the pop-up info boxes.
