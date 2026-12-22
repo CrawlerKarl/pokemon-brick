@@ -349,11 +349,7 @@ fs.writeFileSync(path.join(out, 'package.json'), JSON.stringify({
   scripts: { serve: 'node serve.js' },
 }, null, 2) + '\n');
 fs.writeFileSync(path.join(out, '.nojekyll'), '');
-// the family password gate (Cloudflare Worker) travels with every release
-copy(path.join(root, 'cloud', 'gate.js'), path.join(out, 'gate', 'gate.js'));
-copy(path.join(root, 'cloud', 'wrangler.jsonc'), path.join(out, 'wrangler.jsonc'));
-copy(path.join(root, 'cloud', 'assetsignore'), path.join(out, '.assetsignore'));
-fs.writeFileSync(path.join(out, '.gitignore'), 'node_modules/\n.wrangler/\n.dev.vars\n');
+fs.writeFileSync(path.join(out, '.gitignore'), 'node_modules/\n');
 // AGENTS.md — tells any AI that opens the standalone repo that it is built
 // output. A hand-added copy would be wiped by the clean step above, so the
 // build writes it every release.
