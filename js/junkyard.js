@@ -205,8 +205,9 @@
 
   // unit id → species. Realm units walk the species list so every codex
   // entry is a real alien; realm r's ordinary stages fly 2r and 2r+1.
-  const spOf = id => id < 100 ? 0 : (((Math.floor(id / 100) - 1) * 2) + Math.floor(((id % 100) - 1) / 3)) % SPECIES.length;
+  const spOf = id => id < 100 ? 0 : (((Math.floor(id / 100) - 1) * 2) + Math.floor(Math.max(0, (id % 100) - 1) / 3)) % SPECIES.length;
   function bossOf(id) { // [species, rank] for sentinel / sovereign / mythic ids
+    if (id < 100) return null;
     const r = Math.floor(id / 100) - 1, u = id % 100;
     if (u === 80) return [(r * 2 + 1) % 18, 1];
     if (u === 81) return [(r * 2 + 7) % 18, 2];
