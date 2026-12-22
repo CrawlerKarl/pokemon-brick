@@ -234,9 +234,11 @@ function stripMarkedBlock(src, startMark, endMark, label) {
 
 // ---- build ----
 // dist-aetherfall/ doubles as the checkout of the public aetherfall repo:
-// clear everything EXCEPT .git so a rebuild is a clean commit, not a re-init
+// clear everything EXCEPT .git (so a rebuild is a clean commit, not a re-init)
+// and thunder-pass/, a separate game that lives only in that repo
+const KEEP = ['.git', 'thunder-pass'];
 if (fs.existsSync(out)) {
-  for (const e of fs.readdirSync(out)) if (e !== '.git') rmrf(path.join(out, e));
+  for (const e of fs.readdirSync(out)) if (!KEEP.includes(e)) rmrf(path.join(out, e));
 } else mkdirp(out);
 
 // 1) js/ — every module, transformed
