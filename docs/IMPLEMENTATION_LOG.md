@@ -5,6 +5,41 @@ decisions. Newest entries first. Roadmap: `FULL_GAME_ROADMAP.md`.
 
 ---
 
+## 2026-12-22 — THE MERGES: three early weapons made from two
+
+Owner: play stops "world two or three… more of the same in the upgrades",
+wants "constant upgrades that are interesting and exciting", "look feel
+spectacular" while "super smooth on mobile".
+
+**What changed.** The first real transformation used to need the Final Form
+(realm 7+). Now two families at rank 2 merge into a new weapon, as early as
+the start of realm 2: SCATTER CANNON, CHAIN BOLT, BLADE RING (`js/merges.js`,
+`WEB_MERGES`). A merged pair counts as one family, so a slot opens and the
+build keeps growing. The 15 fusions open at Form II (about realm 4) instead
+of Form III. Saves are additive (schema v5 unchanged).
+
+**Measured** (autopilot, old game against new, three continuous journeys;
+MATRIX_MERGES_REPORT, GREEN, 259 scenarios): first merge at stage 5 in all
+three (the first web node used to land at stage 16-17, or never); plain
+mastery repeats 9/8/13 → 2/0/7; knockouts 1/1/5 → 1/0/0; journey time
+1595/1505/2336s → 1182/1330/1514s. Bot times are not human times.
+
+**Still thin.** Only one of the three bot journeys took a second merge, and
+its next transformation after that came at stage 20-25: fusions are OPEN at
+Form II but still ask for three ranks in both paths, a capstone and often a
+bridge. If players feel a lull in realms 5-6, that recipe is the next lever.
+
+**Balance.** The stronger early weapons cut realm 4-6 ordinary stages by
+25-50% and dropped L18 under its band, so `mergeWaveMul` adds 20% to realm
+4-6 rank and file and two finales carry more work
+(`FINALE_WORK_MODE_RING.junkie`, realms 2 and 6; `RUSH_REV_RING.junkie` 3).
+Scatter also lost too much at range: the cone now stops widening at 340px
+and a far pellet does 30%.
+
+**Phone cost** (412×775, software canvas): merges add at most 0.2ms of draw
+and 0.35 painted screens a frame, no gradients, no blur. The physical Pixel
+is still unconfirmed.
+
 ## 2026-12-12 — MATCHUP MARKS, THE TOAST, RELIC DEPTH
 
 Owner, after the 60 FPS fix ("It's better"): make super-effective / weak hits more obvious, make the falling objects less flat, and find a less intrusive, more informative way for the pop-up info boxes.

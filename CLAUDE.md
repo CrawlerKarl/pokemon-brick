@@ -786,7 +786,7 @@ phone — flag anything only verifiable there.
   (`gainResonance`/`resKill`/`resBossDamage`/`resEvent`, state.js) —
   renewable `br.reinf`/crosser kills pay NOTHING (anti-farm, tested).
   **Since AFT-024 a completed level does NOT open a draft**: hands arrive
-  once per STAGE CLEAR and banked levels widen them instead. Hands 1–3 are CURATED
+  once per STAGE CLEAR and banked levels widen them instead. Hands 1–3 are CURATED (where `mergesOn()`, stage 2's hand is `mergeOpeningHand()` and the roller steers from there)
   (weapon trio → support trio → deepen-or-branch); later hands ride the
   roller under the FOUR-PATH CAP (`ownedPathN < 4` in rankedCont —
   grandfathered saves keep every owned path). THE AETHER FORGE
@@ -1034,7 +1034,8 @@ phone — flag anything only verifiable there.
   Gates read REAL state: `webForm()` = `G.starterLvl` (NO PARTNER's drone
   and Pikachu's region-5 Raichu included). A bridge needs Form II + one
   owned node each side. A FUSION (15 — every path pair exactly once; the
-  six former superskills kept their keys) needs Final Form + 3 ranks in
+  six former superskills kept their keys) needs Final Form (Form II where
+  `mergesOn()`) + 3 ranks in
   BOTH paths + a capstone in EITHER + the bridge (adjacent pairs) + a free
   slot — **MAX 2 FUSIONS PER RUN**. An APEX (warmachine/celestial) needs
   stage 24+, two compatible installed Fusions, nine ranks across its three
@@ -1063,7 +1064,7 @@ phone — flag anything only verifiable there.
   can't call meteors, fusion area damage passes `meta.noMega`. Classic
   stays ball-first (charge-released fusions fire on Mega activation there;
   wingmates intercept-only) and every mechanic reads `upgN(key)` at use
-  time so removal shuts it down cleanly. The map addresses all 50 nodes
+  time so removal shuts it down cleanly. The map addresses all 50 nodes (+3 merges)
   (`node`/`bridgeNode`/`fusionNode`/`apexNode`/`satNode` — render and
   hit-testing share the rects); locked fusions stay compact silhouettes
   until 2 ranks in both paths, connectors draw ONLY for owned/offered/
@@ -1471,6 +1472,32 @@ phone — flag anything only verifiable there.
   `bgGen` carries +100 in flight, so `ambientRecipe`'s stage reads 0 there
   (challenge weather never showed in flight); `FLIGHT_WEATHER` takes its
   stage from `G.level` instead.
+- **THE MERGES (owner, 2026-12-22: "it just gets to be more of the same in
+  the upgrades" · "constant upgrades that are interesting and exciting").**
+  Two weapon families at rank 2 become ONE new weapon: SCATTER CANNON
+  (VOLLEY + IMPACT, a cone, half damage per pellet near and 30% far), CHAIN
+  BOLT (VOLLEY + PRISM, bolts jump to two more targets), BLADE RING (RELIC +
+  AEGIS, orbiting blades that cut shots and strike). `WEB_MERGES` (data.js)
+  is the table, `js/merges.js` the whole weapon module (sim on top,
+  presentation below). Rules: (1) `mergesOn()` = AETHERFALL + junkie only —
+  every hook reads it, so pokemon, BREAKER and BLASTER are untouched.
+  (2) No form gate and no slot cost: a merged pair counts as ONE family in
+  `familySlotsUsed()`, so a new slot opens; one merge per family; a ready
+  merge is ALWAYS dealt (hand or Forge) and `recipePull` steers hands toward
+  the open recipe. (3) With merges on, the 15 fusions open at Form II
+  (`fusionForm()`, about realm 4); MAX 2 FUSIONS / MAX 1 APEX are unchanged.
+  (4) Secondary hits carry `meta.sub`: they never feed counters, meters,
+  echoes or relays, and only the centre pellet can intercept wide — more
+  pellets must never mean more procs. (5) The sim half never calls
+  `gameRand()`; the drawing half reads the sim and writes only `MFX`. All
+  merge art is baked (0.05-0.2ms and ≤0.35 painted screens a frame at a
+  phone); rungs and reduce-flash thin it, never the sim (suite-asserted).
+  (6) Taking one plays the merge show (`drawMergeProve`, the proving shot's
+  contract: frozen sim, tap skips). (7) Merged builds are priced by
+  `mergeWaveMul` (realms 4-6 ordinary HP ×1.2) and the `junkie` entries of
+  `FINALE_WORK_MODE_RING` (realms 2 and 6). A fourth merge is a table row,
+  a sim hook, a mount, a show and a baseline group-M pair (merge vs
+  `-plain`). Suite: 'MERGES'; gate scenes `merge-*`.
 - **REALM PLATES + JOURNEY REWARDS (the cinematic overhaul, 2026-12-15).**
   `js/realms.js` (`REALM_ART`, `RealmView`) draws a painted plate per realm
   (`art/aetherfall-production/realms/*.webp`, portrait + `-wide`) behind

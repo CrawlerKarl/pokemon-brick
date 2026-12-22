@@ -180,7 +180,7 @@ async function waitFor(evaluate, expr, timeoutMs, label, onPoll) {
 // dex-flavored string can never again reach an AETHERFALL player unnoticed.
 const VOCAB_SCAN = `(() => {
   const roots = { PATHS, STARTER_KIT, STACK_ITEMS, AFFINITIES, SECRET_UPGRADES,
-    WEB_BRIDGES, WEB_FUSIONS, WEB_APEXES, WEB_SATELLITES, CHEAT_ITEMS, MODES,
+    WEB_MERGES, WEB_BRIDGES, WEB_FUSIONS, WEB_APEXES, WEB_SATELLITES, CHEAT_ITEMS, MODES,
     SKIN_STRINGS: SKIN.strings };
   const BAD = /\\bMEGA\\b|pok[e\u00e9]mon|pok[e\u00e9]dex|pok[e\u00e9]ball/i;
   const leftover = []; const seen = new Set();
@@ -304,6 +304,17 @@ const SCENES = [
   // AFT-009R: the realm AETHER FORGE action menu
   { name: 'forge-menu', js: `DEV.launch({level:6,mode:'junkie',diff:'normal',seed:'SHOT',upg:'arsenal:2,impact:2'}); paused=false; G.freeze=0; G.starterLvl=2; for(let i=0;i<10;i++)update(1/60); G.reveal=null; G.state='upgrade'; G.stateT=1; G.clearedStage=2; G.upgradeChoices=null; G.forge={step:'menu'};`,
     expect: `G.state==='upgrade' && !!G.forge && forgeActions().length >= 1` },
+  // MERGES: the hand that offers one, its map node, and each weapon in play
+  { name: 'merge-hand', js: `upgradeTreeOpen=false; G.forge=null; DEV.launch({level:4,mode:'junkie',diff:'normal',seed:'SHOT'}); paused=false; G.freeze=0; for(let i=0;i<20;i++)update(1/60); G.path={};G.upg={};G.stacks={}; for(const k of ['arsenal','impact'])for(let i=0;i<2;i++)advancePath(k); G.upgradeChoices=null; rollUpgradeChoices(); G.state='upgrade'; G.stateT=1.5; draftSel=G.upgradeChoices.findIndex(c=>c.webKind==='merge');`,
+    expect: `G.state==='upgrade' && draftSel>=0 && G.upgradeChoices[draftSel].webKind==='merge'` },
+  { name: 'merge-map', js: `treeListMode=false; upgradeTreeOpen=true; treeSel={kind:'merge',mi:0,pi:0,ti:0};`,
+    expect: `upgradeTreeOpen && treeSel.kind==='merge'` },
+  { name: 'merge-scatter', js: `G.forge=null; upgradeTreeOpen=false; draftSel=null; DEV.launch({level:5,mode:'junkie',diff:'normal',seed:'SHOT',upg:'arsenal:3,impact:2,scatter'}); paused=false; G.freeze=0; G.lives=99; for(let i=0;i<150;i++){paused=false;G.freeze=0;G.heat=0;const b=G.bricks.find(q=>!q.dead&&!q.crosser);if(b)mouseX=b.bx+G.fx;if(i%4===0)fireAction(true);update(1/60);} G.lives=G.livesMax;`,
+    expect: `G.state==='play' && upgN('scatter')===1 && mergesOn()` },
+  { name: 'merge-chainbolt', js: `G.forge=null; upgradeTreeOpen=false; draftSel=null; DEV.launch({level:5,mode:'junkie',diff:'normal',seed:'SHOT',upg:'arsenal:2,prism:2,chainbolt'}); paused=false; G.freeze=0; G.lives=99; for(let i=0;i<150;i++){paused=false;G.freeze=0;G.heat=0;const b=G.bricks.find(q=>!q.dead&&!q.crosser);if(b)mouseX=b.bx+G.fx;if(i%4===0)fireAction(true);update(1/60);} G.lives=G.livesMax;`,
+    expect: `G.state==='play' && upgN('chainbolt')===1 && mergesOn()` },
+  { name: 'merge-bladering', js: `G.forge=null; upgradeTreeOpen=false; draftSel=null; DEV.launch({level:5,mode:'junkie',diff:'normal',seed:'SHOT',upg:'bond:2,aegis:2,bladering'}); paused=false; G.freeze=0; G.lives=99; for(let i=0;i<200;i++){paused=false;G.freeze=0;G.heat=0;const b=G.bricks.find(q=>!q.dead&&!q.crosser);if(b)mouseX=b.bx+G.fx;if(i%4===0)fireAction(true);update(1/60);} G.lives=G.livesMax;`,
+    expect: `G.state==='play' && upgN('bladering')===1 && mergesOn()` },
   // AFT-022 F3: LAST in the list — it flips leftHanded, and the per-viewport
   // prep resets it before the next viewport's sweep begins
   { name: 'left-handed-combat', js: `SETTINGS.leftHanded=true; upgradeTreeOpen=false; advOpen=false; DEV.launch({level:2,mode:'junkie',diff:'normal',seed:'SHOT'}); paused=false; G.freeze=0; for(let i=0;i<60;i++)update(1/60); G.combo=5;`,
