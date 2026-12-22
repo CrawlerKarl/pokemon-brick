@@ -9640,6 +9640,27 @@ window.requestAnimationFrame = function () { return 0; };
     for (const k of copy) walk(K[k], k);
     if (hits.length) throw new Error(hits.slice(0, 4).join(' | '));
   });
+  test('HERO PICKS: a skin with a short cast shows only that cast — every card on screen and tappable, a stray starter falls back, other editions keep the catalog', async () => {
+    const realSkin = SKIN, w0 = W, h0 = H, page0 = menuPage, step0 = setupStep, st0 = SETTINGS.starter, mode0 = SETTINGS.mode;
+    try {
+      assert(!heroPicks() && !(setupStep = 'pilot', setupLayout()).picks, 'the loaded edition must keep its own hero screen');
+      SKIN = SKINS.kistorm;
+      const picks = heroPicks();
+      assert(picks.length === 5 && picks.every(p => STARTER_KEYS.includes(p.key) && p.tag), 'KI STORM casts five heroes');
+      assert(new Set(picks.map(p => SKIN.elementFamilies.of[p.key])).size === 5, 'one hero per element');
+      for (const [w, h] of [[412, 775], [320, 568], [390, 844], [667, 375], [820, 1180], [1280, 800]]) {
+        forceViewport(w, h);
+        const L = (setupStep = 'pilot', setupLayout()), rects = [L.back, L.hero, L.next, ...picks.map((_, i) => L.starter(i))];
+        assert(L.picks && !L.none && !L.browse, 'no solo flight and no catalog behind the cast');
+        rects.forEach((r, i) => {
+          assert(r.x >= 0 && r.y >= 0 && r.x + r.w <= W + 0.5 && r.y + r.h <= H + 0.5 && r.w >= 44 && r.h >= 44, 'control ' + i + ' at ' + w + 'x' + h);
+          for (const d of rects.slice(i + 1)) assert(r.x + r.w <= d.x + 0.5 || d.x + d.w <= r.x + 0.5 || r.y + r.h <= d.y + 0.5 || d.y + d.h <= r.y + 0.5, 'controls overlap at ' + w + 'x' + h);
+        });
+      }
+      SETTINGS.starter = 'bug'; openSetupFor('junkie');
+      assert(SETTINGS.starter === recommendedPilot(), 'a hero outside the cast must fall back to the recommended one');
+    } finally { SKIN = realSkin; menuPage = page0; setupStep = step0; SETTINGS.starter = st0; SETTINGS.mode = mode0; saveSettings(); forceViewport(w0, h0); }
+  });
   test('SKIN CHOOSER: every edition has a card on screen, covers paint, a pick saves it, and a reskin\'s wording never renames another edition', async () => {
     const w0 = W, h0 = H, page0 = menuPage, state0 = G.state, real = gameRand; let draws = 0;
     try {

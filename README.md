@@ -122,7 +122,7 @@ sometimes doesn't fire — trigger manually with
 | `aetherart.js` | **Procedural unit renderer (v2)**: 99 BESPOKE painters — 54 creature lines, 18 class vessels, 9 sentinels, 18 bosses — over a shared part library, finished by a universal cel-shade → rim-light → sticker-outline pipeline; deterministic, bake-once cache, `getSprite` contract, zero network |
 | `kiart.js` | **KI STORM figures**: one jointed martial-artist drawing kit (heads, hair, builds, outfits, six poses, two idle steps) baked per fighter into cached canvases |
 | `kiworld.js` | KI STORM worlds and effects: nine baked backdrops, auras, beams, enemy ki, the thrown disc, pickups; exported as `KiArt.hooks` for `SKIN.art` |
-| `kistorm.js` | **The KI STORM edition**: AETHERFALL's rules under an original martial-arts cast (18 heroes, 54 enemy lines, 18 bosses), techniques, copy and screen-voice rules |
+| `kistorm.js` | **The KI STORM edition**: AETHERFALL's rules under an original martial-arts cast (five playable heroes, 54 enemy lines, 18 bosses, story arcs), techniques, copy and screen-voice rules |
 | `chooser.js` | **The skin chooser**: the first screen of a fresh visit, one painted card per edition |
 | `scenery.js` | Per-region prerendered backgrounds (`drawScene[...]` — iconic towns), starfield, ambient weather |
 | `merges.js` | **The three early merged weapons** (AETHERFALL flight game): Scatter Cannon, Chain Bolt, Blade Ring — sim hooks, baked art, ship mounts and the merge show. The recipe table (`WEB_MERGES`) lives in `data.js`. Loaded after `cinematic.js` |

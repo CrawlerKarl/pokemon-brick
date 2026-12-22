@@ -238,7 +238,7 @@ const SCENES = [
   // the guided first-session view, the full grid, and the oath row with
   // the UNSWORN chip all ride the fitted-label containment contract now.
   { name: 'vessel-select-guided', js: `G.state='menu'; advOpen=false; trialOpen=false; menuPage='setup'; setupStep='pilot'; pilotBrowseAll=false; window.__dex0=new Set(DEX); DEX.clear(); window.__ck0=RUN_CKPT; RUN_CKPT=null; SETTINGS.starter='fire';`,
-    expect: `G.state==='menu' && menuPage==='setup' && setupLayout().simple===true` },
+    expect: `G.state==='menu' && menuPage==='setup' && (heroPicks() ? setupLayout().picks : setupLayout().simple)===true` },
   { name: 'vessel-select-grid', js: `pilotBrowseAll=true; SETTINGS.starter='fire';`,
     expect: `G.state==='menu' && setupStep==='pilot' && !setupLayout().simple` },
   { name: 'challenge-oath', js: `setupStep='difficulty'; SETTINGS.affinity=null; if(window.__ck0!==undefined)RUN_CKPT=window.__ck0; if(window.__dex0)for(const id of window.__dex0)DEX.add(id); pilotBrowseAll=false;`,
