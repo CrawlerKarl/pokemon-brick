@@ -10590,7 +10590,7 @@ function drawPilotSetup(L, mode) {
     // a short cast: one row of tall portraits, each with its part in the story
     heroPicks().forEach((A, i) => {
       const r = L.starter(i), col = TYPE_COLORS[A.key], sel = SETTINGS.starter === A.key, hov = !IS_TOUCH && inRect(mouseX, lastMouseY, r);
-      const roomy = r.h >= 96, nameY = r.y + r.h - (roomy ? L.tab ? 30 : 27 : 11), sp = Math.min(r.w * 1.3, nameY - r.y - (L.tab ? 16 : 8));
+      const roomy = r.h >= 96, nameY = r.y + r.h - (roomy ? L.tab ? 30 : 27 : 11), sp = Math.min(r.w * 1.3, nameY - r.y - (L.tab ? 18 : 8));
       uiPanel(r.x, r.y, r.w, r.h, { r: 12, accent: sel ? col : null, sel, lift: sel || hov, soft: !sel && !hov,
         fill: sel ? mixHex(col, '#070b1e', 0.78) : undefined, bar: sel ? 'top' : null });
       uiPressGlow(r, 12, uiHit(r, 12));
@@ -10600,7 +10600,7 @@ function drawPilotSetup(L, mode) {
       ctx.restore();
       drawFamBadge(ctx, A.key, r.x + 11, r.y + 12, 6.5, 0);
       const name = roster.find(x => x.key === A.key).label, ns = r.w > 100 ? 15 : L.tab ? 9.5 : 11.5; // sets of heroes bring longer names: they may take two lines
-      if (L.tab && roomy) fitLabelWrap(name, r.x + r.w / 2, nameY - 2, { maxW: r.w - 6, min: Math.min(ns, 9), size: ns, weight: 900, color: UI.ink, maxLines: 2 });
+      if (L.tab && roomy) fitLabelWrap(name, r.x + r.w / 2, nameY - (/ /.test(name) ? 8 : 2), { maxW: r.w - 4, min: 8, size: name.length > 9 && !/ /.test(name) ? 8.2 : ns, weight: 900, color: UI.ink, maxLines: 2 });
       else fitLabel(name, r.x + r.w / 2, nameY, { maxW: r.w - 6, min: 8, size: ns, weight: 900, color: UI.ink });
       if (roomy) fitLabel(A.tag, r.x + r.w / 2, r.y + r.h - 11, { maxW: r.w - 6, min: 8, size: r.w > 100 ? 11 : 9, weight: 700, color: sel ? col : UI.sub });
     });
