@@ -235,21 +235,6 @@ loads ships automatically; a new heavy NON-runtime folder needs an
 `--exclude` in the workflow. Live at https://crawlerkarl.github.io/pokemon-brick/. The user tests on a real
 phone — flag anything only verifiable there.
 
-**The PRIVATE family site (owner, 2026-12-22: "just going to be me and for
-family… make a password for the site").** AETHERFALL is also served by a
-Cloudflare Worker that asks for ONE shared password before any file is sent.
-`cloud/` is its source (`gate.js`, `wrangler.jsonc`, `assetsignore`);
-`build-dist` copies it into every release, so never edit it in the aetherfall
-repo and never release without it. Publishing is unchanged — build-dist, commit
-to aetherfall `main`, push — and Cloudflare's Git build (`npx wrangler deploy`)
-serves it. Rules: the password lives ONLY in the Worker secret
-`SITE_PASSWORD` (never in a repo, a log or a chat; unset = nothing is served;
-changing it signs everyone out); the sign-in page must never answer 200, or
-sw.js would cache it as the game; `html_handling` stays `"none"` (its redirects
-break the service worker's navigations); the manifest link keeps
-`crossorigin="use-credentials"`, or the phone cannot install the game. Files
-in a public GitHub repo are readable whatever the site does.
-
 ## Design invariants (don't regress without being asked)
 - **Skins are labels/art over one engine — internal keys NEVER change.**
   Type keys, mode/preset keys, path/stack/web keys, scene keys,
