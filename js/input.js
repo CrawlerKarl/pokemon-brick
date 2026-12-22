@@ -1901,6 +1901,9 @@ function onPress(x, y) {
       if (setupStep === 'pilot') {
         const roster = heroPicks() || skinStarters();
         if (L.resume && inRect(x, y, L.resume)) { resumeRun(); SFX.uiLaunch(); return; }
+        if (L.tab) for (let i = 0; i < SKIN.pickTabs.names.length; i++) {
+          if (inRect(x, y, L.tab(i))) { if (i !== SKIN.pickTabs.at) SKIN.pickTabs.choose(i); SFX.uiToggle(); return; }
+        }
         // AFT-023 first-session view: archetype cards + the BROWSE ALL door
         if (L.simple) {
           for (let i = 0; i < PILOT_ARCHETYPES.length; i++) {
@@ -1911,7 +1914,7 @@ function onPress(x, y) {
           for (let i = 0; i < roster.length; i++) {
             if (inRect(x, y, L.starter(i))) {
               SETTINGS.starter = roster[i].key; saveSettings();
-              if (L.picks) quickPlay(SETTINGS.mode); // a short cast: the pick IS the launch
+              if (SKIN.quickPicks) quickPlay(SETTINGS.mode); // a short cast: the pick IS the launch
               else SFX.uiSelect();
               return;
             }
@@ -2323,7 +2326,7 @@ function primaryAction() {
     if (!advOpen && !trialOpen && !vaultOpen) {
       if (menuPage === 'skins') { SFX.uiSelect(); closeSkinChooser(); return; }
       if (menuPage === 'setup') {
-        if (setupStep === 'pilot' && heroPicks()) quickPlay(SETTINGS.mode);
+        if (setupStep === 'pilot' && SKIN.quickPicks) quickPlay(SETTINGS.mode);
         else if (setupStep === 'pilot') setupStep = 'difficulty';
         else resetRun();
       } else {

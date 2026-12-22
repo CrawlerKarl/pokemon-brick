@@ -369,7 +369,7 @@
   const revealTag = (lvl, kind) => 'THREAT RATING ' + Math.round(POWER[Math.min(8, Math.floor((lvl - 1) / 3))] * ({ sentinels: 0.4, legendary: 1, mythic: 1.6 }[kind] || 2.5)).toLocaleString('en-US');
 
   const KS = adoptAetherfall('kistorm', {
-    revealTag, heroPicks: Object.keys(CAST).map((key, i) => ({ key, tag: CAST[key][0], recommended: !i })),
+    revealTag, quickPicks: true, heroPicks: Object.keys(CAST).map((key, i) => ({ key, tag: CAST[key][0], recommended: !i })),
     affinities: false, actorScale: 1.18, relicDrops: true, art: KiArt.hooks, cover: KiArt.cover, spriteMaker: KiArt.spriteMaker, spriteClassify: null, retainSpriteIds: null, spriteCacheStats: KiArt.stats,
     classes, disciplines, starterMon, names, gens, habitatPacks, finaleProfiles, stageTitles, regionIntros, stageFlavor, encounterObjectives, stageObjectiveSets, conditionNames,
     typeNames: Object.fromEntries(Object.entries(AF.typeNames).map(([k, n]) => [k, k === 'flying' ? 'WIND' : k === 'steel' ? 'IRON' : n])),

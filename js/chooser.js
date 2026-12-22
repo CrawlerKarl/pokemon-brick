@@ -32,7 +32,7 @@ function closeSkinChooser() { skinChooserSeen(true); landOnEdition(); }
 // where one tap starts the fight; the others open on their title
 function landOnEdition() {
   menuPage = 'modes';
-  if (heroPicks()) openSetupFor('junkie');
+  if (SKIN.quickPicks) openSetupFor('junkie');
 }
 function pickSkin(id) {
   if (!SKINS[id]) return;
@@ -123,4 +123,4 @@ SKINS.aetherfall.cover = (() => {
 })();
 
 if (skinChooserDue()) openSkinChooser();
-else if (heroPicks() && !window.__SUITE && !new URLSearchParams(location.search).has('dev')) landOnEdition();
+else if (SKIN.quickPicks && !window.__SUITE && !new URLSearchParams(location.search).has('dev')) landOnEdition();

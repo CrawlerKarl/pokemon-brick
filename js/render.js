@@ -6093,7 +6093,7 @@ function drawProjectiles() {
     const ux = (s.vx || 0) / sp, uy = (s.vy || 1) / sp;
     ctx.save();
     const tail = s.tail || (s.heavy ? 34 : 24);
-    if (!litFire) {
+    if (!litFire && !(ownShot && ownShot.bare)) { // .bare: the skin's shots fly without a tracer
       const tailStartX = s.x - ux * Math.min(8, r * 0.3), tailStartY = s.y - uy * Math.min(8, r * 0.3);
       // Dark under-tracer + bright element tracer: small needles remain visible
       // over pale route skies, saturated boss arenas, and the player’s own FX.
@@ -10436,12 +10436,12 @@ function drawSetupHeader(L, mode) {
     maxW: L.twoCol ? Math.max(80, L.stepBar.x - W / 2) * 2 - 24 : W - 2 * (L.back.x + L.back.w + 8) });
   // the two-segment step bar + its caption
   const sb = L.stepBar, sg = 6, segW = (sb.w - sg) / 2;
-  if (!L.picks) for (let i = 0; i < 2; i++) {
+  if (!SKIN.quickPicks) for (let i = 0; i < 2; i++) {
     roundRect(sb.x + i * (segW + sg), sb.y, segW, sb.h, sb.h / 2);
     ctx.fillStyle = i < step ? mode.accent : 'rgba(255,255,255,0.1)'; ctx.fill();
   }
   // (the two-segment bar above already says which step this is)
-  const cap = L.picks ? 'TAP A ' + SKIN.strings.partnerWord + ' TO START' : step === 1 ? 'CHOOSE YOUR ' + SKIN.strings.partnerWord : 'CHOOSE YOUR CHALLENGE';
+  const cap = SKIN.quickPicks && L.picks ? 'TAP A ' + SKIN.strings.partnerWord + ' TO START' : step === 1 ? 'CHOOSE YOUR ' + SKIN.strings.partnerWord : 'CHOOSE YOUR CHALLENGE';
   if (L.twoCol) fitLabel(cap, sb.x + sb.w, sb.y - 11, { size: 9.5, min: 8, weight: 800, color: UI.sub, maxW: sb.w + 60, align: 'right' });
   else fitLabel(cap, W / 2, L.sectionY, { size: L.short ? 10 : 11.5, min: 8.5, weight: 800, color: UI.ink, maxW: L.contentW });
 }
@@ -10594,10 +10594,17 @@ function drawPilotSetup(L, mode) {
   drawVesselHero(L.hero, shown, { neutral: true, effect: true, evo: W >= 560 }); // phones: fewer words
   const roster = skinStarters();
   if (L.picks) {
+    if (L.tab) SKIN.pickTabs.names.forEach((n, i) => {
+      const r = L.tab(i), on = i === SKIN.pickTabs.at, col = SKIN.pickTabs.colors[i];
+      uiPanel(r.x, r.y, r.w, r.h, { r: 10, accent: on ? col : null, sel: on, soft: !on, fill: on ? mixHex(col, '#070b1e', 0.76) : undefined, bar: on ? 'top' : null });
+      uiPressGlow(r, 10, uiHit(r, 10));
+      if (on) uiSelRing('setup-tab', r, 10, col);
+      fitLabelWrap(n, r.x + r.w / 2, r.y + r.h / 2, { maxW: r.w - 8, min: 8, size: r.w > 120 ? 11 : 9, weight: 800, color: on ? UI.ink : UI.sub, maxLines: 2 });
+    });
     // a short cast: one row of tall portraits, each with its part in the story
     heroPicks().forEach((A, i) => {
       const r = L.starter(i), col = TYPE_COLORS[A.key], sel = shown === A.key, hov = !IS_TOUCH && inRect(mouseX, lastMouseY, r);
-      const roomy = r.h >= 96, nameY = r.y + r.h - (roomy ? 27 : 11), sp = Math.min(r.w * 1.3, nameY - r.y - 8);
+      const roomy = r.h >= 96, nameY = r.y + r.h - (roomy ? L.tab ? 30 : 27 : 11), sp = Math.min(r.w * 1.3, nameY - r.y - (L.tab ? 18 : 8));
       uiPanel(r.x, r.y, r.w, r.h, { r: 12, accent: sel ? col : null, sel, lift: sel || hov, soft: !sel && !hov,
         fill: sel ? mixHex(col, '#070b1e', 0.78) : undefined, bar: sel ? 'top' : null });
       uiPressGlow(r, 12, uiHit(r, 12));
@@ -10606,7 +10613,9 @@ function drawPilotSetup(L, mode) {
       drawAffinityVessel(SKIN.starterMon[A.key].ids[0], r.x + r.w / 2, r.y + 5 + sp / 2, sp, true);
       ctx.restore();
       drawFamBadge(ctx, A.key, r.x + 11, r.y + 12, 6.5, 0);
-      fitLabel(roster.find(x => x.key === A.key).label, r.x + r.w / 2, nameY, { maxW: r.w - 6, min: 8, size: r.w > 100 ? 15 : 11.5, weight: 900, color: UI.ink });
+      const name = roster.find(x => x.key === A.key).label, ns = r.w > 100 ? 15 : L.tab ? 9.5 : 11.5; // sets of heroes bring longer names: they may take two lines
+      if (L.tab && roomy) fitLabelWrap(name, r.x + r.w / 2, nameY - (/ /.test(name) ? 8 : 2), { maxW: r.w - 4, min: 8, size: r.w < 100 && name.length > 9 && !/ /.test(name) ? 8.2 : ns, weight: 900, color: UI.ink, maxLines: 2 });
+      else fitLabel(name, r.x + r.w / 2, nameY, { maxW: r.w - 6, min: 8, size: ns, weight: 900, color: UI.ink });
       if (roomy) fitLabel(A.tag, r.x + r.w / 2, r.y + r.h - 11, { maxW: r.w - 6, min: 8, size: r.w > 100 ? 11 : 9, weight: 700, color: sel ? col : UI.sub });
     });
   } else if (L.simple) {
@@ -10654,7 +10663,7 @@ function drawPilotSetup(L, mode) {
     uiButton(r, junk ? 'FLY SOLO' : 'NO ' + SKIN.strings.partnerWord, { accent: sel ? UI.ink : UI.sub, size: 12 });
     if (sel) { roundRect(r.x, r.y, r.w, r.h, 12); ctx.lineWidth = 1.8; ctx.strokeStyle = UI.ink; ctx.stroke(); }
   }
-  if (L.picks) {
+  if (SKIN.quickPicks) {
     if (L.resume) uiButton(L.resume, '▶  CONTINUE', { primary: true, accent: mode.accent, size: 15, sub: L.resume.h >= 50 ? genFor(RUN_CKPT.lvl).name : null });
     uiButton(L.next, L.resume ? 'DIFFICULTY' : 'DIFFICULTY  ·  ' + DIFFICULTY_UI[SETTINGS.preset].name, { accent: UI.sub, size: 12.5 });
     return;
