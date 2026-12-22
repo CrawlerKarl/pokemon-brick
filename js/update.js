@@ -7889,7 +7889,7 @@ function update(dt) {
     // wave and roughly twice as often, with a bigger warning-line budget
     const blaster = G.mode !== 'classic';
     if (blaster) { // classic is calm: static bricks never fire — only the ball threatens them
-      const waveFire = SKIN.waveFire && G.mode === 'junkie' && !G.finale && !G.gauntlet ? SKIN.waveFire : 1;
+      const waveFire = SKIN.waveFire && G.mode === 'junkie' && !G.finale && !G.gauntlet ? SKIN.waveFire(G.level) : 1;
       G.enemyShotCD -= dt * ts;
       if (G.enemyShotCD <= 0) {
         G.enemyShotCD = G.mode === 'junkie'

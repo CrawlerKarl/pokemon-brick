@@ -10580,10 +10580,17 @@ function drawPilotSetup(L, mode) {
   drawVesselHero(L.hero, SETTINGS.starter, { neutral: true, effect: true, evo: W >= 560 }); // phones: fewer words
   const roster = skinStarters();
   if (L.picks) {
+    if (L.tab) SKIN.pickTabs.names.forEach((n, i) => {
+      const r = L.tab(i), on = i === SKIN.pickTabs.at, col = SKIN.pickTabs.colors[i];
+      uiPanel(r.x, r.y, r.w, r.h, { r: 10, accent: on ? col : null, sel: on, soft: !on, fill: on ? mixHex(col, '#070b1e', 0.76) : undefined, bar: on ? 'top' : null });
+      uiPressGlow(r, 10, uiHit(r, 10));
+      if (on) uiSelRing('setup-tab', r, 10, col);
+      fitLabelWrap(n, r.x + r.w / 2, r.y + r.h / 2, { maxW: r.w - 8, min: 8, size: r.w > 120 ? 11 : 9, weight: 800, color: on ? UI.ink : UI.sub, maxLines: 2 });
+    });
     // a short cast: one row of tall portraits, each with its part in the story
     heroPicks().forEach((A, i) => {
       const r = L.starter(i), col = TYPE_COLORS[A.key], sel = SETTINGS.starter === A.key, hov = !IS_TOUCH && inRect(mouseX, lastMouseY, r);
-      const roomy = r.h >= 96, nameY = r.y + r.h - (roomy ? 27 : 11), sp = Math.min(r.w * 1.3, nameY - r.y - 8);
+      const roomy = r.h >= 96, nameY = r.y + r.h - (roomy ? L.tab ? 30 : 27 : 11), sp = Math.min(r.w * 1.3, nameY - r.y - (L.tab ? 16 : 8));
       uiPanel(r.x, r.y, r.w, r.h, { r: 12, accent: sel ? col : null, sel, lift: sel || hov, soft: !sel && !hov,
         fill: sel ? mixHex(col, '#070b1e', 0.78) : undefined, bar: sel ? 'top' : null });
       uiPressGlow(r, 12, uiHit(r, 12));
@@ -10592,7 +10599,9 @@ function drawPilotSetup(L, mode) {
       drawAffinityVessel(SKIN.starterMon[A.key].ids[0], r.x + r.w / 2, r.y + 5 + sp / 2, sp, true);
       ctx.restore();
       drawFamBadge(ctx, A.key, r.x + 11, r.y + 12, 6.5, 0);
-      fitLabel(roster.find(x => x.key === A.key).label, r.x + r.w / 2, nameY, { maxW: r.w - 6, min: 8, size: r.w > 100 ? 15 : 11.5, weight: 900, color: UI.ink });
+      const name = roster.find(x => x.key === A.key).label, ns = r.w > 100 ? 15 : L.tab ? 9.5 : 11.5; // sets of heroes bring longer names: they may take two lines
+      if (L.tab && roomy) fitLabelWrap(name, r.x + r.w / 2, nameY - 2, { maxW: r.w - 6, min: Math.min(ns, 9), size: ns, weight: 900, color: UI.ink, maxLines: 2 });
+      else fitLabel(name, r.x + r.w / 2, nameY, { maxW: r.w - 6, min: 8, size: ns, weight: 900, color: UI.ink });
       if (roomy) fitLabel(A.tag, r.x + r.w / 2, r.y + r.h - 11, { maxW: r.w - 6, min: 8, size: r.w > 100 ? 11 : 9, weight: 700, color: sel ? col : UI.sub });
     });
   } else if (L.simple) {
