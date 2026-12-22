@@ -3012,7 +3012,7 @@ function drawBricks() {
   lifeBuildWindup();
   const living = livingArtOn(), lifeShadowOn = living && effectsLevel() < 2;
   if (living) lifePrepass(); else lifePreMap.clear();
-  const ownActor = skinArt('actor'), ownFlyer = skinArt('flyer');
+  const ownActor = skinArt('actor'), ownAlien = skinArt('alien');
   for (const br of G.bricks) {
     if (br.dead || br.dormant) continue;
     let x = br.bx + G.fx;
@@ -3055,7 +3055,7 @@ function drawBricks() {
     // Divers and once-dived (bare) blocks shattered their box too: NOTHING
     // attacks or flies as a full framed brick.
     if (bareMon(br)) {
-      if (ownFlyer && ownFlyer(br, x, y)) continue;
+      if (ownAlien && ownAlien(br, x, y)) continue;
       let img2 = getSprite(br.poke.id, br.shiny);
       if (ownActor) img2 = ownActor(br, img2) || img2;
       ctx.save();

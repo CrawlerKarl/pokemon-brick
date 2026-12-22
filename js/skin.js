@@ -94,7 +94,7 @@ function adoptAetherfall(id, own) {
 //   pilot(x, y, size, {preview, atk, tilt, col, mega, dim})
 //   bolt(L) · enemyShot(s, kind, col, r, heading)   one projectile
 //   glaive(color) · drop(p)                baked canvas / one falling pickup
-//   flyer(br, x, y)                        one free-flying enemy, whole body
+//   alien(br, x, y)                        one free-flying enemy, whole body
 //   hud(BL)                                score, title and health in the top bar
 //   overlay()                              over the world and HUD, under menus
 //

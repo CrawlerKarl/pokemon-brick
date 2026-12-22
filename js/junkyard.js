@@ -568,7 +568,7 @@
     // the original has none of these; the waves ARE the game here
     introMute: { has: k => MUTED.has(k) || (k === 'matchups' && !G.gauntlet && !G.finale) }, // one element per wave, never one that resists you: nothing to read until a boss
     quietStages: true, fixedShip: true, bareShip: true, formationAt, buildWave, spawnFlight, flightPath,
-    art: { backdrop, flyer, pilot, bolt, enemyShot, glaive, blade, hud, overlay },
+    art: { backdrop, alien: flyer, pilot, bolt, enemyShot, glaive, blade, hud, overlay },
   });
 
   if (SKIN.id !== ID) return;
