@@ -274,6 +274,15 @@ phone — flag anything only verifiable there.
   memoised). Figures are bakes from `KiArt.frame(id, …)`: no per-frame path
   drawing, no `gameRand`. `node tools/run-suite.js --scenes kistorm` runs
   that edition's phone scenes and storms alone.
+- **The game opens on the SKIN CHOOSER (owner, 2026-12-22: "I want it to be
+  a first option on the public site to choose the skin").** `js/chooser.js`:
+  `menuPage === 'skins'`, one card per `SKINS` entry, first thing on every
+  fresh visit (once per tab, `sessionStorage`), and again from the edition
+  pill. A `?skin=` link, `?dev`, the suite and automation skip it; `?skins`
+  forces it. Each edition brings `tag`, `accent` and `cover(rect, t, barH)`;
+  a cover runs under ANY skin, so it may not read `SKIN`. Adding an edition
+  to `SKINS` adds its card. `SCREEN_VOICE.raw` keeps one edition's wording
+  rules from renaming another's card.
 - **No shared UI may hardcode a type WORD.** Type keys stay engine keys, but
   every player-facing rendering goes through `typeLabel(t)` and `typeWord()`
   (data.js) so a skin can rename the whole lexicon — AETHERFALL's 18 ASPECTS

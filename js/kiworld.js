@@ -155,7 +155,7 @@
     const key = [r, st, menu ? 1 : 0, W, H].join();
     let cv = plates.get(key); if (cv) return cv;
     if (plates.size >= 3) plates.delete(plates.keys().next().value);
-    const wd = W + PAD * 2, k = Math.min(DPR || 1, 1.5, Math.sqrt(2.4e6 / (wd * H))), G0 = SKIN.gens[r], hz = H * 0.66;
+    const wd = W + PAD * 2, k = Math.min(DPR || 1, 1.5, Math.sqrt(2.4e6 / (wd * H))), G0 = SKINS.kistorm.gens[r], hz = H * 0.66;
     cv = mk(Math.ceil(wd * k), Math.ceil(H * k), q => {
       q.scale(k, k); q.fillStyle = vgrad(q, 0, hz, [[0, G0.sky[0]], [0.55, G0.sky[1]], [1, G0.sky[2]]]); q.fillRect(0, 0, wd, H);
       PAINT[r](q, wd, H, H / 100, hz, G0, st);
@@ -332,6 +332,14 @@
     ctx.drawImage(auraFrame(FORM_AURA[1], step, true), x - z * 0.46, y + z * 0.5 - z * 1.2, z * 0.92, z * 1.27);
     ctx.drawImage(frame(id > 0 ? id : 0, false, 'blast', step, 256), x - z / 2, y - z / 2, z, z); return true;
   }
+  function cover(R, t, barH) { // the skin chooser's card: a hero powering up over the mesa
+    vista(0, R, 0);
+    const s = Math.min((R.h - barH) * 0.98, R.w * 0.62), y = R.y + (R.h - barH) * 0.56, bob = SETTINGS.reduceFlash ? 0 : Math.sin(t * 1.8) * 3;
+    const foe = Math.min(s * 0.42, 74);
+    for (const [i, id] of [101, 107, 113].entries()) ctx.drawImage(frame(id, false, 'idle', 0, 160), R.x + R.w * (0.06 + i * 0.15), R.y + (R.h - barH) * (0.12 + (i % 2) * 0.2) - bob, foe, foe);
+    flyer(SKINS.kistorm.starterMon.electric.ids[1], R.x + R.w * 0.73, y + bob, s, t);
+  }
+  KiArt.cover = cover;
   KiArt.hooks = { vista, flyer, backdrop, actor: KiArt.actor, pilot, bolt, enemyShot, glaive, drop };
   KiArt.plate = plate;
 })();

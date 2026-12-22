@@ -512,6 +512,7 @@ window.addEventListener('keydown', e => {
     else if (trialOpen) trialOpen = false;
     else if (advOpen) { advOpen = false; saveSettings(); }
     else if (vaultOpen) vaultOpen = false;
+    else if (G.state === 'menu' && menuPage === 'skins') closeSkinChooser();
     else if (cheatOpen) cheatOpen = false;
     else if (G.state === 'menu' && menuPage === 'setup') {
       if (setupStep === 'difficulty') setupStep = 'pilot';
@@ -1879,6 +1880,7 @@ function onPress(x, y) {
       return;
     }
     // PAGE 2 — two clear decisions: all partners first, then challenge.
+    if (menuPage === 'skins') { skinChooserTap(x, y); return; }
     if (menuPage === 'setup') {
       const L = setupLayout();
       if (inRect(x, y, L.back)) {
@@ -1955,7 +1957,7 @@ function onPress(x, y) {
     // CONTINUE outranks the skin pill: a return-player tap in any overlap
     // zone must resume the journey, never silently flip skins + reload
     if (L.resume && inRect(x, y, L.resume)) { resumeRun(); SFX.uiLaunch(); return; }
-    if (skinPillRect && inRect(x, y, skinPillRect)) { SFX.uiToggle(); toggleSkin(); return; }
+    if (skinPillRect && inRect(x, y, skinPillRect)) { SFX.uiOpen(); openSkinChooser(); return; }
     if (inRect(x, y, L.vault)) { vaultOpen = true; SFX.uiOpen(); return; }
     if (inRect(x, y, dexBtnGeom())) { G.state = 'dex'; dexScroll = 0; dexTab = 'grid'; dossierDetail = null; SFX.uiOpen(); return; }
     if (inRect(x, y, L.adv)) { advOpen = true; SFX.uiOpen(); return; }
@@ -2295,6 +2297,7 @@ function primaryAction() {
   // keyboard walks the two menu pages: mode select → setup → start
   if (G.state === 'menu') {
     if (!advOpen && !trialOpen && !vaultOpen) {
+      if (menuPage === 'skins') { SFX.uiSelect(); closeSkinChooser(); return; }
       if (menuPage === 'setup') {
         if (setupStep === 'pilot') setupStep = 'difficulty';
         else resetRun();

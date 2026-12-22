@@ -521,6 +521,28 @@
     }
   }
 
+  // the edition's card in the skin chooser. Runs under ANY skin: never reads SKIN.
+  function cover(R, t, barH) {
+    const h = R.h - barH, T = still() ? 0 : t, cx = R.x + R.w / 2;
+    const a = Math.max(20, Math.min(h * 0.24, R.w * 0.11, 46)), sh = Math.max(30, Math.min(h * 0.32, 66));
+    ctx.save();
+    ctx.fillStyle = '#000'; ctx.fillRect(R.x, R.y, R.w, R.h);
+    for (const [x, y, z, c] of stars) {
+      ctx.globalAlpha = 0.35 + z * 0.6; ctx.fillStyle = c;
+      const s = z > 0.8 ? 2 : 1.2; ctx.fillRect(R.x + x * R.w, R.y + (y * h + T * (3 + z * 10)) % h, s, s);
+    }
+    ctx.globalAlpha = 1; ctx.imageSmoothingEnabled = false;
+    const n = Math.max(4, Math.min(7, Math.floor(R.w * 0.86 / (a * 1.7)))), gap = R.w * 0.86 / n, rows = h > a * 6 ? 3 : h > a * 4.2 ? 2 : 1;
+    for (let r = 0; r < rows; r++) for (let i = 0; i < n; i++) {
+      const x = cx + (i - (n - 1) / 2) * gap + Math.sin(T * 0.9 + r * 1.3) * gap * 0.22, y = R.y + h * 0.2 + r * a * 1.55 + Math.sin(T * 1.4 + i * 0.8) * a * 0.2;
+      ctx.drawImage(alienFrame(r * 3 % SPECIES.length, Math.floor(T * 7 + i * 0.6) & 3), x - a / 2, y - a / 2, a, a);
+    }
+    const sx = cx + Math.sin(T * 0.7) * R.w * 0.16, sy = R.y + h - sh * 0.56, y0 = R.y + h * 0.2 + (rows - 1) * a * 1.55 + a * 0.8, run = sy - sh * 0.5 - y0;
+    if (run > 12) for (let i = 0; i < 2; i++) { const k = (T * 1.1 + i * 0.5) % 1, s = sh * 0.3; ctx.drawImage(spark(Math.floor(T * 12) & 1), sx - s / 2, sy - sh * 0.5 - k * run - s / 2, s, s); }
+    ctx.drawImage(shipFrame(1, '#3a50ff'), sx - sh / 2, sy - sh / 2, sh, sh);
+    ctx.restore();
+  }
+
   // ───────────────────────── SKIN ─────────────────────────
   const AF = SKINS.aetherfall;
   const ZONES = ['GREEN DRIFT', 'RUST BELT', 'JAW NEBULA', 'WEBWORKS', 'SCRAP RING', 'MOTHLIGHT', 'HOWLING DARK', 'COLD LANTERNS', 'GOLDEN WRECK'];
@@ -568,7 +590,7 @@
     // the original has none of these; the waves ARE the game here
     introMute: { has: k => MUTED.has(k) || (k === 'matchups' && !G.gauntlet && !G.finale) }, // one element per wave, never one that resists you: nothing to read until a boss
     quietStages: true, fixedShip: true, bareShip: true, formationAt, buildWave, spawnFlight, flightPath,
-    art: { backdrop, alien: flyer, pilot, bolt, enemyShot, glaive, blade, hud, overlay },
+    art: { backdrop, alien: flyer, pilot, bolt, enemyShot, glaive, blade, hud, overlay }, cover,
   });
 
   if (SKIN.id !== ID) return;
