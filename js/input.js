@@ -798,7 +798,7 @@ function upgradeLayout() {
     const route = rows ? { x: F.x, y: body.y + bodyH, w: F.w, h: routeH, rows, rowH: RH, cols: false, inset: true } : null;
     const meta = { x: F.x, y: sBot - railH, w: F.w, h: railH, inset: true };
     const cr = sTop - 6 - regionTop;
-    const compare = SKIN.id==='aetherfall' && G.mode==='junkie' && pilotInfo().id>0 && cr-ctxH>=99
+    const compare = aetherRules() && G.mode==='junkie' && pilotInfo().id>0 && cr-ctxH>=99
       ? {x:F.x,y:regionTop+ctxH,w:F.w,h:cr-ctxH} : null;
     return { stacked, short, n, forgeMenu, head, bar, reroll, confirm, tree, card, map: null, mode: 'keys', keys: true,
       show, hero, body, route, meta,
