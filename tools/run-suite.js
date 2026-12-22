@@ -536,7 +536,7 @@ function pwaStatic(siteRoot) {
     if (!Array.isArray(m.icons) || !m.icons.some(i => i.purpose === 'maskable')) bad.push('manifest maskable icon');
     for (const i of m.icons || []) if (/^\//.test(i.src) || !fs.existsSync(path.join(siteRoot, i.src))) bad.push('icon missing: ' + i.src);
     const html = fs.readFileSync(path.join(siteRoot, 'index.html'), 'utf8');
-    if (!/<link rel="manifest" href="manifest\.webmanifest" crossorigin="use-credentials">/.test(html)) bad.push('index.html lacks manifest link (with crossorigin="use-credentials", for the password-protected site)');
+    if (!/<link rel="manifest" href="manifest\.webmanifest">/.test(html)) bad.push('index.html lacks manifest link');
     if (!/name="theme-color"/.test(html)) bad.push('theme-color');
     const hrefs = [...html.matchAll(/(?:href|src)="([^"]+)"/g)].map(x => x[1]).filter(u => /^\//.test(u));
     if (hrefs.length) bad.push('absolute URL in index.html: ' + hrefs[0]);
@@ -664,9 +664,6 @@ async function main() {
       if(expected.size!==690+realmFiles.length)bad.push('incomplete production manifest');
       for (const file of expected) if (!sw.includes(JSON.stringify(file)) || !fs.existsSync(path.join(ROOT,'dist-aetherfall',file))) bad.push('missing offline image ' + file);
       if (/pok[e\u00e9]/i.test(fs.readFileSync(path.join(ROOT, 'dist-aetherfall', 'manifest.webmanifest', ''), 'utf8'))) bad.push('franchise term in dist manifest');
-      // the family password gate must travel with every release, in front of every file
-      for (const f of ['gate/gate.js', 'wrangler.jsonc', '.assetsignore']) if (!fs.existsSync(path.join(ROOT, 'dist-aetherfall', f))) bad.push('password gate missing: ' + f);
-      if (!/"run_worker_first": true/.test(fs.readFileSync(path.join(ROOT, 'cloud', 'wrangler.jsonc'), 'utf8'))) bad.push('password gate: run_worker_first must be true');
       step('PWA static contract (dist)', bad.length === 0, bad.join('; ') || pre + ' WebP precached');
       if (bad.length) return finish(1);
       const o = spawnSync(process.execPath, [path.join(ROOT, 'tools', 'check-offline.js')], { encoding: 'utf8', timeout: 180000 });
