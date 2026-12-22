@@ -349,7 +349,11 @@ fs.writeFileSync(path.join(out, 'package.json'), JSON.stringify({
   scripts: { serve: 'node serve.js' },
 }, null, 2) + '\n');
 fs.writeFileSync(path.join(out, '.nojekyll'), '');
-fs.writeFileSync(path.join(out, '.gitignore'), 'node_modules/\n');
+// the family password gate (Cloudflare Worker) travels with every release
+copy(path.join(root, 'cloud', 'gate.js'), path.join(out, 'gate', 'gate.js'));
+copy(path.join(root, 'cloud', 'wrangler.jsonc'), path.join(out, 'wrangler.jsonc'));
+copy(path.join(root, 'cloud', 'assetsignore'), path.join(out, '.assetsignore'));
+fs.writeFileSync(path.join(out, '.gitignore'), 'node_modules/\n.wrangler/\n.dev.vars\n');
 // AGENTS.md — tells any AI that opens the standalone repo that it is built
 // output. A hand-added copy would be wiped by the clean step above, so the
 // build writes it every release.
@@ -363,7 +367,7 @@ overwrites anything changed here.
 - Make every change in the workshop repo, on a branch, through a pull request.
   Read its AGENTS.md first.
 - Releases are rebuilt there and copied here only with Karl's go-ahead.
-- Do not push to this repo's main branch: it deploys the public game.
+- Do not push to this repo's main branch: it deploys the game.
 `);
 fs.writeFileSync(path.join(out, 'README.md'), `# AETHERFALL
 
@@ -377,6 +381,10 @@ engine:
 - **STARFIGHTER** — the flagship flight shooter: your vessel IS the pilot.
 - **BREAKER** — a calm, pure brick-breaker. The ball is the only weapon.
 - **BLASTER** — ball-less wall clearing with a piercing charge shot.
+
+The site opens on a choice of editions: **AETHERFALL**, or **KI STORM**, the
+same campaign retold as a flying martial-arts tournament with its own cast,
+worlds and techniques.
 
 Finished a realm or nine? **SOVEREIGN RUSH** (in the Trial picker) strings
 all nine realm finales into one timed run and keeps your best time.

@@ -235,6 +235,21 @@ loads ships automatically; a new heavy NON-runtime folder needs an
 `--exclude` in the workflow. Live at https://crawlerkarl.github.io/pokemon-brick/. The user tests on a real
 phone — flag anything only verifiable there.
 
+**The PRIVATE family site (owner, 2026-12-22: "just going to be me and for
+family… make a password for the site").** AETHERFALL is also served by a
+Cloudflare Worker that asks for ONE shared password before any file is sent.
+`cloud/` is its source (`gate.js`, `wrangler.jsonc`, `assetsignore`);
+`build-dist` copies it into every release, so never edit it in the aetherfall
+repo and never release without it. Publishing is unchanged — build-dist, commit
+to aetherfall `main`, push — and Cloudflare's Git build (`npx wrangler deploy`)
+serves it. Rules: the password lives ONLY in the Worker secret
+`SITE_PASSWORD` (never in a repo, a log or a chat; unset = nothing is served;
+changing it signs everyone out); the sign-in page must never answer 200, or
+sw.js would cache it as the game; `html_handling` stays `"none"` (its redirects
+break the service worker's navigations); the manifest link keeps
+`crossorigin="use-credentials"`, or the phone cannot install the game. Files
+in a public GitHub repo are readable whatever the site does.
+
 ## Design invariants (don't regress without being asked)
 - **Skins are labels/art over one engine — internal keys NEVER change.**
   Type keys, mode/preset keys, path/stack/web keys, scene keys,
@@ -258,6 +273,38 @@ phone — flag anything only verifiable there.
   draft offers (`activeSatellites()`); web topology and the MAX-2-FUSION
   / MAX-1-APEX caps are untouched. The edition pill on the home screen
   is the toggle (render writes `skinPillRect`, input reads it).
+- **KI STORM is a third edition on AETHERFALL's rules (owner, 2026-12-22:
+  "re-sign to Dragon Ball Z… change language and upgrades and looking").**
+  `adoptAetherfall('kistorm', own)` (skin.js) takes every rule, id, type and
+  number from AETHERFALL; `js/kistorm.js` may change ONLY names, copy, colours
+  and art (suite test 'KI STORM' compares every number and engine key). It is
+  a fighting-anime HOMAGE with an ORIGINAL cast: the game is public, so never
+  add a real character, technique, place or emblem from any show, and no
+  orange star orbs (pickups are cut WISH STONES). **Five heroes only**
+  (owner, same day: "only a few choices"): `SKIN.heroPicks` replaces the
+  catalog, FLY SOLO and the guided view with one row of cards
+  (`setupLayout().picks`), one hero per element. The cast (hero, prince,
+  mentor, prodigy, time traveler) and the nine worlds follow the genre's
+  classic roles and arcs: raiders and a moon beast, the ice tyrant's forms, a
+  sealed demon king, androids, a berserker, the perfect clone, the otherworld,
+  the pink demon, a fused god. New copy or cast must fit its arc. Three rules for shared
+  code: gate an AETHERFALL feature on `aetherRules()`, never
+  `SKIN.id === 'aetherfall'`, unless it is truly that skin's own art; a skin
+  that draws its own actors, worlds or effects does it through `skinArt(hook)`
+  (documented in skin.js); and leftover shared phrases are reworded by the
+  `COMMON` list through `installScreenVoice` (every canvas string passes it,
+  memoised). Figures are bakes from `KiArt.frame(id, …)`: no per-frame path
+  drawing, no `gameRand`. `node tools/run-suite.js --scenes kistorm` runs
+  that edition's phone scenes and storms alone.
+- **The game opens on the SKIN CHOOSER (owner, 2026-12-22: "I want it to be
+  a first option on the public site to choose the skin").** `js/chooser.js`:
+  `menuPage === 'skins'`, one card per `SKINS` entry, first thing on every
+  fresh visit (once per tab, `sessionStorage`), and again from the edition
+  pill. A `?skin=` link, `?dev`, the suite and automation skip it; `?skins`
+  forces it. Each edition brings `tag`, `accent` and `cover(rect, t, barH)`;
+  a cover runs under ANY skin, so it may not read `SKIN`. Adding an edition
+  to `SKINS` adds its card. `SCREEN_VOICE.raw` keeps one edition's wording
+  rules from renaming another's card.
 - **No shared UI may hardcode a type WORD.** Type keys stay engine keys, but
   every player-facing rendering goes through `typeLabel(t)` and `typeWord()`
   (data.js) so a skin can rename the whole lexicon — AETHERFALL's 18 ASPECTS
@@ -597,7 +644,7 @@ phone — flag anything only verifiable there.
   heat). Past ~1.4s the barrel OVERCHARGES (heat outpaces cooling). The
   FIRE pad must always name the current point in that arc (% → RESONANT!
   → RELEASE! → OVERCHARGE). **Heat fairness is a tested invariant:**
-  sustained spam overheats in the 5–10s band on Normal (7.6s today) and a
+  sustained spam overheats in the 5–10s band on Normal (~9.2s since 2026-12-16) and a
   fire-rate upgrade may only ever make that band KINDER.
 - **Boss desperation channels are data-driven (M4) — all NINE finale
   legendaries AND all NINE mythicals carry the template.** The
@@ -682,7 +729,7 @@ phone — flag anything only verifiable there.
   and `weaponScale()` == `settingsScale()` — nothing hostile or cinematic
   may EVER scale player projectiles or charge. Touch charge credits from
   the PRESS (`TOUCH_CHARGE_HOLD_MS` promotion back-credits the hold), full
-  charge lands at 1.10s on every input and frame rate, and pause/
+  charge lands at 0.85s in flight (1.10s in BLASTER) on every input and frame rate, and pause/
   visibility-loss DISARM a held charge (`inputNow()`, input.js).
 - **Finale/boss work is MEASURED, not guessed (AFT-021).** `sovereignHp()`
   (state.js) composes `FINALE_WORK[region]` × `FINALE_WORK_MODE[mode]` —
@@ -786,7 +833,7 @@ phone — flag anything only verifiable there.
   (`gainResonance`/`resKill`/`resBossDamage`/`resEvent`, state.js) —
   renewable `br.reinf`/crosser kills pay NOTHING (anti-farm, tested).
   **Since AFT-024 a completed level does NOT open a draft**: hands arrive
-  once per STAGE CLEAR and banked levels widen them instead. Hands 1–3 are CURATED
+  once per STAGE CLEAR and banked levels widen them instead. Hands 1–3 are CURATED (where `mergesOn()`, stage 2's hand is `mergeOpeningHand()` and the roller steers from there)
   (weapon trio → support trio → deepen-or-branch); later hands ride the
   roller under the FOUR-PATH CAP (`ownedPathN < 4` in rankedCont —
   grandfathered saves keep every owned path). THE AETHER FORGE
@@ -1034,7 +1081,8 @@ phone — flag anything only verifiable there.
   Gates read REAL state: `webForm()` = `G.starterLvl` (NO PARTNER's drone
   and Pikachu's region-5 Raichu included). A bridge needs Form II + one
   owned node each side. A FUSION (15 — every path pair exactly once; the
-  six former superskills kept their keys) needs Final Form + 3 ranks in
+  six former superskills kept their keys) needs Final Form (Form II where
+  `mergesOn()`) + 3 ranks in
   BOTH paths + a capstone in EITHER + the bridge (adjacent pairs) + a free
   slot — **MAX 2 FUSIONS PER RUN**. An APEX (warmachine/celestial) needs
   stage 24+, two compatible installed Fusions, nine ranks across its three
@@ -1063,7 +1111,7 @@ phone — flag anything only verifiable there.
   can't call meteors, fusion area damage passes `meta.noMega`. Classic
   stays ball-first (charge-released fusions fire on Mega activation there;
   wingmates intercept-only) and every mechanic reads `upgN(key)` at use
-  time so removal shuts it down cleanly. The map addresses all 50 nodes
+  time so removal shuts it down cleanly. The map addresses all 50 nodes (+3 merges)
   (`node`/`bridgeNode`/`fusionNode`/`apexNode`/`satNode` — render and
   hit-testing share the rects); locked fusions stay compact silhouettes
   until 2 ranks in both paths, connectors draw ONLY for owned/offered/
@@ -1471,6 +1519,47 @@ phone — flag anything only verifiable there.
   `bgGen` carries +100 in flight, so `ambientRecipe`'s stage reads 0 there
   (challenge weather never showed in flight); `FLIGHT_WEATHER` takes its
   stage from `G.level` instead.
+- **ORBIT JUNKIE (`js/junkyard.js`, skin `junkyard`) is the Space Junkie
+  edition (owner, 2026-12-22: "aliens are also too tightly packed together.
+  Get closer to the feel of that game").** A reskin on `base: 'aetherfall'`
+  that also brings its own ordinary flight waves: ONE tiny species per wave,
+  moving in lines over black, a small ship fixed to the bottom, blue sparks,
+  violet orbs, a one-line status HUD with GUN TEMPERATURE. Finales keep
+  AETHERFALL's formats and free flight. Rules: (1) AIR is the look — its riders
+  carry `flight.free` and skip the separation solver, so spacing lives in the
+  paths: `seatChain` picks the gap that threads a self-crossing curve and seats
+  fewer riders when none can (suite-asserted through `SKIN.formationAt`).
+  (2) Waves are a pure function of `G.encounter.t`, never `gameRand`. (3) No
+  explanation cards, conditions, armour or matchup marks in ordinary waves
+  (`introMute`, `quietStages`). (4) All art is original, baked at 28px in the
+  6x6x6 palette; never trace the 1993 sprites. Measure it with
+  `BASE_SKIN=junkyard` on `npm run baseline`.
+- **THE MERGES (owner, 2026-12-22: "it just gets to be more of the same in
+  the upgrades" · "constant upgrades that are interesting and exciting").**
+  Two weapon families at rank 2 become ONE new weapon: SCATTER CANNON
+  (VOLLEY + IMPACT, a cone, half damage per pellet near and 30% far), CHAIN
+  BOLT (VOLLEY + PRISM, bolts jump to two more targets), BLADE RING (RELIC +
+  AEGIS, orbiting blades that cut shots and strike). `WEB_MERGES` (data.js)
+  is the table, `js/merges.js` the whole weapon module (sim on top,
+  presentation below). Rules: (1) `mergesOn()` = AETHERFALL + junkie only —
+  every hook reads it, so pokemon, BREAKER and BLASTER are untouched.
+  (2) No form gate and no slot cost: a merged pair counts as ONE family in
+  `familySlotsUsed()`, so a new slot opens; one merge per family; a ready
+  merge is ALWAYS dealt (hand or Forge) and `recipePull` steers hands toward
+  the open recipe. (3) With merges on, the 15 fusions open at Form II
+  (`fusionForm()`, about realm 4); MAX 2 FUSIONS / MAX 1 APEX are unchanged.
+  (4) Secondary hits carry `meta.sub`: they never feed counters, meters,
+  echoes or relays, and only the centre pellet can intercept wide — more
+  pellets must never mean more procs. (5) The sim half never calls
+  `gameRand()`; the drawing half reads the sim and writes only `MFX`. All
+  merge art is baked (0.05-0.2ms and ≤0.35 painted screens a frame at a
+  phone); rungs and reduce-flash thin it, never the sim (suite-asserted).
+  (6) Taking one plays the merge show (`drawMergeProve`, the proving shot's
+  contract: frozen sim, tap skips). (7) Merged builds are priced by
+  `mergeWaveMul` (realms 4-6 ordinary HP ×1.2) and the `junkie` entries of
+  `FINALE_WORK_MODE_RING` (realms 2 and 6). A fourth merge is a table row,
+  a sim hook, a mount, a show and a baseline group-M pair (merge vs
+  `-plain`). Suite: 'MERGES'; gate scenes `merge-*`.
 - **REALM PLATES + JOURNEY REWARDS (the cinematic overhaul, 2026-12-15).**
   `js/realms.js` (`REALM_ART`, `RealmView`) draws a painted plate per realm
   (`art/aetherfall-production/realms/*.webp`, portrait + `-wide`) behind

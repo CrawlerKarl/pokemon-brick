@@ -11,7 +11,8 @@ assistant, whatever tool you run in.
 - **Never hand-edit `github.com/CrawlerKarl/aetherfall`.** It is generated
   output: `npm run build-dist` rebuilds it into `dist-aetherfall/` and wipes
   every file except `.git`, so any edit made there is overwritten on the next
-  release. Make the change here, then rebuild.
+  release. That includes the password gate: edit `cloud/` here, never the
+  copy in aetherfall. Make the change here, then rebuild.
 
 ## How to work
 
@@ -20,9 +21,10 @@ assistant, whatever tool you run in.
 2. Push your branch to GitHub before you finish. Never leave work local-only;
    an unpushed branch is lost work.
 3. Open a pull request into `main`. **Do not merge to `main`, push to `main`,
-   or release to either Pages site without Karl's explicit go-ahead.** (Pushing
-   `main` here deploys the workshop site; pushing the aetherfall repo deploys
-   the public game.)
+   or release anywhere without Karl's explicit go-ahead.** (Pushing `main`
+   here deploys the workshop's Pages site; pushing the aetherfall repo
+   deploys the game, including the password-gated family site on
+   Cloudflare.)
 4. Before asking for review, run both gates and paste both results in the PR:
    - `npm test` — the release gate (~70s, headless Chrome, Node 21+; the dist
      step needs `cwebp`). It must end green.
