@@ -1491,14 +1491,14 @@ async function main() {
   process.on('exit', cleanup);
   const results = [];
   try {
-    const page = await openPage(cdp, `http://127.0.0.1:${port}/index.html?skin=aetherfall&dev${process.env.BASE_QUERY ? '&' + process.env.BASE_QUERY : ''}`);
+    const page = await openPage(cdp, `http://127.0.0.1:${port}/index.html?skin=${process.env.BASE_SKIN || 'aetherfall'}&dev${process.env.BASE_QUERY ? '&' + process.env.BASE_QUERY : ''}`);
     await cdp.send('Emulation.setDeviceMetricsOverride',
       // BASE_VP=412x775 measures a PHONE viewport (pair with BASE_QUERY=touch) —
       // sprite scale and formation width are viewport-dependent since AFT-029
       (vp => ({ width: vp[0] || 1280, height: vp[1] || 900, deviceScaleFactor: 1, mobile: false }))(
         String(process.env.BASE_VP || '').split('x').map(Number)), page.sessionId);
     await waitFor(page.evaluate,
-      `typeof DEV !== 'undefined' && typeof G !== 'undefined' && typeof SKIN !== 'undefined' && SKIN.id === 'aetherfall'`,
+      `typeof DEV !== 'undefined' && typeof G !== 'undefined' && typeof SKIN !== 'undefined' && SKIN.base === 'aetherfall' || SKIN.id === 'aetherfall'`,
       BOOT_TIMEOUT_MS, 'boot');
     await page.evaluate(`resize(); G.freeze = 999; 'sized'`);
     await page.evaluate(BOT_SRC);

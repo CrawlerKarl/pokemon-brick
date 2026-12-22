@@ -58,7 +58,11 @@ const SUITE_ONLY = args.includes('--suite');
 // in .gate-shots/<skin>/) — the quick look while drawing a reskin
 const SCENES_ONLY = args.includes('--scenes') ? args[args.indexOf('--scenes') + 1] || 'aetherfall' : null;
 // every edition with AETHERFALL's rules flies the same scenes and budgets
-const SCENE_SKINS = ['aetherfall', 'kistorm'];
+const SCENE_SKINS = ['aetherfall', 'kistorm', 'junkyard'];
+// scenes that photograph a mechanic an edition leaves out by design
+// (ORBIT JUNKIE's ordinary waves carry no objectives: SKIN.introMute)
+const SCENES_ABSENT = { junkyard: ['objective', 'lanes-objective'] };
+const scenesFor = skin => SCENES.filter(s => !(SCENES_ABSENT[skin] || []).includes(s.name));
 
 // ── tiny static server (serve.js semantics: no-store, same mime map) ───────
 function serveDir(root) {
@@ -359,7 +363,7 @@ async function runScenes(cdp, port, skin) {
     await cdp.send('Emulation.setDeviceMetricsOverride',
       { width: vw, height: vh, deviceScaleFactor: 2, mobile: true }, sid);
     await page.evaluate(`resize(); ZONE_DEBUG = true; upgradeTreeOpen = false; advOpen = false; SETTINGS.leftHanded = false; 'ok'`);
-    for (const sc of SCENES) {
+    for (const sc of scenesFor(skin)) {
       const res = await page.evaluate(`(() => {
         try {
           // capture hygiene (harness-only, never game code): scenes share one
@@ -784,7 +788,7 @@ async function main() {
       const sc = await runScenes(cdp, port, skin);
       for (const f of sc.failures) console.log('    SCENE ' + f);
       step('mobile scenes + fitted-label containment' + tag, sc.failures.length === 0,
-        (SCENES.length * SHOT_VIEWPORTS.length) + ' scenes · ' + sc.shots + ' screenshots → .gate-shots/' + (tag ? skin + '/' : ''), sc.ms);
+        (scenesFor(skin).length * SHOT_VIEWPORTS.length) + ' scenes · ' + sc.shots + ' screenshots → .gate-shots/' + (tag ? skin + '/' : ''), sc.ms);
       report['scenes' + tag] = { shots: sc.shots, failures: sc.failures };
       if (sc.failures.length) { if (sc.page) sc.page.close(); return false; }
       scenePage = sc.page ? { page: sc.page, sid: sc.sid } : null;
