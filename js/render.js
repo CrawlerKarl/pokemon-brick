@@ -11263,7 +11263,7 @@ function drawDex() {
   ctx.fillStyle = hg; ctx.fillRect(0, 0, W, hb);
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   let dexSize = Math.min(34, W / (W < 560 ? 16 : 12));
-  if (SKIN.id !== 'pokemon') { // a long name shrinks to stay clear of BACK
+  if (aetherRules()) { // a long name shrinks to stay clear of BACK
     const cb = dexCloseGeom(); ctx.font = `900 ${dexSize}px Orbitron, sans-serif`;
     dexSize *= Math.min(1, (W - 2 * (cb.x + cb.w + 8)) / ctx.measureText(SKIN.strings.dexName).width);
   }
@@ -11374,10 +11374,10 @@ function drawDossierList(HL) {
       ctx.globalAlpha = 1;
       const sp = t.w - 10, sx = t.x + 5, sy = t.y + 4;
       if (c.seen) {
-        const art = c.role === 'secret' ? secretArtId() : c.id, img = getSprite(art);
+        const img = getSprite(c.role === 'secret' ? secretArtId() : c.id);
         if (img.complete && img.naturalWidth) ctx.drawImage(img, sx, sy, sp, sp);
       } else {
-        const sil = getSilhouette(art);
+        const sil = getSilhouette(c.role === 'secret' ? secretArtId() : c.id);
         if (sil) ctx.drawImage(sil, sx, sy, sp, sp);
         else {
           ctx.beginPath(); ctx.arc(sx + sp / 2, sy + sp / 2, sp * 0.3, 0, Math.PI * 2);
