@@ -160,7 +160,8 @@ void main(){vec2 w=vec2(uv.x*uView.z+uView.x,(1.-uv.y)*uView.w+uView.y);vec2 d=v
  vec3 c;if(dot(cc,cc)>1e-8){c=vec3(texture(uS,u+cc).r,texture(uS,u).g,texture(uS,u-cc).b);}else c=texture(uS,u).rgb;
  c+=texture(uB,u).rgb*uBl*(1.+br*4.);c+=c*br;
  if(uRays>0.){vec2 dl=(uStar.xy-uv)*.10;vec2 pp=uv;float j=h21(gl_FragCoord.xy+fract(uT))*.9;vec3 g=vec3(0);pp+=dl*j;float dec=1.;for(int i=0;i<6;i++){g+=texture(uR,pp).rgb*dec;pp+=dl;dec*=.82;}c+=max(vec3(0.),g-.03)*.045*uRays;}
- float l=dot(c,vec3(.3,.55,.15));c=max(vec3(0.),mix(vec3(l)*mix(vec3(.75,.86,1.12),vec3(1.),step(1.,uSat)),c,uSat*1.12));c*=1.-uCalm*.35;
+ float l=dot(c,vec3(.3,.55,.15));float dg=ss(.12,.4,c.r-c.g)*ss(.0,.08,c.b-c.g); // danger keeps its pink when the world goes grey
+  c=max(vec3(0.),mix(vec3(l)*mix(vec3(.75,.86,1.12),vec3(1.),step(1.,uSat)),c,mix(uSat,1.,dg)*1.12));c*=1.-uCalm*.35;
  c=c*(1.+c*.12)/(1.+c*.62);c=pow(max(c,0.),vec3(1./2.05));
  vec2 q=uv-.5;float vg=1.-dot(q,q)*.62;c*=vg;c=mix(c,vec3(.75,.02,.08),uHurt*ss(.10,.42,dot(q,q)));c=mix(c,uFC,uFlash);
  c+=(h21(gl_FragCoord.xy+fract(uT)*91.)-.5)*.014;o=vec4(c,1.);}`, 'fin');

@@ -76,7 +76,7 @@ function tick(dt) {
   if (S.mode === 'play' && !LS.paused && !LS.loading) g = S.update(dt); else if (S.mode === 'menu') g = dt;
   if (staged !== null && S.phase === 'warp' && S.pt > 1.1) { const r = staged; staged = null; put(r).catch(fail); }
   if (bot && S.cards && U.screen === 'cards') { U.fast = true; U.take(LS.botPick(S.cards)); }
-  U.frame(); LS.audio.frame(dt); if (G.ok) LS.render(LS.paused ? dt * 0.0001 : dt, LS.paused ? 0 : g);
+  LS.tutor.dt = dt; U.frame(); LS.audio.frame(dt); if (G.ok) LS.render(LS.paused ? dt * 0.0001 : dt, LS.paused ? 0 : g);
 }
 LS.tick = tick;
 function frame(now) {

@@ -93,3 +93,7 @@ laststar/: index.html + classic scripts, no deps. sim.js is DOM-free so a bot ca
   hit, kill and power: no ripple, no small ring, faint tools. A new effect starts quiet. While you fight, the painting
   dims (`uHush`) and hostile fire is drawn last, on a dark seat.
 - **Pink means danger.** Every hostile shot is pink-red; no star heat, gateway or power may be.
+- **A drop is seen, not suspected.** The rally halves and the star is ash for two seconds of flight (30% weaker). The world goes
+  grey, the old rally is struck out beside the new one, and only pink keeps its color. No heart is lost.
+- **The first Play is a lesson you play** (`js/tutor.js`, about 45s, Skip in the corner, replay in Settings). Each line
+  waits for the player to do it. `D.tut` remembers it. No cards, no lost run, no score while it teaches.

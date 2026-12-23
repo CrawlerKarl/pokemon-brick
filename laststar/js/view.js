@@ -7,8 +7,8 @@ const V = LS.V = { t: 0, hurt: 0, flash: 0, flashC: [1, 1, 1], ca: 0, light: 0, 
 const room = (least = 0.35) => 1 - (1 - least) * V.load; // the fuller the sky, the quieter each new effect. The star, the ship and hostile fire never fade
 // THREE VOICES. Loud: the star, the ship, hostile fire and the few events that change your plan. Middle: batting the star.
 // Quiet: every other hit, kill and power. `Q` is the voice of the event being drawn; quiet ones get no ripple, no small ring.
-const LOUD = new Set(['hurt', 'ward', 'heal', 'shieldup', 'phoenix', 'death', 'level', 'took', 'fuse', 'novain', 'nova', 'windup', 'laneon', 'phase', 'stun', 'swallow', 'spit', 'fake', 'mimic', 'rival', 'maw', 'gust', 'bossgo', 'bossdown', 'bossburst', 'win', 'return']);
-const MIDDLE = new Set(['strike', 'smash', 'heat', 'drop', 'tramp', 'ring', 'volley', 'clash', 'bigboom', 'crack', 'portal']); let Q = 1;
+const LOUD = new Set(['hurt', 'ward', 'heal', 'shieldup', 'phoenix', 'death', 'level', 'took', 'fuse', 'novain', 'nova', 'windup', 'laneon', 'phase', 'stun', 'swallow', 'spit', 'fake', 'mimic', 'rival', 'maw', 'gust', 'bossgo', 'bossdown', 'bossburst', 'win', 'return', 'drop']);
+const MIDDLE = new Set(['strike', 'smash', 'heat', 'tramp', 'ring', 'volley', 'clash', 'bigboom', 'crack', 'portal']); let Q = 1;
 const gp = (...a) => { if (Q === 1 || Math.random() < Q) G.p(...a); }, gd = (x, y, r, c, k) => { if (Q > 0.5) G.dye(x, y, r, c, k * Q); };
 const WHITE = [1, 1, 1], HOT = [1, 0.86, 0.62], FOE = [1.0, 0.16, 0.46], FOE2 = [1.0, 0.2, 0.32], GATE = [0.42, 0.62, 1], GOLD = [1, 0.76, 0.32], BLACK = [0, 0, 0], ICE = [0.5, 0.86, 1];
 const rn = Math.random, fx = (...a) => G.fx(...a);
@@ -25,7 +25,7 @@ const wave = (x, y, v, L, a) => { if (Q < 1 && a < 0.85) return; const o = waves
 const burst = (x, y, n, sp, c, size, life, br = 1.4, kind = 0, grav = 0, drag = 3) => { n = Math.ceil(n * (G.q > 1 ? 0.35 : G.q ? 0.5 : 0.62) * room(0.3) * Q); if (kind === 1) { br *= 0.75; life *= 0.8; } for (let i = 0; i < n; i++) { const a = rn() * TAU, v = sp * (0.25 + rn() * 0.9); G.p(x, y, Math.cos(a) * v, Math.sin(a) * v, life * (0.5 + rn() * 0.7), size * (0.6 + rn() * 0.8), c, br, drag, grav, 0.014, kind); } };
 const pop = (x, y, n, c, s = 1, pre = '+') => { for (let i = 0; i < pops.n; i++) { const p = pops.a[i]; if (p.pre === pre && p.t < 0.35 && Math.hypot(p.x - x, p.y - y) < 60) { p.n += n; p.t = 0; return; } } const o = pops.add(); if (o) { o.x = x; o.y = y; o.t = 0; o.n = n; o.c = c; o.s = s; o.pre = pre; } };
 const mul = (c, k) => [c[0] * k, c[1] * k, c[2] * k];
-const heatC = () => LS.HEAT[S.cold > 0 ? 0 : S.heat];
+const ASH = [0.5, 0.6, 0.78], heatC = () => S.cold > 0 ? ASH : LS.HEAT[S.heat]; // a dropped star is cold ash until its light returns
 let D = LS.REALMS[0]; let killLight = 0;
 
 // ---------------------------------------------------------------- events
@@ -35,7 +35,7 @@ const ON = {
   strike2(e) { ring(e.x, e.y, 6, 26, 0.2, HOT, 0.8, 0.2); },
   heat(e) { const c = LS.HEAT[e.a]; ring(e.x, e.y, 20, 220, 0.6, c, 1.2, 0.08); wave(e.x, e.y, 560, 0.7, 0.8); burst(e.x, e.y, 34, 560, c, 3, 0.6, 1.5); light(e.x, e.y, 300, 0.5, c, 1); gd(e.x, e.y, 110, c, 0.5); G.vel(e.x, e.y, 130, 0, 0, 420); },
   ten(e) { V.rallyPop = 2; },
-  drop(e) { burst(clamp(e.x, 10, W - 10), S.H - 4, 14, 260, mul(heatC(), 0.6), 3, 0.5, 1, 0, 300); G.vel(e.x, S.H - 10, 70, 0, -260, 60); V.sat = 0.55; },
+  drop(e) { ring(clamp(e.x, 10, W - 10), S.H, 20, 190, 0.7, ASH, 1.5, 0.1); burst(clamp(e.x, 10, W - 10), S.H - 4, 18, 300, ASH, 3, 0.6, 1.4, 0, 300); G.vel(e.x, S.H - 10, 70, 0, -260, 60); V.sat = 0.2; },
   tramp(e) { ring(e.x, S.H - 6, 20, 140, 0.4, [0.4, 1, 0.8], 1.4, 0.12); burst(e.x, S.H - 6, 18, 420, [0.4, 1, 0.8], 3, 0.5, 2); },
   wall(e) { burst(e.x, e.y, 5, 210, heatC(), 2.6, 0.3, 1.5); G.vel(e.x, e.y, 46, e.x < 9 ? 260 : e.x > W - 9 ? -260 : 0, e.y < 9 ? 260 : 0, 60); ring(e.x, e.y, 4, 34, 0.22, heatC(), 0.8, 0.2); },
   starhit(e) { const c = heatC(), m = e.a; burst(e.x, e.y, m ? 14 : 6, 380, c, 3, 0.35, 2.2); if (m) { ring(e.x, e.y, 8, 46 + e.c, 0.22, HOT, 1.1, 0.2); light(e.x, e.y, 170, 0.2, c, 1.5); G.vel(e.x, e.y, 60, 0, 0, 260); } },
@@ -109,16 +109,16 @@ LS.render = (rdt, gdt) => {
   // moods
   const dk = (a, b, k) => damp(a, b, k, rdt);
   V.load = dk(V.load, clamp((S.E.length - 5) / 13 * 0.4 + S.bolts.n / 60 * 0.3 + S.shots.n / 26 * 0.35 + rings.n / 24 * 0.25, 0, 1), 3);
-  V.hurt = dk(V.hurt, S.hearts === 1 && play && S.mode === 'play' ? 0.22 + 0.1 * Math.sin(V.t * 5) : 0, 4); V.flash = Math.max(0, V.flash - rdt * 2.6); V.ca = dk(V.ca, 0, 7); V.sat = dk(V.sat, 1, 2.2); V.light = dk(V.light, play ? S.light : 0.5, 2.4); V.dark = dk(V.dark, play ? S.dark : 0, 5); V.rallyPop = dk(V.rallyPop, 0, 9); V.xpPop = dk(V.xpPop || 0, 0, 10);
+  V.hurt = dk(V.hurt, S.hearts === 1 && play && S.mode === 'play' ? 0.22 + 0.1 * Math.sin(V.t * 5) : 0, 4); V.flash = Math.max(0, V.flash - rdt * 2.6); V.ca = dk(V.ca, 0, 7); V.sat = dk(V.sat, S.cold > 0 && play ? 0.42 : 1, S.cold > 0 ? 6 : 3); V.light = dk(V.light, play ? S.light : 0.5, 2.4); V.dark = dk(V.dark, play ? S.dark : 0, 5); V.rallyPop = dk(V.rallyPop, 0, 9); V.xpPop = dk(V.xpPop || 0, 0, 10);
   V.warp = dk(V.warp, S.phase === 'warp' && S.pt > 0.15 || S.phase === 'intro' && S.pt < 0.25 && S.realm > 0 ? 1 : 0, S.phase === 'warp' ? 5 : 3.4);
   M.light = V.light; M.dark = V.dark; M.deep = D.deep; M.glow = D.glow; M.acc = D.accent; M.warp = V.warp; M.ca = V.ca * (V.reduce ? 0.2 : 1); M.calm = S.calm && S.mode === 'play' ? S.calm : 0; M.sat = V.sat * (1 - M.calm * 0.35); if (M.sat > 0.985) M.sat = 1; M.flash = V.flash * V.flash; M.flashC = V.flashC; M.hurt = V.hurt; M.plate = 'plate'; M.wind = (S.wind || 0) * 0.12; M.fly = 1; M.bloom = 0.75;
-  M.hush = V.hush = dk(V.hush || 0, play && (S.phase === 'wave' || S.phase === 'boss' || S.phase === 'breath' || S.phase === 'intro') ? 1 : 0, 2.5);
+  M.hush = V.hush = dk(V.hush || 0, play && (S.phase === 'wave' || S.phase === 'tut' || S.phase === 'boss' || S.phase === 'breath' || S.phase === 'intro') ? 1 : 0, 2.5);
   M.parX = dk(M.parX, -(ship.x - 206) * 0.00009, 6); M.parY = dk(M.parY, -(ship.y - S.H * 0.8) * 0.00004, 6); M.zoom = 1.07 + 0.012 * Math.sin(V.t * 0.21);
   const sk = V.reduce ? S.shake * 0.3 : S.shake; M.shx = sk * Math.sin(V.t * 71) * 0.8; M.shy = sk * Math.cos(V.t * 83) * 0.8;
   const s = S.stars[0]; const starOn = play && s && !S.swallowed && S.phase !== 'over';
   // lights
   const LP = G.lights, LC = G.lightCol; LP.fill(0); const setL = (i, x, y, r, k, c) => { LP[i * 4] = x; LP[i * 4 + 1] = y; LP[i * 4 + 2] = r; LP[i * 4 + 3] = k; LC[i * 4] = c[0] * c[0]; LC[i * 4 + 1] = c[1] * c[1]; LC[i * 4 + 2] = c[2] * c[2]; };
-  if (starOn) { setL(0, s.x, s.y, 128 + S.heat * 13 + (s.smash ? 40 : 0), ((s.held || s.back > 0 ? 0.6 : 1.15) + S.heat * 0.1 + V.rallyPop * 0.3) * 1.75 / (1 + (hc[0] + hc[1] * hc[1] + hc[2] * hc[2]) * 0.5), hc); M.sx = s.x; M.sy = s.y; M.rays = 0.75 + S.heat * 0.14; } else M.rays = 0;
+  if (starOn) { setL(0, s.x, s.y, 128 + S.heat * 13 + (s.smash ? 40 : 0), (S.cold > 0 ? 0.3 : 1) * ((s.held || s.back > 0 ? 0.6 : 1.15) + S.heat * 0.1 + V.rallyPop * 0.3) * 1.75 / (1 + (hc[0] + hc[1] * hc[1] + hc[2] * hc[2]) * 0.5), hc); M.sx = s.x; M.sy = s.y; M.rays = 0.75 + S.heat * 0.14; } else M.rays = 0;
   if (play) setL(1, ship.x, ship.y - 10, 74, 0.55, el);
   for (let i = lights.n - 1; i >= 0; i--) { const l = lights.a[i]; l.t += gdt || rdt * 0.2; if (l.t > l.L) { lights.kill(i); continue; } const k = 1 - l.t / l.L; setL(2 + i, l.x, l.y, l.r * 0.5, l.i * k * k, l.c); }
   // refraction waves
@@ -143,6 +143,7 @@ function under(s, on, hc, el, gdt, rdt) {
   // where the star will land
   if (on && S.landing > 0.01) { fx(17, s.x, H * 0.5 + s.y * 0.5, 26, (H - s.y) * 0.5, 0, hc, 0.13 * S.landing, 1); fx(1, s.x, S.ship.y + 10, 24, 7, 0, hc, 0.5 * S.landing, 1, 0.25); }
   for (const l of S.lanes) if (l.t < l.warn) { const k = l.t / l.warn, fl = 0.5 + 0.5 * Math.sin(l.t * 26); fx(20, l.x, H / 2, l.w / 2, H / 2 + 20, 0, FOE, 0.0, 1, 1); fx(0, l.x, H / 2, l.w * 0.8, H * 0.8, 0, FOE, 0.18 + 0.2 * k * fl, 1); fx(2, l.x - l.w / 2 * (1.6 - 0.6 * k), H / 2, 1.6, H / 2, 0, FOE, 0.9, 1); fx(2, l.x + l.w / 2 * (1.6 - 0.6 * k), H / 2, 1.6, H / 2, 0, FOE, 0.9, 1); }
+  if (S.mark) { const p = 0.5 + 0.5 * Math.sin(t * 5), m = S.mark; fx(0, m.x, m.y, 74, 74, 0, GOLD, 0.25, 1); fx(1, m.x, m.y, 40 + p * 6, 40 + p * 6, 0, GOLD, 1, 1, 0.12); }
   for (const o of S.T) toy(o, t);
   for (let i = 0; i < S.fires.n; i++) { const f = S.fires.a[i], k = 1 - f.t / f.life; const q = f.r * (0.55 + 0.45 * k), w = Math.sin(f.y * 0.31 + f.x) * 3; fx(0, f.x, f.y, q * 1.7, q * 1.7, 0, EL.ember, 0.1 * k, 1); fx(0, f.x + w, f.y - (1 - k) * 12, q * 0.95, q * 1.25, 0, k > 0.6 ? GOLD : EL.ember, 0.2 * k * k, 1); if (i % 4 === 0) fx(16, f.x + w, f.y - f.r * 0.5, f.r * 0.5, f.r * 0.9, 0, EL.ember, k * 0.22, 1, 0, f.x); }
   for (let i = 0; i < S.falls.n; i++) { const f = S.falls.a[i]; if (f.t < 0) { if (f.big) fx(1, f.x, f.y, f.r * (1 - f.t), f.r * (1 - f.t), 0, EL.ember, 0.5, 1, 0.05); continue; } const k = f.t / 0.42, R = f.big ? 38 : 13, x = f.x + (1 - k) * 150, y = f.y - (1 - k) * 460; fx(1, f.x, f.y, f.r * (1.4 - 0.5 * k), f.r * (1.4 - 0.5 * k), 0, EL.ember, 0.6 * k, 1, 0.08); fx(2, x + 26 * (f.big ? 2 : 1), y - 80 * (f.big ? 2 : 1), R * 0.9, 100 * (f.big ? 2 : 1), Math.atan2(-150, 460) + Math.PI, EL.ember, 0.8, 1); fx(5, x, y, R * 2.6, R * 2.6, 0, EL.ember, 1, 1, 0, 3); }
@@ -204,9 +205,9 @@ function over(s, on, hc, el, gdt, rdt) {
   if (on) {
     const bs = S.pw.blacksun, R = s.r * (S.cold > 0 ? 0.92 : 1); for (let i = trail.length - 1; i > 0; i--) { const q = trail[i], k = 1 - i / trail.length; if (q.a > 0.3) fx(0, q.x, q.y, R * (0.5 + 1.35 * k), R * (0.5 + 1.35 * k), 0, bs ? EL.void : hc, 0.13 / (0.5 + hc[1] * hc[1]) * k * q.a, 1); }
     const nova = S.novaT > 0 && !S.novaHit ? 1 + (1.15 - S.novaT) * 2.6 : 1, pulse = 1 + 0.05 * Math.sin(t * 11), st = clamp(Math.hypot(s.vx, s.vy) / 2600, 0, 0.35), an = Math.atan2(s.vx, -s.vy);
-    const lum = hc[0] * hc[0] * 0.35 + hc[1] * hc[1] * 0.5 + hc[2] * hc[2] * 0.15; fx(0, s.x, s.y, (44 + S.heat * 6) * nova, (44 + S.heat * 6) * nova, 0, bs ? EL.void : hc, 0.3 / (0.45 + lum), 1); if (S.nova >= 1) fx(1, s.x, s.y, R * 2.5 + Math.sin(t * 8) * 3, R * 2.5 + Math.sin(t * 8) * 3, 0, WHITE, 0.8, 1, 0.12);
+    const lum = hc[0] * hc[0] * 0.35 + hc[1] * hc[1] * 0.5 + hc[2] * hc[2] * 0.15; fx(0, s.x, s.y, (44 + S.heat * 6) * nova, (44 + S.heat * 6) * nova, 0, bs ? EL.void : hc, (S.cold > 0 ? 0.1 : 0.3) / (0.45 + lum), 1); if (S.nova >= 1) fx(1, s.x, s.y, R * 2.5 + Math.sin(t * 8) * 3, R * 2.5 + Math.sin(t * 8) * 3, 0, WHITE, 0.8, 1, 0.12);
     if (s.charged > 0) fx(22, s.x, s.y, R * 2.7, R * 2.7, t * 4, GOLD, 1, 1, 0, 3);
-    if (bs) fx(6, s.x, s.y, R * 3.6 * nova, R * 3.6 * nova, 0, EL.void, 1, 0); else fx(5, s.x, s.y, R * 2.75 * nova * pulse * (1 - st * 0.5), R * 2.75 * nova * pulse * (1 + st), an, hc, 1, 1, S.heat, 1);
+    if (bs) fx(6, s.x, s.y, R * 3.6 * nova, R * 3.6 * nova, 0, EL.void, 1, 0); else fx(5, s.x, s.y, R * 2.75 * nova * pulse * (1 - st * 0.5), R * 2.75 * nova * pulse * (1 + st), an, hc, S.cold > 0 ? 0.5 : 1, 1, S.cold > 0 ? 0 : S.heat, 1);
     if (s.volley) fx(1, s.x, s.y, 34, 34, 0, D.accent, 1, 1, 0.15);
   }
   const few = S.stars.length < 5 ? 1 : 0.6; // helpers never look like the star itself
