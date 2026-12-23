@@ -33,7 +33,7 @@ jobs:
             --exclude art/aetherfall-production/weapons/source \
             --exclude art/aetherfall-production/manifests \
             --exclude art/aetherfall-production/style-lock \
-            --exclude art/mockups --exclude art/rigs
+            --exclude art/mockups --exclude art/rigs --exclude laststar/tools
           touch "$RUNNER_TEMP/site/.nojekyll"
           du -sh "$RUNNER_TEMP/site"
           test -f "$RUNNER_TEMP/site/index.html"

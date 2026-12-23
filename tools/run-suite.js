@@ -221,7 +221,7 @@ const SCENES = [
   { name: 'home', js: `G.state='menu'; advOpen=false; trialOpen=false; menuPage='modes';`,
     expect: `G.state==='menu' && !advOpen` },
   { name: 'skin-chooser', js: `openSkinChooser();`,
-    expect: `G.state==='menu' && menuPage==='skins' && skinChooserLayout().cards.length===Object.keys(SKINS).length` },
+    expect: `G.state==='menu' && menuPage==='skins' && skinChooserLayout().cards.length===Object.keys(SKINS).length+Object.keys(SIBLING_GAMES).length` },
   { name: 'vault', js: `closeSkinChooser(); vaultOpen=true;`,
     expect: `G.state==='menu' && vaultOpen && vaultLayout().modes.length===2` },
   // THE VOYAGE (2026-12-12): the journey map between realms, mid-leg (a
@@ -762,7 +762,7 @@ async function main() {
         if (up) {
           await new Promise(r => setTimeout(r, 1000));
           const got = await page.evaluate(`menuPage + ':' + skinChooserLayout().cards.map(c => c.id).join()`);
-          if (got !== 'skins:' + SCENE_SKINS.join()) bad.push(skin + ' chooser is ' + got);
+          if (got !== 'skins:' + SCENE_SKINS.concat('laststar').join()) bad.push(skin + ' chooser is ' + got);
           bad.push(...page.errors);
         }
         await page.close();

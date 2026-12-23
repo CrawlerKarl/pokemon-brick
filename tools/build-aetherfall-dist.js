@@ -316,6 +316,15 @@ for (const art of require('../js/realms')) {
   for (const file of [art.file,art.wide]) copy(path.join(root,file),path.join(out,file));
 }
 
+// LAST STAR is its own small game in its own folder: it ships as it is, minus
+// its tools and notes. Its art stays out of the precache list (the service
+// worker still keeps whatever has been played once).
+for (const f of fs.readdirSync(path.join(root, 'laststar'), { recursive: true }).map(String)) {
+  const from = path.join(root, 'laststar', f);
+  if (/^tools|\.md$/.test(f) || !fs.statSync(from).isFile()) continue;
+  copy(from, path.join(out, 'laststar', f));
+}
+
 // 4b) AFT-015 — installable + offline: dist manifest, icons, and the service
 // worker with a generated precache list (shell + every WebP) so one online
 // visit makes the whole game playable offline.
