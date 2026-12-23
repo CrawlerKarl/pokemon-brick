@@ -2,7 +2,8 @@
 // LAST STAR view: turns simulation state and events into light. Reads S, never writes the rules.
 (() => {
 const { TAU, clamp, lerp, damp, smooth, EL } = LS, S = LS.S, G = LS.G, W = 412;
-const V = LS.V = { t: 0, hurt: 0, flash: 0, flashC: [1, 1, 1], ca: 0, light: 0, dark: 0, warp: 0, rallyPop: 0, hudA: 0, safeT: 0, safeB: 0, sat: 1, novaPop: 0, xp: 0, bossHp: 1, bossLag: 1, reduce: false, zoom: 1.06, hint: 0 };
+const V = LS.V = { t: 0, hurt: 0, flash: 0, flashC: [1, 1, 1], ca: 0, light: 0, dark: 0, warp: 0, rallyPop: 0, hudA: 0, safeT: 0, safeB: 0, sat: 1, novaPop: 0, xp: 0, bossHp: 1, bossLag: 1, reduce: false, zoom: 1.06, hint: 0, load: 0 };
+const room = (least = 0.35) => 1 - (1 - least) * V.load; // the fuller the sky, the quieter each new effect. The star, the ship and hostile fire never fade
 const WHITE = [1, 1, 1], HOT = [1, 0.86, 0.62], FOE = [1.0, 0.16, 0.46], FOE2 = [1.0, 0.34, 0.12], GOLD = [1, 0.76, 0.32], BLACK = [0, 0, 0], ICE = [0.5, 0.86, 1];
 const rn = Math.random, fx = (...a) => G.fx(...a);
 const rings = new LS.Pool(48, () => ({ x: 0, y: 0, r0: 0, r1: 0, t: 0, L: 1, c: WHITE, a: 1, w: 0.1, k: 1 }));
@@ -11,11 +12,11 @@ const lights = new LS.Pool(6, () => ({ x: 0, y: 0, r: 0, t: 0, L: 1, c: WHITE, i
 const waves = new LS.Pool(6, () => ({ x: 0, y: 0, r: 0, v: 0, t: 0, L: 1, a: 1 }));
 const pops = new LS.Pool(14, () => ({ x: 0, y: 0, t: 0, n: 0, c: WHITE, s: 1, pre: '' }));
 const trail = Array.from({ length: 26 }, () => ({ x: 0, y: 0, a: 0 })); let trailT = 0;
-const ring = (x, y, r0, r1, L, c, a = 1, w = 0.12, k = 1) => { const o = rings.add(); if (!o) return; o.x = x; o.y = y; o.r0 = r0; o.r1 = r1; o.t = 0; o.L = L; o.c = c; o.a = a; o.w = w; o.k = k; };
+const ring = (x, y, r0, r1, L, c, a = 1, w = 0.12, k = 1) => { const o = rings.add(); if (!o) return; o.x = x; o.y = y; o.r0 = r0; o.r1 = r1; o.t = 0; o.L = L; o.c = c; o.a = a * 0.8 * room(); o.w = w; o.k = k; };
 const arc = (x, y, x2, y2, c, L = 0.2, w = 5, k = 0) => { const o = arcs.add(); if (!o) return; o.x = x; o.y = y; o.x2 = x2; o.y2 = y2; o.t = 0; o.L = L; o.c = c; o.w = w; o.seed = rn() * 99; o.k = k; };
 const light = (x, y, r, L, c, i) => { let o = lights.add(); if (!o) { o = lights.a[0]; for (let j = 1; j < lights.n; j++) if (lights.a[j].i * (1 - lights.a[j].t / lights.a[j].L) < o.i * (1 - o.t / o.L)) o = lights.a[j]; } o.x = x; o.y = y; o.r = r; o.t = 0; o.L = L; o.c = c; o.i = i; };
 const wave = (x, y, v, L, a) => { const o = waves.add(); if (!o || V.reduce && a > 0.5) { if (o) o.L = 0.01; return; } o.x = x; o.y = y; o.r = 8; o.v = v; o.t = 0; o.L = L; o.a = a; };
-const burst = (x, y, n, sp, c, size, life, br = 1.4, kind = 0, grav = 0, drag = 3) => { if (G.q) n = Math.ceil(n * (G.q > 1 ? 0.4 : 0.65)); for (let i = 0; i < n; i++) { const a = rn() * TAU, v = sp * (0.25 + rn() * 0.9); G.p(x, y, Math.cos(a) * v, Math.sin(a) * v, life * (0.5 + rn() * 0.7), size * (0.6 + rn() * 0.8), c, br, drag, grav, 0.014, kind); } };
+const burst = (x, y, n, sp, c, size, life, br = 1.4, kind = 0, grav = 0, drag = 3) => { n = Math.ceil(n * (G.q > 1 ? 0.35 : G.q ? 0.5 : 0.62) * room(0.3)); if (kind === 1) { br *= 0.75; life *= 0.8; } for (let i = 0; i < n; i++) { const a = rn() * TAU, v = sp * (0.25 + rn() * 0.9); G.p(x, y, Math.cos(a) * v, Math.sin(a) * v, life * (0.5 + rn() * 0.7), size * (0.6 + rn() * 0.8), c, br, drag, grav, 0.014, kind); } };
 const pop = (x, y, n, c, s = 1, pre = '+') => { for (let i = 0; i < pops.n; i++) { const p = pops.a[i]; if (p.pre === pre && p.t < 0.35 && Math.hypot(p.x - x, p.y - y) < 60) { p.n += n; p.t = 0; return; } } const o = pops.add(); if (o) { o.x = x; o.y = y; o.t = 0; o.n = n; o.c = c; o.s = s; o.pre = pre; } };
 const mul = (c, k) => [c[0] * k, c[1] * k, c[2] * k];
 const heatC = () => LS.HEAT[S.cold > 0 ? 0 : S.heat];
@@ -23,10 +24,10 @@ let D = LS.REALMS[0]; let killLight = 0;
 
 // ---------------------------------------------------------------- events
 const ON = {
-  strike(e) { const c = heatC(); ring(e.x, e.y + 10, 14, 58 + S.heat * 5, 0.28, c, 1.2, 0.16); burst(e.x, e.y + 12, 12 + S.heat * 3, 330, c, 3, 0.4, 1.8); light(e.x, e.y, 180, 0.25, c, 1.2); G.vel(e.x, e.y, 60, e.c * 0.35, -520, 90); G.dye(e.x, e.y, 42, c, 0.55); V.rallyPop = 1; },
-  smash(e) { const c = heatC(); ring(e.x, e.y + 10, 20, 150, 0.45, c, 1.6, 0.1); ring(e.x, e.y + 10, 10, 84, 0.3, WHITE, 1.2, 0.14); for (let i = 0; i < 34; i++) { const a = -Math.PI / 2 + (rn() - 0.5) * 2.4, v = 260 + rn() * 620; G.p(e.x, e.y, Math.cos(a) * v, Math.sin(a) * v, 0.3 + rn() * 0.4, 3.6, c, 2.4, 2.6, 0, 0.02); } wave(e.x, e.y, 720, 0.55, 0.9); light(e.x, e.y, 330, 0.4, c, 2.4); G.vel(e.x, e.y - 20, 95, e.c * 0.4, -900, 260); G.dye(e.x, e.y, 75, c, 1.1); V.rallyPop = 1.6; V.ca = Math.max(V.ca, 0.8); },
+  strike(e) { const c = heatC(); ring(e.x, e.y + 10, 14, 58 + S.heat * 5, 0.28, c, 1.2, 0.16); burst(e.x, e.y + 12, 12 + S.heat * 3, 330, c, 3, 0.4, 1.8); light(e.x, e.y, 150, 0.22, c, 0.7); G.vel(e.x, e.y, 60, e.c * 0.35, -520, 90); G.dye(e.x, e.y, 42, c, 0.3); V.rallyPop = 1; },
+  smash(e) { const c = heatC(); ring(e.x, e.y + 10, 20, 130, 0.4, c, 1.1, 0.1); for (let i = 0; i < 22; i++) { const a = -Math.PI / 2 + (rn() - 0.5) * 2.4, v = 260 + rn() * 620; G.p(e.x, e.y, Math.cos(a) * v, Math.sin(a) * v, 0.3 + rn() * 0.3, 3, c, 1.7, 2.6, 0, 0.02); } wave(e.x, e.y, 720, 0.55, 0.9); light(e.x, e.y, 260, 0.35, c, 1.4); G.vel(e.x, e.y - 20, 95, e.c * 0.4, -900, 260); G.dye(e.x, e.y, 75, c, 0.5); V.rallyPop = 1.6; V.ca = Math.max(V.ca, 0.8); },
   strike2(e) { ring(e.x, e.y, 6, 26, 0.2, HOT, 0.8, 0.2); },
-  heat(e) { const c = LS.HEAT[e.a]; ring(e.x, e.y, 20, 220, 0.6, c, 1.4, 0.08); wave(e.x, e.y, 560, 0.7, 0.8); burst(e.x, e.y, 46, 520, c, 3.6, 0.7, 2.2); light(e.x, e.y, 420, 0.6, c, 2.4); G.dye(e.x, e.y, 120, c, 1.3); G.vel(e.x, e.y, 130, 0, 0, 420); },
+  heat(e) { const c = LS.HEAT[e.a]; ring(e.x, e.y, 20, 220, 0.6, c, 1.2, 0.08); wave(e.x, e.y, 560, 0.7, 0.8); burst(e.x, e.y, 34, 560, c, 3, 0.6, 1.5); light(e.x, e.y, 300, 0.5, c, 1); G.dye(e.x, e.y, 110, c, 0.5); G.vel(e.x, e.y, 130, 0, 0, 420); },
   ten(e) { V.rallyPop = 2; },
   drop(e) { burst(clamp(e.x, 10, W - 10), S.H - 4, 14, 260, mul(heatC(), 0.6), 3, 0.5, 1, 0, 300); G.vel(e.x, S.H - 10, 70, 0, -260, 60); V.sat = 0.55; },
   tramp(e) { ring(e.x, S.H - 6, 20, 140, 0.4, [0.4, 1, 0.8], 1.4, 0.12); burst(e.x, S.H - 6, 18, 420, [0.4, 1, 0.8], 3, 0.5, 2); },
@@ -40,15 +41,15 @@ const ON = {
   cut(e) { burst(e.x, e.y, 3, 240, EL.steel, 2.6, 0.22, 1.6); },
   kill(e) {
     const c = e.b ? heatC() : D.glow, big = e.a > 30;
-    burst(e.x, e.y, big ? 60 : 13, big ? 520 : 300, c, big ? 4 : 3, big ? 0.8 : 0.45, 2); burst(e.x, e.y, big ? 22 : 6, big ? 330 : 190, D.accent, big ? 6 : 4.2, 0.7, 0.9, 1, 260, 2); for (let i = 0; i < (big ? 9 : 3); i++) G.p(e.x + (rn() - 0.5) * e.a, e.y + (rn() - 0.5) * e.a, (rn() - 0.5) * 60, -30 - rn() * 50, 0.6 + rn() * 0.4, e.a * (0.8 + rn() * 0.5), mul(c, 0.5), 0.35, 1.4, 0, 0, 2);
-    ring(e.x, e.y, e.a * 0.5, e.a * (big ? 4 : 2.3), big ? 0.5 : 0.28, c, 1, 0.14); G.dye(e.x, e.y, e.a * 1.7, c, big ? 1.3 : 0.6); G.vel(e.x, e.y, e.a * 2.4, 0, 0, big ? 620 : 300);
+    burst(e.x, e.y, big ? 60 : 13, big ? 520 : 300, c, big ? 4 : 3, big ? 0.8 : 0.45, 2); burst(e.x, e.y, big ? 22 : 6, big ? 330 : 190, D.accent, big ? 6 : 4.2, 0.7, 0.9, 1, 260, 2); for (let i = 0; i < (big ? 9 : 2); i++) G.p(e.x + (rn() - 0.5) * e.a, e.y + (rn() - 0.5) * e.a, (rn() - 0.5) * 60, -30 - rn() * 50, 0.6 + rn() * 0.4, e.a * (0.8 + rn() * 0.5), mul(c, 0.5), 0.35, 1.4, 0, 0, 2);
+    ring(e.x, e.y, e.a * 0.5, e.a * (big ? 4 : 2.3), big ? 0.5 : 0.28, c, 1, 0.14); G.dye(e.x, e.y, e.a * 1.5, c, (big ? 0.9 : 0.26) * room()); G.vel(e.x, e.y, e.a * 2.4, 0, 0, big ? 620 : 300);
     if (big || killLight <= 0) { killLight = 0.05; light(e.x, e.y, big ? 340 : 170, big ? 0.5 : 0.25, c, big ? 2.6 : 1.3); } if (big) { wave(e.x, e.y, 520, 0.6, 1); pop(e.x, e.y, e.c, GOLD, 1.5); }
   },
   shieldbreak(e) { for (let i = 0; i < 14; i++) { const a = rn() * TAU; G.p(e.x + Math.cos(a) * e.a, e.y + Math.sin(a) * e.a, Math.cos(a) * 240, Math.sin(a) * 240, 0.6, 4.5, EL.ward, 1.3, 2, 300, 0.004, 1); } ring(e.x, e.y, e.a, e.a * 2, 0.3, EL.ward, 1.2); },
   freeze(e) { for (let i = 0; i < 7; i++) G.p(e.x + (rn() - 0.5) * e.a * 2, e.y + (rn() - 0.5) * e.a * 2, 0, -30, 0.7, 3.4, ICE, 1.4, 1, 40, 0, 1); ring(e.x, e.y, e.a * 1.6, e.a * 0.8, 0.25, ICE, 1); },
   arc(e) { arc(e.x, e.y, e.a, e.b, EL.storm, 0.2, 6); light(e.a, e.b, 110, 0.15, EL.storm, 1.1); },
   column(e) { arc(e.x + (rn() - 0.5) * 60, -30, e.x, e.y, EL.storm, 0.32, 15, 1); light(e.x, e.y, 260, 0.3, EL.storm, 2.4); burst(e.x, e.y, 14, 400, EL.storm, 3, 0.4, 2.2); ring(e.x, e.y, 10, 72, 0.3, EL.storm, 1.3); G.vel(e.x, e.y, 80, 0, 260, 380); G.dye(e.x, e.y, 60, EL.storm, 0.7); V.ca = Math.max(V.ca, 0.4); },
-  blast(e) { const c = [HOT, EL.void, ICE, GOLD, EL.grove][e.b]; ring(e.x, e.y, 10, e.a, 0.38, c, 1.4, 0.12); ring(e.x, e.y, 4, e.a * 0.7, 0.3, WHITE, 0.6, 0.08); light(e.x, e.y, e.a * 1.7, 0.35, c, 1.8); G.vel(e.x, e.y, e.a * 0.9, 0, 0, 460); G.dye(e.x, e.y, e.a * 0.5, c, 0.8); wave(e.x, e.y, e.a * 2.4, 0.42, 0.5); burst(e.x, e.y, 14, e.a * 3, c, 3, 0.4, 1.8); },
+  blast(e) { const c = [HOT, EL.void, ICE, GOLD, EL.grove][e.b]; ring(e.x, e.y, 10, e.a, 0.38, c, 1.4, 0.12); light(e.x, e.y, e.a * 1.7, 0.35, c, 1.8); G.vel(e.x, e.y, e.a * 0.9, 0, 0, 460); G.dye(e.x, e.y, e.a * 0.5, c, 0.4 * room()); if (e.a > 100) wave(e.x, e.y, e.a * 2.4, 0.42, 0.4); burst(e.x, e.y, 14, e.a * 3, c, 3, 0.4, 1.8); },
   boom(e) { burst(e.x, e.y, 18, 330, EL.ember, 3.6, 0.5, 2.2); for (let i = 0; i < 4; i++) G.p(e.x + (rn() - 0.5) * e.a, e.y + (rn() - 0.5) * e.a, (rn() - 0.5) * 70, -40, 0.55, e.a * 0.9, EL.ember, 0.8, 1.4, 0, 0, 2); ring(e.x, e.y, 6, e.a * 1.3, 0.3, GOLD, 1.2); light(e.x, e.y, e.a * 4, 0.3, EL.ember, 1.8); G.dye(e.x, e.y, e.a, EL.ember, 0.9); G.vel(e.x, e.y, e.a * 1.6, 0, 0, 420); },
   bigboom(e) { ON.boom(e); burst(e.x, e.y, 60, 700, HOT, 4.4, 0.8, 2.8); wave(e.x, e.y, 700, 0.7, 1.2); ring(e.x, e.y, 20, e.a * 1.7, 0.55, EL.ember, 1.8, 0.1); light(e.x, e.y, 520, 0.6, EL.ember, 3); V.ca = 1.2; G.vel(e.x, e.y, 190, 0, 0, 900); },
   eat(e) { G.p(e.x, e.y, (rn() - 0.5) * 80, (rn() - 0.5) * 80, 0.3, 5, FOE, 1.6, 3, 0, 0); G.p(e.x, e.y, 0, 0, 0.18, 13, HOT, 0.8, 1, 0, 0, 2); },
@@ -72,7 +73,7 @@ const ON = {
   breath(e) { for (let i = 0; i < 4; i++) { const a = -Math.PI / 2 + (rn() - 0.5) * 0.62, v = e.a * (2.6 + rn() * 1.2); G.p(e.x + (rn() - 0.5) * 8, e.y, Math.cos(a) * v + e.b * 0.12, Math.sin(a) * v, 0.38 + rn() * 0.14, 15 + rn() * 15, i % 3 ? EL.ember : GOLD, 0.62, 1.4, -120, 0, 2); } G.p(e.x, e.y, (rn() - 0.5) * 240, -700 - rn() * 300, 0.4, 3, GOLD, 2.4, 1.5); G.dye(e.x, e.y - 90, 46, EL.ember, 0.16); G.vel(e.x, e.y - 60, 60, 0, -300, 0); },
   saw(e) { burst(e.x, e.y, 5, 240, EL.steel, 2.4, 0.2, 1.6); }, quake(e) { arc(e.x, e.y, e.x, -20, GOLD, 0.34, 46, 2); }, laneon(e) { arc(e.x, -30, e.x, S.H + 30, FOE, 0.42, e.a * 0.62, 2); light(e.x, S.H * 0.5, 420, 0.4, FOE, 2); V.ca = Math.max(V.ca, 0.6); }, warn() {},
   windup(e) { ring(e.x, e.y, 40, 20, 0.35, FOE2, 0.9, 0.12); }, dive() {},
-  phase(e) { flash(D.accent, 0.35); bossburst(e.x, e.y, D.accent); }, stun(e) { ring(e.x, e.y, 60, 190, 0.5, GOLD, 1.6, 0.07); burst(e.x, e.y, 40, 520, GOLD, 4, 0.8, 2.2); }, crack(e) { flash(WHITE, 0.3); wave(e.x, e.y, 760, 0.7, 1.4); burst(e.x, e.y, 50, 640, D.accent, 6, 0.9, 1.6, 1, 300); light(e.x, e.y, 460, 0.5, WHITE, 2.6); },
+  phase(e) { flash(D.accent, 0.3); burst(e.x, e.y, 60, 800, D.accent, 4, 0.9, 2); ring(e.x, e.y, 60, 420, 0.8, D.accent, 1.8, 0.06); G.vel(e.x, e.y, 240, 0, 0, 1100); G.dye(e.x, e.y, 170, D.accent, 0.7); light(e.x, e.y, 520, 0.7, D.accent, 1.6); }, stun(e) { ring(e.x, e.y, 60, 190, 0.5, GOLD, 1.6, 0.07); burst(e.x, e.y, 40, 520, GOLD, 4, 0.8, 2.2); }, crack(e) { flash(WHITE, 0.3); wave(e.x, e.y, 760, 0.7, 1.4); burst(e.x, e.y, 50, 640, D.accent, 6, 0.9, 1.6, 1, 300); light(e.x, e.y, 460, 0.5, WHITE, 2.6); },
   volley(e) { ring(e.x, e.y, 10, 110, 0.35, D.accent, 1.8); burst(e.x, e.y, 24, 480, D.accent, 3.4, 0.5, 2.4); light(e.x, e.y, 280, 0.3, D.accent, 2); }, return(e) { flash(D.accent, 0.35); ON.smash({ x: e.x, y: e.y, a: 0, b: 0, c: 0 }); }, clash(e) { flash(WHITE, 0.35); ON.bigboom({ x: e.x, y: e.y, a: 70 }); }, swallow(e) { ring(e.x, e.y, 190, 20, 0.5, D.accent, 1.6, 0.08); V.sat = 0.3; }, spit(e) { ring(e.x, e.y + 40, 20, 120, 0.4, FOE, 1.4); }, mimic(e) { ring(e.x, e.y, 10, 120, 0.4, EL.void, 1.6); }, fake(e) { burst(e.x, e.y, 30, 380, EL.void, 4, 0.7, 1.8); V.sat = 0.4; }, rival(e) { ring(e.x, e.y, 90, 20, 0.5, FOE, 1.6); }, gust(e) { for (let i = 0; i < 12; i++) G.vel(e.a > 0 ? 20 : W - 20, i * 70 + 30, 90, e.a * 800, 0, 0); for (let i = 0; i < 40; i++) G.p(e.a > 0 ? -10 : W + 10, rn() * S.H, e.a * (500 + rn() * 500), 0, 1, 2.4, [0.8, 0.8, 1], 0.9, 0.5, 0, 0.04); }, maw(e) { ring(e.x, e.y, 200, 40, 0.7, D.accent, 1.4, 0.06); },
   bossin() {}, bossgo(e) { wave(e.x, e.y, 620, 0.8, 1.3); ring(e.x, e.y, 30, 330, 0.7, D.accent, 1.5, 0.06); G.vel(e.x, e.y, 220, 0, 0, 700); G.dye(e.x, e.y, 150, D.accent, 0.8); },
   bossdown(e) { flash(WHITE, 0.6); wave(e.x, e.y, 460, 1, 1.4); V.sat = 0.5; }, bossburst(e) { flash(WHITE, 1); bossburst(e.x, e.y, D.glow); bossburst(e.x, e.y, D.accent); wave(e.x, e.y, 900, 1.1, 2.4); V.ca = 3; }, realm(e) { trail.forEach(t => { t.a = 0; }); }, warp() {}, win() { flash(GOLD, 0.8); },
@@ -101,6 +102,7 @@ LS.render = (rdt, gdt) => {
   for (let i = 0; i < S.evN; i++) { const e = S.ev[i], f = ON[e.k]; if (f) f(e); } 
   // moods
   const dk = (a, b, k) => damp(a, b, k, rdt);
+  V.load = dk(V.load, clamp((S.E.length - 5) / 13 * 0.4 + S.bolts.n / 60 * 0.3 + S.shots.n / 26 * 0.35 + rings.n / 24 * 0.25, 0, 1), 3);
   V.hurt = dk(V.hurt, S.hearts === 1 && play && S.mode === 'play' ? 0.22 + 0.1 * Math.sin(V.t * 5) : 0, 4); V.flash = Math.max(0, V.flash - rdt * 2.6); V.ca = dk(V.ca, 0, 7); V.sat = dk(V.sat, 1, 2.2); V.light = dk(V.light, play ? S.light : 0.5, 2.4); V.dark = dk(V.dark, play ? S.dark : 0, 5); V.rallyPop = dk(V.rallyPop, 0, 9); V.xpPop = dk(V.xpPop || 0, 0, 10);
   V.warp = dk(V.warp, S.phase === 'warp' && S.pt > 0.15 || S.phase === 'intro' && S.pt < 0.25 && S.realm > 0 ? 1 : 0, S.phase === 'warp' ? 5 : 3.4);
   M.light = V.light; M.dark = V.dark; M.deep = D.deep; M.glow = D.glow; M.acc = D.accent; M.warp = V.warp; M.ca = V.ca * (V.reduce ? 0.2 : 1); M.calm = S.calm && S.mode === 'play' ? S.calm : 0; M.sat = V.sat * (1 - M.calm * 0.35); if (M.sat > 0.985) M.sat = 1; M.flash = V.flash * V.flash; M.flashC = V.flashC; M.hurt = V.hurt; M.plate = 'plate'; M.wind = (S.wind || 0) * 0.12; M.fly = 1; M.bloom = 0.75;
@@ -120,11 +122,11 @@ LS.render = (rdt, gdt) => {
 };
 function ambient(dt, s, on, hc, el) {
   if (on && s.back <= 0) { // the star stirs the aether
-    const v = Math.hypot(s.vx, s.vy); G.vel(s.x, s.y, 34 + S.heat * 4, s.vx * 0.55, s.vy * 0.55, s.held ? 0 : 20); G.dye(s.x, s.y, 22 + S.heat * 3.5, hc, Math.min(1, v / 900 + 0.12) * dt * (9 + S.heat * 2));
-    if (!s.held && rn() < dt * (40 + S.heat * 18)) G.p(s.x + (rn() - 0.5) * 14, s.y + (rn() - 0.5) * 14, -s.vx * 0.12 + (rn() - 0.5) * 90, -s.vy * 0.12 + (rn() - 0.5) * 90, 0.5 + rn() * 0.4, 2.6 + rn() * 1.6, hc, 1.7, 1.5, 0, 0.01);
+    const v = Math.hypot(s.vx, s.vy); G.vel(s.x, s.y, 34 + S.heat * 4, s.vx * 0.55, s.vy * 0.55, s.held ? 0 : 20); G.dye(s.x, s.y, 22 + S.heat * 3.5, hc, Math.min(1, v / 900 + 0.12) * dt * (6 + S.heat * 1.4) * room(0.4));
+    if (!s.held && rn() < dt * (26 + S.heat * 12) * room()) G.p(s.x + (rn() - 0.5) * 14, s.y + (rn() - 0.5) * 14, -s.vx * 0.12 + (rn() - 0.5) * 90, -s.vy * 0.12 + (rn() - 0.5) * 90, 0.5 + rn() * 0.4, 2.6 + rn() * 1.6, hc, 1.7, 1.5, 0, 0.01);
   }
   G.vel(S.ship.x, S.ship.y + 26, 28, S.ship.svx * 0.35, 210, 0); G.dye(S.ship.x, S.ship.y + 28, 15, el, dt * 2.2);
-  if (rn() < dt * 9) G.p(rn() * W, -10, (rn() - 0.5) * 14, 60 + rn() * 150, 6, 1.2 + rn() * 1.5, rn() < 0.5 ? D.glow : D.accent, 0.55 + rn() * 0.5, 0.02, 0, 0.02, 0, 8);
+  if (rn() < dt * 5) G.p(rn() * W, -10, (rn() - 0.5) * 14, 40 + rn() * 90, 9, 1 + rn() * 1.1, rn() < 0.5 ? D.glow : D.accent, 0.3 + rn() * 0.3, 0.02, 0, 0.02, 0, 8);
   if (S.phase === 'warp') for (let i = 0; i < 6; i++) G.p(rn() * W, -20, 0, 900 + rn() * 1300, 0.9, 2, rn() < 0.5 ? D.glow : WHITE, 1.2, 0.05, 0, 0.03);
   if (S.phase === 'relight' && rn() < dt * 90) G.p(rn() * W, S.H + 10, (rn() - 0.5) * 30, -160 - rn() * 260, 2.6, 2.5 + rn() * 2, rn() < 0.6 ? D.glow : D.accent, 1.8, 0.4, 0, 0.01, 0, 14);
 }
@@ -135,13 +137,13 @@ function under(s, on, hc, el, gdt, rdt) {
   if (on && S.landing > 0.01) { fx(17, s.x, H * 0.5 + s.y * 0.5, 26, (H - s.y) * 0.5, 0, hc, 0.13 * S.landing, 1); fx(1, s.x, S.ship.y + 10, 24, 7, 0, hc, 0.5 * S.landing, 1, 0.25); }
   for (const l of S.lanes) if (l.t < l.warn) { const k = l.t / l.warn, fl = 0.5 + 0.5 * Math.sin(l.t * 26); fx(20, l.x, H / 2, l.w / 2, H / 2 + 20, 0, FOE, 0.0, 1, 1); fx(0, l.x, H / 2, l.w * 0.8, H * 0.8, 0, FOE, 0.18 + 0.2 * k * fl, 1); fx(2, l.x - l.w / 2 * (1.6 - 0.6 * k), H / 2, 1.6, H / 2, 0, FOE, 0.9, 1); fx(2, l.x + l.w / 2 * (1.6 - 0.6 * k), H / 2, 1.6, H / 2, 0, FOE, 0.9, 1); }
   for (const o of S.T) toy(o, t);
-  for (let i = 0; i < S.fires.n; i++) { const f = S.fires.a[i], k = 1 - f.t / f.life; fx(0, f.x, f.y, f.r * 1.5, f.r * 1.5, 0, EL.ember, 0.24 * k, 1); fx(16, f.x + Math.sin(f.x) * 4, f.y - f.r * 0.4, f.r * 0.62, f.r * 1.05, 0, EL.ember, k * 0.75, 1, 0, f.x); }
+  for (let i = 0; i < S.fires.n; i++) { const f = S.fires.a[i], k = 1 - f.t / f.life; const q = f.r * (0.55 + 0.45 * k), w = Math.sin(f.y * 0.31 + f.x) * 3; fx(0, f.x, f.y, q * 1.7, q * 1.7, 0, EL.ember, 0.17 * k, 1); fx(0, f.x + w, f.y - (1 - k) * 12, q * 0.95, q * 1.25, 0, k > 0.6 ? GOLD : EL.ember, 0.34 * k * k, 1); if (i % 4 === 0) fx(16, f.x + w, f.y - f.r * 0.5, f.r * 0.5, f.r * 0.9, 0, EL.ember, k * 0.4, 1, 0, f.x); }
   for (let i = 0; i < S.falls.n; i++) { const f = S.falls.a[i]; if (f.t < 0) { if (f.big) fx(1, f.x, f.y, f.r * (1 - f.t), f.r * (1 - f.t), 0, EL.ember, 0.5, 1, 0.05); continue; } const k = f.t / 0.42, R = f.big ? 38 : 13, x = f.x + (1 - k) * 150, y = f.y - (1 - k) * 460; fx(1, f.x, f.y, f.r * (1.4 - 0.5 * k), f.r * (1.4 - 0.5 * k), 0, EL.ember, 0.6 * k, 1, 0.08); fx(2, x + 26 * (f.big ? 2 : 1), y - 80 * (f.big ? 2 : 1), R * 0.9, 100 * (f.big ? 2 : 1), Math.atan2(-150, 460) + Math.PI, EL.ember, 0.8, 1); fx(5, x, y, R * 2.6, R * 2.6, 0, EL.ember, 1, 1, 0, 3); }
   for (const e of S.E) if (e.links && !e.dead) for (const q of e.links) if (!q.dead && q.en > 0.5 && e.en > 0.5) { bolt(e.x, e.y, q.x, q.y, 2, [0.7, 0.8, 1], 0.55, q.seed * 9, 5); fx(11, q.x, q.y, q.r * 1.45, q.r * 1.45, 0, [0.7, 0.8, 1], 0.7, 0.6); }
   // soft shadows seat the creatures in the air
   for (const e of S.E) if (!e.dead && e.y > -50 && !e.pod) { const R = e.r * (e.boss ? 1.5 : 1.35); fx(0, e.x + 9, e.y + 16, R * 1.2, R * 1.1, 0, BLACK, 0.5, 0); if (!e.boss) fx(0, e.x, e.y, R * 1.35, R * 1.35, 0, D.accent, 0.13 + 0.25 * (e.wind || 0), 1); else fx(0, e.x, e.y, 200, 190, 0, e.stun > 0 ? GOLD : D.accent, (0.2 + 0.25 * (e.wind || 0)) * (1 - S.dark * 0.8), 1); }
   // motes: gems of light
-  for (let i = 0; i < S.motes.n; i++) { const m = S.motes.a[i]; if (m.k) { fx(18, m.x, m.y, 13, 13, Math.sin(t * 3) * 0.15, [1, 0.25, 0.4], 1, 0); fx(0, m.x, m.y, 30, 30, 0, [1, 0.3, 0.45], 0.4, 1); } else { const tw = 0.75 + 0.25 * Math.sin(t * 9 + i * 2.1); fx(0, m.x, m.y, 12, 12, 0, GOLD, 0.35 * tw, 1); fx(23, m.x, m.y, 3.1, 4.6, t * 2 + i, GOLD, 1, 0); } }
+  for (let i = 0; i < S.motes.n; i++) { const m = S.motes.a[i]; if (m.k) { fx(18, m.x, m.y, 13, 13, Math.sin(t * 3) * 0.15, [1, 0.25, 0.4], 1, 0); fx(0, m.x, m.y, 30, 30, 0, [1, 0.3, 0.45], 0.4, 1); } else { const tw = 0.75 + 0.25 * Math.sin(t * 9 + i * 2.1); fx(0, m.x, m.y, 9, 9, 0, GOLD, 0.24 * tw, 1); fx(23, m.x, m.y, 2.5, 3.8, t * 2 + i, GOLD, 0.92, 0); } }
   G.flushFx();
 }
 function toy(o, t) {
@@ -163,7 +165,8 @@ function creatures(gdt, rdt) {
     const v = e.v || (e.v = { px: e.x, py: e.y, dx: 0, dy: 0, vx: 0, vy: 0, ph: rn() * 9, face: 1, sq: 0 });
     if (gdt > 0) { const vx = (e.x - v.px) / gdt, vy = (e.y - v.py) / gdt; v.px = e.x; v.py = e.y; if (Math.abs(vx) < 1500) { v.vx = damp(v.vx, vx, 10, gdt); v.vy = damp(v.vy, vy, 10, gdt); } const sz = e.r * 3.2; v.dx = damp(v.dx, clamp(-v.vx / sz * 0.2, -0.9, 0.9), 7, gdt); v.dy = damp(v.dy, clamp(-v.vy / sz * 0.2, -0.9, 0.9), 7, gdt); if (e.frz <= 0) v.ph += gdt * (e.boss ? 0.85 : 1.05 + clamp(-v.vy / 160, -0.3, 0.9) + Math.hypot(v.vx, v.vy) / 700); v.face = damp(v.face, Math.abs(v.vx) > 26 ? (v.vx > 0 ? -1 : 1) : Math.sign(v.face) || 1, 9, gdt); v.sq = damp(v.sq, 0, 9, gdt); }
     const size = e.boss ? 262 : e.big ? 134 : e.grown ? 86 : 62; dyn.ph = v.ph; dyn.gain = e.frz > 0 ? 0 : e.st === 2 ? 0.55 : 1; dyn.dx = v.dx; dyn.dy = v.dy; dyn.wind = e.wind || 0; const w = e.wind || 0, f = e.fl; dyn.sx = 1 + w * 0.08 - (e.boss ? 0 : f * 0.09); dyn.sy = 1 - w * 0.07 + (e.boss ? 0 : f * 0.1); dyn.rot = e.st === 2 ? clamp(v.vx / 500, -0.4, 0.4) : clamp(v.vx / 2600, -0.09, 0.09); if (e.dying) dyn.rot += Math.sin(V.t * 40) * 0.05;
-    const fc = Math.abs(v.face) < 0.3 ? 0.3 * (Math.sign(v.face) || 1) : v.face; const alpha = e.boss && S.realm === 6 ? 0.35 + 0.65 * clamp(e.lit * 2, 0, 1) : 1;
+    const fc = e.boss ? 1 : Math.abs(v.face) < 0.72 ? 0.72 * (Math.sign(v.face) || 1) : v.face;
+    /* never seen edge-on: paint has no thickness */ const alpha = e.boss && S.realm === 6 ? 0.35 + 0.65 * clamp(e.lit * 2, 0, 1) : 1;
     LS.drawCreature(S.realm, e.cell, e.x + e.kx, e.y + e.ky, size, fc, dyn, e.wind > 0.05 ? G.pack(1, 0.55, 0.45, e.wind * 0.5) : tint, G.pack(clamp(f * (e.boss ? 0.2 : 0.8), 0, 1), alpha, e.frz > 0 ? clamp(e.frz * 3, 0, 1) : 0, 0));
   }
   G.flushSprites('sheet', M);
@@ -180,7 +183,7 @@ function over(s, on, hc, el, gdt, rdt) {
   }
   // bolts
   for (let i = 0; i < S.bolts.n; i++) { const b = S.bolts.a[i], a = Math.atan2(b.vx, -b.vy);
-    if (b.k === 0) { fx(2, b.x, b.y, 4.6, 15, a, el, 0.95, 1); }
+    if (b.k === 0) { fx(2, b.x, b.y, 3.4, 13, a, el, 0.62 * room(0.6), 1); }
     else if (b.k === 1 || b.k === 5) { const c = EL.grove; fx(0, b.x, b.y, 12, 12, 0, c, 0.4, 1); fx(4, b.x, b.y, 3.6, 9.5, a, c, 1, 0); }
     else if (b.k === 2) { fx(0, b.x, b.y, 13, 13, 0, ICE, 0.4, 1); fx(4, b.x, b.y, 4.2, 12, a, ICE, 1, 0); }
     else if (b.k === 3) { fx(5, b.x, b.y, 14, 14, 0, EL.ember, 1, 1, 0, i); fx(2, b.x - b.vx * 0.03, b.y - b.vy * 0.03, 5, 14, a, EL.ember, 0.6, 1); }
@@ -192,9 +195,9 @@ function over(s, on, hc, el, gdt, rdt) {
   // the star
   if (gdt > 0 && on) { trailT -= gdt; if (trailT <= 0) { trailT = 0.011; const q = trail.pop(); q.x = s.x; q.y = s.y; q.a = s.held || s.back > 0 ? 0.2 : 1; trail.unshift(q); } }
   if (on) {
-    const bs = S.pw.blacksun, R = s.r * (S.cold > 0 ? 0.92 : 1); for (let i = trail.length - 1; i > 0; i--) { const q = trail[i], k = 1 - i / trail.length; if (q.a > 0.3) fx(0, q.x, q.y, R * (0.5 + 1.35 * k), R * (0.5 + 1.35 * k), 0, bs ? EL.void : hc, 0.2 * k * q.a, 1); }
+    const bs = S.pw.blacksun, R = s.r * (S.cold > 0 ? 0.92 : 1); for (let i = trail.length - 1; i > 0; i--) { const q = trail[i], k = 1 - i / trail.length; if (q.a > 0.3) fx(0, q.x, q.y, R * (0.5 + 1.35 * k), R * (0.5 + 1.35 * k), 0, bs ? EL.void : hc, 0.13 / (0.5 + hc[1] * hc[1]) * k * q.a, 1); }
     const nova = S.novaT > 0 && !S.novaHit ? 1 + (1.15 - S.novaT) * 2.6 : 1, pulse = 1 + 0.05 * Math.sin(t * 11), st = clamp(Math.hypot(s.vx, s.vy) / 2600, 0, 0.35), an = Math.atan2(s.vx, -s.vy);
-    fx(0, s.x, s.y, (46 + S.heat * 8) * nova, (46 + S.heat * 8) * nova, 0, bs ? EL.void : hc, 0.5, 1); if (S.nova >= 1) fx(1, s.x, s.y, R * 2.5 + Math.sin(t * 8) * 3, R * 2.5 + Math.sin(t * 8) * 3, 0, WHITE, 0.8, 1, 0.12);
+    const lum = hc[0] * hc[0] * 0.35 + hc[1] * hc[1] * 0.5 + hc[2] * hc[2] * 0.15; fx(0, s.x, s.y, (44 + S.heat * 6) * nova, (44 + S.heat * 6) * nova, 0, bs ? EL.void : hc, 0.3 / (0.45 + lum), 1); if (S.nova >= 1) fx(1, s.x, s.y, R * 2.5 + Math.sin(t * 8) * 3, R * 2.5 + Math.sin(t * 8) * 3, 0, WHITE, 0.8, 1, 0.12);
     if (s.charged > 0) fx(22, s.x, s.y, R * 2.7, R * 2.7, t * 4, GOLD, 1, 1, 0, 3);
     if (bs) fx(6, s.x, s.y, R * 3.6 * nova, R * 3.6 * nova, 0, EL.void, 1, 0); else fx(5, s.x, s.y, R * 2.75 * nova * pulse * (1 - st * 0.5), R * 2.75 * nova * pulse * (1 + st), an, hc, 1, 1, S.heat, 1);
     if (s.volley) fx(1, s.x, s.y, 34, 34, 0, D.accent, 1, 1, 0.15);
@@ -209,9 +212,10 @@ function over(s, on, hc, el, gdt, rdt) {
   hud(ship, hc, t, rdt);
 }
 function shipDraw(ship, el, t, gdt) {
-  const form = S.fused >= 3 ? 2 : S.fused >= 1 ? 1 : 0, v = LS.VESSELS[S.vessel], size = 78 + form * 9, blink = ship.inv > 0 && S.hearts > 0 && Math.sin(t * 38) > 0.2 && S.phase !== 'intro' ? 0.45 : 1; const ent = S.phase === 'intro' && S.realm === 0 && S.pt < 1 ? (1 - smooth(S.pt)) * 260 : 0;
+  const form = S.fused >= 3 ? 2 : S.fused >= 1 ? 1 : 0, v = LS.VESSELS[S.vessel], size = 78 + form * 9, blink = ship.inv > 0 && S.hearts > 0 && Math.sin(t * 30) > 0.3 && S.phase !== 'intro' ? 0.62 : 1; const ent = S.phase === 'intro' && S.realm === 0 && S.pt < 1 ? (1 - smooth(S.pt)) * 260 : 0;
   const draw = (x, a, b) => {
-    const y = ship.y + ent + ship.kick * -5; fx(0, x + 7, y + 13, 34, 34, 0, BLACK, 0.45 * a, 0); fx(0, x, y, 50, 50, 0, el, 0.26 * a, 1); const th = 1 + clamp(-ship.svy / 900, -0.4, 0.8);
+    const y = ship.y + ent + ship.kick * -5; const dim = S.vessel === 5; if (dim) fx(0, x, y, 62, 62, 0, [0.78, 0.6, 1], 0.55 * a, 0.4); else { fx(0, x, y + 5, 60, 60, 0, BLACK, 0.62 * a, 0); fx(0, x, y, 46, 46, 0, el, 0.3 * a, 1); } // a pocket of dusk, so the ship reads on snow as well as on night
+    const th = 1 + clamp(-ship.svy / 900, -0.4, 0.8);
     for (const o of form ? [-12, 0, 12] : [-9, 9]) { const X = x + o * (1 - Math.abs(b) * 0.3); fx(16, X, y + size * 0.36 + 12 * th, 6 + form, 17 * th, Math.PI, el, a, 1, 0, o); fx(0, X, y + size * 0.34, 9, 9, 0, WHITE, 0.7 * a, 1); }
     const c = v.col, u = c / 6, w = 1 / 6, vv = form / 3; G.quad(1, x, y, size / 2 * (1 - Math.abs(b) * 0.24), size / 2, u + 0.001, vv + 0.002, u + w - 0.001, vv + 1 / 3 - 0.002, G.pack(1, 1, 1, 0), G.pack(Math.min(1, V.shipFl || 0), a * blink, 0, 1 / 3), b * 0.2, b * -5);
   };
@@ -222,7 +226,7 @@ function shipDraw(ship, el, t, gdt) {
 }
 function tools(ship, el, t) {
   S.planets((x, y, r, kind, a) => { if (kind < 0) { fx(0, x, y, r * 2, r * 2, 0, BLADE, 0.3, 1); fx(10, x, y, r * 1.05, r * 1.7, a, BLADE, 1, 0); } else { const c = [EL.ember, EL.frost, EL.void][kind]; fx(0, x, y, r * 2.4, r * 2.4, 0, c, 0.4, 1); fx(5, x, y, r * 2.5, r * 2.5, 0, c, 1, 1, 0, a * 0.01 + kind * 9); if (kind) fx(1, x, y, r * 1.9, r * 0.7, 0.5, GOLD, 0.8, 1, 0.2); } });
-  if (S.pw.orrery) for (let r = 0; r < (S.pw.orrery === 3 ? 3 : 2); r++) fx(1, ship.x, ship.y, 62 + r * 46, (62 + r * 46) * 0.92, 0, GOLD, 0.16, 1, 0.02);
+  if (S.pw.orrery) for (let r = 0; r < (S.pw.orrery === 3 ? 3 : 2); r++) if (!S.fling) fx(1, ship.x, ship.y, 62 + r * 46, (62 + r * 46) * 0.92, 0, GOLD, 0.16, 1, 0.02);
   const n = S.wispN(); for (let i = 0; i < n; i++) { S.wispPos(i, n, wp); const c = S.pw.choir ? EL.storm : EL.grove; if (S.pw.choir) { S.wispPos((i + 1) % n, n, wq); bolt(wp.x, wp.y, wq.x, wq.y, 4.2, c, 0.8, i * 3 + 1, 8); if (S.pw.choir === 3) bolt(wp.x, wp.y, S.stars[0].x, S.stars[0].y, 3, c, 0.6, i * 5, 10); } fx(0, wp.x, wp.y, 24, 24, 0, c, 0.5, 1); fx(21, wp.x, wp.y, 10, 10, t * 2 + i, c, 1, 0, 0); }
   if (S.pw.glacier && S.glOn && S.phase !== 'warp') for (const m of S.pw.glacier === 3 ? [1, -1] : [1]) { const a = S.glA * m, L = 900, x = ship.x + Math.sin(a) * L / 2, y = ship.y - 20 - Math.cos(a) * L / 2; fx(7, x, y, 22, L / 2, a, ICE, 1, 1, 0, 4); fx(0, ship.x, ship.y - 24, 34, 34, 0, ICE, 0.8, 1); if (rn() < 0.7) { const d = rn() * 600; G.p(ship.x + Math.sin(a) * d, ship.y - 20 - Math.cos(a) * d, (rn() - 0.5) * 60, (rn() - 0.5) * 60, 0.6, 3, ICE, 1.6, 1, 60, 0, 1); } }
   for (let i = 0; i < S.flies.n; i++) { const f = S.flies.a[i]; fx(0, f.x, f.y, 11, 11, 0, EL.grove, 0.55, 1); fx(2, f.x, f.y, 2.6, 8, Math.atan2(f.vx, -f.vy), EL.grove, 1, 1); }

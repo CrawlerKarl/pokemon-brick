@@ -22,7 +22,8 @@ let probe;
 function size() {
   const w = innerWidth, h = innerHeight; if (!w || !h) return; G.dpr = Math.min(3, devicePixelRatio || 1); const old = S.H; S.H = Math.round(clamp(412 * h / w, 720, 930)); if (w > h) S.H = 890; G.H = S.H;
   if (!probe) { probe = document.createElement('div'); probe.style.cssText = 'position:fixed;visibility:hidden;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)'; document.body.append(probe); }
-  const cs = getComputedStyle(probe); G.cssW = w; G.cssH = h; G.setQuality(G.q); V.safeT = parseFloat(cs.paddingTop) / G.px || 0; V.safeB = parseFloat(cs.paddingBottom) / G.px || 0;
+  const cs = getComputedStyle(probe); G.cssW = w; G.cssH = h; G.setQuality(G.q); let st = parseFloat(cs.paddingTop) || 0; // some Android browsers report the notch while their own bar already covers it
+  { const tall = Math.max(screen.height, screen.width), low = Math.min(screen.height, screen.width); if (st && (h >= w ? tall : low) - h >= st + 20) st = 0; } V.safeT = S.top = st / G.px; document.documentElement.style.setProperty('--st', st + 'px'); V.safeB = parseFloat(cs.paddingBottom) / G.px || 0;
   if (S.mode === 'menu') { S.ship.x = 206; S.ship.y = S.H * 0.6; } else if (old !== S.H) { S.ship.y = I.y = clamp(S.ship.y, S.H * 0.42, S.H - 34); }
   if (on >= 0 && onW !== wide()) put(on).catch(fail);
 }
@@ -53,7 +54,7 @@ addEventListener('blur', () => keys.clear()); addEventListener('resize', size);
 // ---------------------------------------------------------------- title scene: the star keeps itself aloft over your ship
 const M = { y: 0, v: 0, t: 0, x: 0 }, dy = { ph: 0, gain: 1, dx: 0, dy: 0, wind: 0, sx: 1, sy: 1, rot: 0 };
 LS.menuDraw = dt => {
-  const s = S.ship, el = LS.EL[LS.VESSELS[U.D.ves].el], c = LS.HEAT[1], H = S.H, f = G.fx; s.x = 206; s.y = H * 0.575; M.t += dt; V.shipFl = damp(V.shipFl || 0, 0, 7, dt); M.v += 620 * dt; M.y += M.v * dt; const base = s.y - 46;
+  const s = S.ship, el = LS.EL[LS.VESSELS[U.D.ves].el], c = LS.HEAT[1], H = S.H, f = G.fx; s.x = 206; s.y = H * (H > 860 ? 0.575 : 0.515); M.t += dt; V.shipFl = damp(V.shipFl || 0, 0, 7, dt); M.v += 620 * dt; M.y += M.v * dt; const base = s.y - 46;
   if (!M.y || M.y > base) { M.y = base; M.v = -430; V.menuHit = 1; G.vel(206, base, 80, 0, -500, 260); G.dye(206, base, 60, c, 0.9); for (let i = 0; i < 22; i++) { const a = -Math.PI / 2 + (Math.random() - 0.5) * 2.6, v = 120 + Math.random() * 380; G.p(206, base, Math.cos(a) * v, Math.sin(a) * v, 0.6, 3, c, 2, 2.4); } }
   V.menuHit = damp(V.menuHit || 0, 0, 5, dt); const x = 206 + Math.sin(M.t * 0.7) * 3, y = M.y; G.dye(x, y, 24, c, dt * 3); G.vel(x, y, 36, 0, M.v * 0.4, 10); if (Math.random() < dt * 30) G.p(x, y, (Math.random() - 0.5) * 60, (Math.random() - 0.5) * 60, 0.9, 2.6, c, 1.6, 1, 0, 0);
   const L = G.lights, C = G.lightCol; L[0] = x; L[1] = y; L[2] = 170; L[3] = 1.7; C[0] = c[0]; C[1] = c[1] * c[1]; C[2] = c[2] * c[2]; LS.mood.sx = x; LS.mood.sy = y; LS.mood.rays = 1.1;

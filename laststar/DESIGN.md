@@ -26,7 +26,7 @@ same" by world 2-3, dislikes text, tiny print, interruptions, plinky piercing so
 - 5 hearts. A hit costs one, clears nearby bullets, 1.6s safety.
 
 ## Upgrades: constant, visible, fusing
-Kills drop motes, motes fill the level bar: a level every 12-25s, about 30 a run. A level = time
+Kills drop motes, motes fill the level bar: the first at about 28s, the second at 48s, then one every 25-40s; about 25 upgrades a run with wonders. A new power always gets 16-20s of play to itself. A level = time
 stops, 3 cards, ONE tap takes it. No confirm, no filler stat cards while anything better exists.
 
 12 POWERS (rank 1-3, 4 slots). Each sits in a ring with two partners; two partners at rank 2 FUSE
@@ -77,3 +77,13 @@ long rally plays a melody. Layers join with heat; a drop closes a low-pass filte
 
 ## Tech
 laststar/: index.html + classic scripts, no deps. sim.js is DOM-free so a bot can balance it in Node.
+
+## Rules learned from play (Karl, 2026-12-23)
+- **Shader noise hashes whole numbers (`hi`), never floats.** Phone GPUs round a float hash differently on the two
+  sides of a noise cell and the sky tears along a hard line. It never shows on a desktop renderer.
+- **The star always comes home.** After biting a big target, or 2.7s in the air, it ignores everything and falls back
+  (`s.home`). Before this it juggled above bosses for up to 70s. `tools/rate.js`: a strike about every 2s, everywhere.
+- **The fuller the sky, the quieter each new effect** (`V.load`, `room()`). The star, the ship and hostile fire never fade.
+  A second group waits until there is room (`ROOM`), and creatures hold formation below the hearts.
+- **The build must matter at the boss.** `BIG` scales powers against sovereigns; `tools/powers.js` flies each power alone.
+- A fall at a boss rises at that boss, and each fall in a realm makes it 10% kinder (floor 60%).

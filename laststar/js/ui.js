@@ -96,7 +96,7 @@ let mode = 'menu';
 U.frame = () => {
   for (let i = 0; i < S.evN; i++) { const e = S.ev[i]; switch (e.k) {
     case 'realm': { const r = LS.REALMS[S.realm]; U.name(r.name, '', r.accent, 2.4); document.documentElement.style.setProperty('--acc', hex(r.accent)); if (S.realm > 0 || S.loop) { D.ck = S.saved; save(); } LS.preload(S.realm + 1); break; }
-    case 'bossin': { const r = LS.REALMS[S.realm]; U.name(r.boss, r.title, r.accent, 2.9); break; }
+    case 'bossin': { D.ck = S.saved; save(); const r = LS.REALMS[S.realm]; U.name(r.boss, r.title, r.accent, 2.9); break; }
     case 'bossburst': D.relit = Math.max(D.relit, S.realm + 1); save(); { const r = LS.REALMS[S.realm]; U.name(r.name, 'shines again', r.glow, 2.4); } break;
     case 'warp': LS.stage(S.realm + 1); break; } }
   const g = $('#ghost'), sg = S.mode === 'play' && S.first && !LS.input.moved && LS.input.touch; if (g.hidden === sg) g.hidden = !sg;
