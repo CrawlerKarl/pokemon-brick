@@ -221,7 +221,7 @@ const SCENES = [
   { name: 'home', js: `G.state='menu'; advOpen=false; trialOpen=false; menuPage='modes';`,
     expect: `G.state==='menu' && !advOpen` },
   { name: 'skin-chooser', js: `openSkinChooser();`,
-    expect: `G.state==='menu' && menuPage==='skins' && skinChooserLayout().cards.length===Object.keys(SKINS).length` },
+    expect: `G.state==='menu' && menuPage==='skins' && skinChooserLayout().cards.length===Object.keys(SKINS).length+Object.keys(SIBLING_GAMES).length` },
   { name: 'vault', js: `closeSkinChooser(); vaultOpen=true;`,
     expect: `G.state==='menu' && vaultOpen && vaultLayout().modes.length===2` },
   // THE VOYAGE (2026-12-12): the journey map between realms, mid-leg (a
@@ -657,7 +657,7 @@ async function main() {
     {
       const bad = pwaStatic(path.join(ROOT, 'dist-aetherfall'));
       const sw = fs.readFileSync(path.join(ROOT, 'dist-aetherfall', 'sw.js'), 'utf8');
-      const pre = (sw.match(/\.webp"/g) || []).length;
+      const pre = (sw.match(/"art\/[^"]+\.webp"/g) || []).length;
       if (pre !== 690 + realmFiles.length) bad.push('incorrect precache count ' + pre);
       const originals=fs.readFileSync(path.join(ROOT,'docs/cinematic/before/production-art.txt'),'utf8').trim().split(/\r?\n/);
       const expected=new Set([...originals,...realmFiles]);
@@ -694,7 +694,7 @@ async function main() {
       const t = Date.now();
       const distRoot = path.join(ROOT, 'dist-aetherfall');
       const { srv: dsrv, port: dport } = await serveDir(distRoot);
-      const page = await openPage(cdp, `http://127.0.0.1:${dport}/index.html`);
+      const page = await openPage(cdp, `http://127.0.0.1:${dport}/index.html?skin=aetherfall`);
       // Three portrait phone proxies: compact/entry, current mid-range, and
       // large flagship. CPU throttling makes the cold-start number useful on
       // this desktop; DEV.art() keeps physical-device follow-up comparable.
@@ -762,11 +762,16 @@ async function main() {
         if (up) {
           await new Promise(r => setTimeout(r, 1000));
           const got = await page.evaluate(`menuPage + ':' + skinChooserLayout().cards.map(c => c.id).join()`);
-          if (got !== 'skins:' + SCENE_SKINS.join()) bad.push(skin + ' chooser is ' + got);
+          if (got !== 'skins:' + SCENE_SKINS.concat('laststar').join()) bad.push(skin + ' chooser is ' + got);
           bad.push(...page.errors);
         }
         await page.close();
       }
+      // the plain address is LAST STAR
+      const front = await openPage(cdp, `http://127.0.0.1:${dport}/index.html`);
+      await waitFor(front.evaluate, `location.pathname === '/laststar/index.html' && typeof LS !== 'undefined' && LS.ready === true`, BOOT_TIMEOUT_MS, 'front page: LAST STAR').catch(e => bad.push(e.message));
+      bad.push(...front.errors);
+      await front.close();
       dsrv.close();
       step('dist editions + skin chooser', bad.length === 0, bad.join('; ') || SCENE_SKINS.join(' · '), Date.now() - t);
       if (bad.length) return finish(1);

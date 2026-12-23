@@ -1,0 +1,3 @@
+// Bakes laststar/cover.webp, the picture on the game chooser, from the title scene itself.
+const { open } = require('./shot.js'), { execFileSync } = require('child_process'), path = require('path');
+(async () => { const o = await open('', 820, 820); await o.p.addStyleTag({ content: '#ui{display:none!important}' }); await o.step(1.95, 1 / 30, 0); await o.snap('/tmp/cover.png'); await o.close(); execFileSync('python3', ['-c', `from PIL import Image\nImage.open('/tmp/cover.png').convert('RGB').crop((90,110,730,750)).save(${JSON.stringify(path.join(__dirname, '../cover.webp'))},quality=84)`]); })();

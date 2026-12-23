@@ -272,6 +272,13 @@ for (const f of fs.readdirSync(jsDir).filter(f => f.endsWith('.js'))) {
   html = html.replace(/(<meta name="apple-mobile-web-app-title" content=")[^"]*(")/, '$1Aetherfall$2');
   html = html.replace(/(<meta name="description" content=")[^"]*(")/,
     '$1AETHERFALL: a magitech arcade campaign across nine realms. Install it to play fullscreen and offline.$2');
+  // THE FRONT PAGE IS LAST STAR (owner, 2026-12-23). The plain address leaves for
+  // it before anything loads; a link that names an edition (?skin=, ?skins) or
+  // carries one of this page's own switches stays here. The path test stops a
+  // loop if the service worker ever answers a laststar/ URL with this page.
+  const front = `<script>if (!/[?&](skins?|dev|sw|touch|fps|fps120|pace|tips|motion|prove|zones|still|plainSky)\\b/.test(location.search) && !/\\/laststar\\//.test(location.pathname)) location.replace('laststar/index.html');</script>`;
+  if (!html.includes('<meta charset="UTF-8">')) throw new Error('index.html: no place for the front-page redirect');
+  html = html.replace('<meta charset="UTF-8">', m => m + '\n' + front);
   fs.writeFileSync(path.join(out, 'index.html'), html);
 }
 
@@ -316,6 +323,14 @@ for (const art of require('../js/realms')) {
   for (const file of [art.file,art.wide]) copy(path.join(root,file),path.join(out,file));
 }
 
+// LAST STAR is its own small game in its own folder: it ships as it is, minus
+// its tools and notes. It is the public front page, so it is precached too.
+for (const f of fs.readdirSync(path.join(root, 'laststar'), { recursive: true }).map(String)) {
+  const from = path.join(root, 'laststar', f);
+  if (/^tools|\.md$/.test(f) || !fs.statSync(from).isFile()) continue;
+  copy(from, path.join(out, 'laststar', f));
+}
+
 // 4b) AFT-015 — installable + offline: dist manifest, icons, and the service
 // worker with a generated precache list (shell + every WebP) so one online
 // visit makes the whole game playable offline.
@@ -331,8 +346,10 @@ for (const art of require('../js/realms')) {
     .filter(f => fs.statSync(path.join(d, f)).isFile());
   const shell = ['index.html', 'manifest.webmanifest', 'assets/fonts/orbitron.woff2']
     .concat(rel(path.join(out, 'js')).map(f => 'js/' + f))
-    .concat(rel(path.join(out, 'assets', 'icons')).map(f => 'assets/icons/' + f));
-  const artFiles = rel(path.join(out, 'art')).filter(f => f.endsWith('.webp')).map(f => 'art/' + f).sort();
+    .concat(rel(path.join(out, 'assets', 'icons')).map(f => 'assets/icons/' + f))
+    .concat(rel(path.join(out, 'laststar')).filter(f => !f.endsWith('.webp')).map(f => 'laststar/' + f));
+  const artFiles = rel(path.join(out, 'art')).filter(f => f.endsWith('.webp')).map(f => 'art/' + f).sort()
+    .concat(rel(path.join(out, 'laststar')).filter(f => f.endsWith('.webp')).map(f => 'laststar/' + f).sort());
   const hash = require('crypto').createHash('sha1');
   for (const f of shell.concat(artFiles)) hash.update(fs.readFileSync(path.join(out, f)));
   let sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
@@ -365,9 +382,9 @@ engine:
 - **BREAKER** — a calm, pure brick-breaker. The ball is the only weapon.
 - **BLASTER** — ball-less wall clearing with a piercing charge shot.
 
-The site opens on a choice of editions: **AETHERFALL**, or **KI STORM**, the
-same campaign retold as a flying martial-arts tournament with its own cast,
-worlds and techniques.
+The plain address opens **LAST STAR**, a separate game in \`laststar/\`. Its
+"Other games" button leads to the rest; AETHERFALL itself is at
+\`?skin=aetherfall\`.
 
 Finished a realm or nine? **SOVEREIGN RUSH** (in the Trial picker) strings
 all nine realm finales into one timed run and keeps your best time.

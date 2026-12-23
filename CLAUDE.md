@@ -299,6 +299,20 @@ phone — flag anything only verifiable there.
   a cover runs under ANY skin, so it may not read `SKIN`. Adding an edition
   to `SKINS` adds its card. `SCREEN_VOICE.raw` keeps one edition's wording
   rules from renaming another's card.
+- **LAST STAR (`laststar/`) is a separate game, not an edition (owner,
+  2026-12-22: "create an alternate version of the game… take as much creative
+  license as you want").** Own engine, rules, sound, menus and storage
+  (`laststar.v1`); it shares only baked art. Nothing in `js/` may import from it
+  or the reverse; its only link is `SIBLING_GAMES` (chooser.js). `sim.js` /
+  `bosses.js` are DOM-free: `Q=1 node laststar/tools/balance.js 6 0.5` plays
+  whole runs, `laststar/tools/shot.js` photographs it on a stepped clock,
+  `listen.js` renders and measures the songs, `build_single.js` makes a
+  one-file copy. View and audio only READ the sim and its event queue. Original
+  names only: the site is public. **It is the public site's front page (owner,
+  2026-12-23):** the dist's `index.html` sends the plain address to
+  `laststar/index.html` (`front`, build-aetherfall-dist.js); `?skin=` and
+  `?skins` links stay on this engine, so any link or reload that must reach an
+  edition has to carry one. The workshop's own front page is unchanged.
 - **No shared UI may hardcode a type WORD.** Type keys stay engine keys, but
   every player-facing rendering goes through `typeLabel(t)` and `typeWord()`
   (data.js) so a skin can rename the whole lexicon — AETHERFALL's 18 ASPECTS
