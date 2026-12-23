@@ -12,7 +12,8 @@ constant exciting upgrades (Phoenix-style shooters, Ball x Pit), drops games tha
 same" by world 2-3, dislikes text, tiny print, interruptions, plinky piercing sounds, lag.
 
 ## The core loop
-- Drag anywhere: the ship moves by the same amount (relative drag). It fires light bolts by itself.
+- The ship flies to just above the finger (Karl, 2026-12-23). Tap a spot: it dashes there in about a quarter second.
+  Hold: it follows. It fires light bolts by itself.
 - THE STAR is the ball. Fly into it and you bat it up the screen. It ploughs through small creatures,
   bounces off big ones, the walls and the ceiling, erases enemy bullets it touches, then gravity brings
   it home. Where it meets the hull sets the angle; it homes in a little on the way down.
@@ -20,13 +21,13 @@ same" by world 2-3, dislikes text, tiny print, interruptions, plinky piercing so
 - RALLY counts consecutive strikes. It is the score multiplier, the star's heat (ember > gold > white >
   azure > violet: bigger, faster, stronger, brighter) and the music (layers join as it climbs).
   Drop the star: no life lost, rally halves, the star swings back to the ship by itself.
-- NOVA: strikes and kills fill it. Second finger, double tap or the orb button: the star swallows the
+- NOVA: strikes and kills fill it. Second finger or the orb button: the star swallows the
   field (gravity well, everything streams in), then supernova.
-- Lift the thumb: time almost stops. It is the pause, the breather and the resume after a card.
+- Lift the thumb after a hold: time almost stops (after a quick tap, only 2.2s later). It is the pause, the breather and the resume after a card.
 - 5 hearts. A hit costs one, clears nearby bullets, 1.6s safety.
 
 ## Upgrades: constant, visible, fusing
-Kills drop motes, motes fill the level bar: a level every 12-25s, about 30 a run. A level = time
+Kills drop motes, motes fill the level bar: the first at about 28s, the second at 48s, then one every 25-40s; about 25 upgrades a run with wonders. A new power always gets 16-20s of play to itself. A level = time
 stops, 3 cards, ONE tap takes it. No confirm, no filler stat cards while anything better exists.
 
 12 POWERS (rank 1-3, 4 slots). Each sits in a ring with two partners; two partners at rank 2 FUSE
@@ -77,3 +78,22 @@ long rally plays a melody. Layers join with heat; a drop closes a low-pass filte
 
 ## Tech
 laststar/: index.html + classic scripts, no deps. sim.js is DOM-free so a bot can balance it in Node.
+
+## Rules learned from play (Karl, 2026-12-23)
+- **Shader noise hashes whole numbers (`hi`), never floats.** Phone GPUs round a float hash differently on the two
+  sides of a noise cell and the sky tears along a hard line. It never shows on a desktop renderer.
+- **The star always comes home.** After biting a big target, or 2.7s in the air, it ignores everything and falls back
+  (`s.home`). Before this it juggled above bosses for up to 70s. `tools/rate.js`: a strike about every 2s, everywhere.
+- **The fuller the sky, the quieter each new effect** (`V.load`, `room()`). The star, the ship and hostile fire never fade.
+  A second group waits until there is room (`ROOM`), and creatures hold formation below the hearts.
+- **The build must matter at the boss.** `BIG` scales powers against sovereigns; `tools/powers.js` flies each power alone.
+- A fall at a boss rises at that boss, and each fall in a realm makes it 10% kinder (floor 60%).
+- **Three voices (Karl: "it gets visually busy very fast and it's difficult to tell what's going on").** Loud: the
+  star, the ship, hostile fire, and events that change your plan (`LOUD`, view.js). Middle: batting. Quiet: every other
+  hit, kill and power: no ripple, no small ring, faint tools. A new effect starts quiet. While you fight, the painting
+  dims (`uHush`) and hostile fire is drawn last, on a dark seat.
+- **Pink means danger.** Every hostile shot is pink-red; no star heat, gateway or power may be.
+- **A drop is seen, not suspected.** The rally halves and the star is ash for two seconds of flight (30% weaker). The world goes
+  grey, the old rally is struck out beside the new one, and only pink keeps its color. No heart is lost.
+- **The first Play is a lesson you play** (`js/tutor.js`, about 45s, Skip in the corner, replay in Settings). Each line
+  waits for the player to do it. `D.tut` remembers it. No cards, no lost run, no score while it teaches.
