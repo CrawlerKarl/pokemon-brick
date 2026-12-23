@@ -623,7 +623,8 @@ function stepFires(dt) {
 function startBoss() {
   S.phase = 'boss'; S.pt = 0; const n = S.realm; const e = spawn(9, 'boss', null); e.cell = 0; e.boss = 1; e.big = true; e.r = 74; e.en = 1; e.free = 1; e.x = W / 2; e.y = -140;
   e.hp = e.max = [12000, 35000, 29000, 53000, 74000, 58000, 104000, 185000, 250000][n] * Math.pow(9, S.loop) * S.ease; e.ph = 0; e.cyc = 0; e.p = 0; e.mode = 'in'; e.mt = 0; e.open = 1; e.stun = 0; e.lit = 0;
-  S.boss = e; S.bossT = 0; S.saved = snapshot(); S.saved.boss = 1; // fall here, rise here for (const t of T) t.gone = 1; ev('bossin', 0, 0, n);
+  S.boss = e; S.bossT = 0; S.saved = snapshot(); S.saved.boss = 1; // fall here, rise here
+  for (const t of T) t.gone = 1; ev('bossin', 0, 0, n);
 }
 function bossDown(e) {
   e.hp = 0; e.dying = 1; if (S.phase === 'bossDie') return; S.phase = 'bossDie'; S.pt = 0; S.slow = 1.2; S.slowK = 0.22; S.freeze = 0.16; S.shake = 14; while (shots.n) { ev('eat', shots.a[0].x, shots.a[0].y); shots.kill(0); } lanes.length = 0; S.swallowed = 0; S.wind = 0; S.dark = 0;
