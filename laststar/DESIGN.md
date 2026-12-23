@@ -12,7 +12,8 @@ constant exciting upgrades (Phoenix-style shooters, Ball x Pit), drops games tha
 same" by world 2-3, dislikes text, tiny print, interruptions, plinky piercing sounds, lag.
 
 ## The core loop
-- Drag anywhere: the ship moves by the same amount (relative drag). It fires light bolts by itself.
+- The ship flies to just above the finger (Karl, 2026-12-23). Tap a spot: it dashes there in about a quarter second.
+  Hold: it follows. It fires light bolts by itself.
 - THE STAR is the ball. Fly into it and you bat it up the screen. It ploughs through small creatures,
   bounces off big ones, the walls and the ceiling, erases enemy bullets it touches, then gravity brings
   it home. Where it meets the hull sets the angle; it homes in a little on the way down.
@@ -20,9 +21,9 @@ same" by world 2-3, dislikes text, tiny print, interruptions, plinky piercing so
 - RALLY counts consecutive strikes. It is the score multiplier, the star's heat (ember > gold > white >
   azure > violet: bigger, faster, stronger, brighter) and the music (layers join as it climbs).
   Drop the star: no life lost, rally halves, the star swings back to the ship by itself.
-- NOVA: strikes and kills fill it. Second finger, double tap or the orb button: the star swallows the
+- NOVA: strikes and kills fill it. Second finger or the orb button: the star swallows the
   field (gravity well, everything streams in), then supernova.
-- Lift the thumb: time almost stops. It is the pause, the breather and the resume after a card.
+- Lift the thumb after a hold: time almost stops (after a quick tap, only 2.2s later). It is the pause, the breather and the resume after a card.
 - 5 hearts. A hit costs one, clears nearby bullets, 1.6s safety.
 
 ## Upgrades: constant, visible, fusing
@@ -87,3 +88,8 @@ laststar/: index.html + classic scripts, no deps. sim.js is DOM-free so a bot ca
   A second group waits until there is room (`ROOM`), and creatures hold formation below the hearts.
 - **The build must matter at the boss.** `BIG` scales powers against sovereigns; `tools/powers.js` flies each power alone.
 - A fall at a boss rises at that boss, and each fall in a realm makes it 10% kinder (floor 60%).
+- **Three voices (Karl: "it gets visually busy very fast and it's difficult to tell what's going on").** Loud: the
+  star, the ship, hostile fire, and events that change your plan (`LOUD`, view.js). Middle: batting. Quiet: every other
+  hit, kill and power: no ripple, no small ring, faint tools. A new effect starts quiet. While you fight, the painting
+  dims (`uHush`) and hostile fire is drawn last, on a dark seat.
+- **Pink means danger.** Every hostile shot is pink-red; no star heat, gateway or power may be.

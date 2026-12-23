@@ -31,20 +31,23 @@ let slow = 0, fast = 0, avg = 16, lockQ = qs.has('q'); // step down quickly, nev
 function ladder(ms) { avg = damp(avg, ms, 2, ms / 1000); if (lockQ || LS.shot || document.hidden) return; if (S.mode === 'play' && ms < 120) { if (ms > 20.5) slow += ms; else slow = Math.max(0, slow - ms * 0.6); if (slow > 900 && G.q < 3) { slow = 0; G.setQuality(G.q + 1); U.D.q = G.q; U.save(); } } }
 
 // ---------------------------------------------------------------- hands
-let id = null, lx = 0, ly = 0; const GAIN = 1.28;
+// The ship flies to just above the finger, so the thumb never hides it. A tap sends it there; a hold steers it.
+let id = null, t0 = 0, x0 = 0, y0 = 0, tap = false; const ABOVE = 72;
+const aim = e => { I.x = clamp(fx(e), 22, 390); I.y = clamp(fy(e) - Math.min(ABOVE / G.px, 120), S.H * 0.42, S.H - 34); I.moved = true; };
 const fx = e => G.view[0] + e.clientX / G.px, fy = e => G.view[1] + e.clientY / G.px;
 const onNova = e => { const n = LS.novaBtn; return n && S.nova >= 1 && Math.hypot(fx(e) - n.x, fy(e) - n.y) < n.r + 16; };
 cv.addEventListener('pointerdown', e => {
   e.preventDefault(); LS.audio.wake(); if (S.mode !== 'play') return; I.touch = e.pointerType !== 'mouse';
   if (!I.touch) { I.down = true; I.moved = true; if (S.nova >= 1) S.fireNova(); return; }
   if (onNova(e) || id !== null) { S.fireNova(); return; }
-  id = e.pointerId; lx = e.clientX; ly = e.clientY; I.down = true; I.x = S.ship.x; I.y = S.ship.y; try { cv.setPointerCapture(id); } catch (x) { /* gone already */ }
+  id = e.pointerId; t0 = e.timeStamp; x0 = e.clientX; y0 = e.clientY; tap = true; I.down = true; I.fly = true; I.wait = 0; aim(e); try { cv.setPointerCapture(id); } catch (x) { /* gone already */ }
 }, { passive: false });
 addEventListener('pointermove', e => {
   if (e.pointerType === 'mouse') { if (S.mode === 'play' && U.screen === 'play') { I.touch = false; I.down = true; I.moved = true; I.x = clamp(fx(e), 22, 390); I.y = clamp(fy(e), S.H * 0.42, S.H - 34); } return; }
-  if (e.pointerId !== id) return; const dx = (e.clientX - lx) / G.px * GAIN, dy = (e.clientY - ly) / G.px * GAIN; lx = e.clientX; ly = e.clientY; I.x = clamp(I.x + dx, 22, 390); I.y = clamp(I.y + dy, S.H * 0.42, S.H - 34); if (Math.abs(dx) + Math.abs(dy) > 0.5) I.moved = true;
+  if (e.pointerId !== id) return; if (Math.hypot(e.clientX - x0, e.clientY - y0) > 14) tap = false; aim(e);
 });
-const lift = e => { if (e.pointerId === id) { id = null; I.down = false; } }; addEventListener('pointerup', lift); addEventListener('pointercancel', lift);
+const lift = e => { if (e.pointerId === id) { id = null; I.down = false; I.wait = tap && e.timeStamp - t0 < 280 ? 2.2 : 0; } }; // after a tap the game plays on for a moment; after a hold, letting go is the breather
+ addEventListener('pointerup', lift); addEventListener('pointercancel', lift);
 addEventListener('contextmenu', e => e.preventDefault());
 const keys = new Set(); addEventListener('keydown', e => { const k = e.key.toLowerCase(); LS.audio.wake(); if (k === 'escape' || k === 'p') { LS.paused ? U.resume() : U.pause(); return; } if (U.screen === 'cards') { if ('123'.includes(k)) U.take(+k - 1); return; } if (S.mode !== 'play') return; if (k === ' ') { e.preventDefault(); S.fireNova(); } keys.add(k); if (/^(arrow|[wasd]$)/.test(k)) { I.touch = false; I.down = I.moved = true; e.preventDefault(); } }); addEventListener('keyup', e => keys.delete(e.key.toLowerCase()));
 function keyMove(dt) { const x = (keys.has('arrowright') || keys.has('d') ? 1 : 0) - (keys.has('arrowleft') || keys.has('a') ? 1 : 0), y = (keys.has('arrowdown') || keys.has('s') ? 1 : 0) - (keys.has('arrowup') || keys.has('w') ? 1 : 0); if (x || y) { I.x = clamp(I.x + x * 620 * dt, 22, 390); I.y = clamp(I.y + y * 760 * dt, S.H * 0.42, S.H - 34); } }

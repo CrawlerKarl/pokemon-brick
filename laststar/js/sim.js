@@ -289,7 +289,8 @@ function heatNow() { let h = 0; const top = wonder('overheat') ? 5 : 4; for (let
 function strike(s, hx, hy, vx, vy, echo) {
   const off = clamp((s.x - hx) / 42, -1, 1);
   const early = hy < S.H * 0.66 && !echo;
-  const sm = s.main && (vy < -430 || early && vy < -120 || wonder('comet') && ship.still > 0.45);
+  const sm = s.main && (vy < -430 && !(LS.input.fly && -vy < Math.abs(vx)) || // a sideways dash is not a smash
+     early && vy < -120 || wonder('comet') && ship.still > 0.45);
   let a = off * 0.9 + clamp(vx, -900, 900) * 0.00042;
   // a light hand on the tiller: bend up to 7 degrees toward the thickest prey on that side
   let bx = 0, bw = 0; for (const e of E) if (!e.dead && e.y < hy - 120) { const q = Math.atan2(e.x - s.x, hy - e.y), w = Math.max(0, 1 - Math.abs(q - a) / 0.35) * (e.big ? 3 : 1); bx += q * w; bw += w; }
@@ -469,7 +470,8 @@ S.planets = (cb) => { const p = P('orrery'), fk = Math.sin(Math.PI * (S.fling ||
 const wp = { x: 0, y: 0 }, wq = { x: 0, y: 0 };
 function stepShip(dt) {
   const I = LS.input;
-  const mx = 3200 * dt, dx = I.x - ship.x, dy = I.y - ship.y, d = Math.hypot(dx, dy), k = d > mx ? mx / d : 1;
+  const dx = I.x - ship.x, dy = I.y - ship.y, d = Math.hypot(dx, dy); if (d < 5) I.fly = false;
+  const mx = (I.fly ? Math.min(3200, 240 + d * 20) : 3200) * dt, k = d > mx ? mx / d : 1; // a tap across the screen: a dash that settles
   const ox = ship.x, oy = ship.y;
   ship.x = clamp(ship.x + dx * k, 22, W - 22); ship.y = clamp(ship.y + dy * k, S.H * 0.42, S.H - 34);
   const vx = (ship.x - ox) / Math.max(dt, 1e-4), vy = (ship.y - oy) / Math.max(dt, 1e-4);
@@ -704,12 +706,13 @@ S.nextDawn = () => { S.loop++; S.realm = 0; S.mode = 'play'; S.hearts = S.maxH; 
 S.retry = () => { const c = S.saved; c.tries = (c.tries || 0) + 1; c.falls = (c.falls || 0) + 1; c.score = Math.round(c.score * 0.8); c.hearts = c.maxH; start({ save: c }); };
 // rdt: real seconds. Returns the sim seconds that passed.
 S.update = rdt => {
-  if (S.mode !== 'play' || S.cards) return 0;
+  if (S.cards) LS.input.wait = 0; if (S.mode !== 'play' || S.cards) return 0;
   rdt = Math.min(rdt, 0.05); S.rt += rdt; S.shake *= Math.exp(-rdt * 9);
   if (S.freeze > 0) { S.freeze -= rdt; return 0; }
   let k = 1; if (S.slow > 0) { S.slow -= rdt; k = S.slowK; }
   S.ramp = Math.min(1, (S.ramp === undefined ? 1 : S.ramp) + rdt * 1.8); k *= 0.15 + 0.85 * S.ramp;
-  const I = LS.input, calm = I.touch && !I.down && !S.auto && S.phase !== 'over' && S.phase !== 'warp' && S.phase !== 'relight' && S.phase !== 'bossDie' && S.phase !== 'intro' && S.phase !== 'win';
+  const I = LS.input, calm = I.touch && !I.down && !I.fly && !(I.wait > 0) && !S.auto && S.phase !== 'over' && S.phase !== 'warp' && S.phase !== 'relight' && S.phase !== 'bossDie' && S.phase !== 'intro' && S.phase !== 'win';
+  if (I.wait > 0) I.wait -= rdt;
   S.calm = damp(S.calm || 0, calm ? 1 : 0, calm ? 9 : 16, rdt); k *= 1 - 0.95 * S.calm;
   S.ts = k; const dt = rdt * k, n = Math.max(1, Math.ceil(dt / 0.0105)); for (let i = 0; i < n && S.mode === 'play' && !S.cards; i++) step(dt / n);
   return dt;

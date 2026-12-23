@@ -50,7 +50,7 @@ G.init = canvas => {
 function build() {
   // ------- background: the painted realm, lit by what happens in front of it
   P.bg = prog(TRI, NOISE + `in vec2 uv;out vec4 o;
-uniform sampler2D uPlate,uDye,uVel;uniform vec4 uView;uniform vec2 uField;uniform vec4 uCrop;uniform float uT,uLight,uDark,uFly,uDyeOn,uWarp;uniform vec3 uDeep,uGlow,uAcc;uniform vec2 uPar;
+uniform sampler2D uPlate,uDye,uVel;uniform vec4 uView;uniform vec2 uField;uniform vec4 uCrop;uniform float uT,uLight,uDark,uFly,uDyeOn,uWarp,uHush;uniform vec3 uDeep,uGlow,uAcc;uniform vec2 uPar;
 uniform vec4 uL[8];uniform vec4 uLC[8];
 void main(){
   vec2 w=vec2(uv.x*uView.z+uView.x,(1.-uv.y)*uView.w+uView.y); // field units
@@ -71,6 +71,7 @@ void main(){
   vec2 s=w*.0062; float fl=uT*uFly; vec2 s1=s+vec2(uT*.02,-fl*.4)+uPar*6.,s2=s+vec2(-uT*.012,-fl*.42)+uPar*7.; // each depth is turned, so no cloud lines up with the screen
   float n1=vn(mat2(.8,.6,-.6,.8)*s1*vec2(1.15,1.15)),n2=vn(mat2(.45,-.893,.893,.45)*s2*2.5+n1*1.3),n3=vn(mat2(.94,.342,-.342,.94)*s2*5.9+n2*1.1);
   float fog=ss(.36,1.06,n1*.56+n2*.38+n3*.17); col+=(uDeep*1.1*(.5+uLight)+lit*.075+uAcc*.012*uLight)*fog*(1.-uDark*.7);
+  col=mix(col,mix(vec3(dot(col,vec3(.33))),col,.8)*.5,uHush); // while you fight, the painting steps back
   if(uDyeOn>0.){vec3 d=texture(uDye,vec2(f.x,1.-f.y)).rgb;float m=ss(-.06,.02,f.x)*ss(1.06,.98,f.x);d*=m*mix(.2,1.5,ss(.22,.78,n2*.6+n3*.4));float g=dot(d,vec3(.33));col=col*(1.-min(.55,g*.32))+d*(.55+.35*g);}
   // far stars above
   vec2 sg=w*.055+vec2(0.,-fl*1.2);vec2 si=floor(sg);ivec2 sj=ivec2(si);float hs=hi(sj);vec2 sp=sg-si-.5-(vec2(hi(sj+7),hi(sj+13))-.5)*.7;float st=step(.9,hs)*ss(.09,.0,length(sp))*(.5+.5*sin(uT*2.+hs*90.));col+=vec3(.8,.9,1.)*st*.5*ss(.75,.2,hz)*(1.-uDark);
@@ -252,7 +253,7 @@ G.frame = (dt, E, draw) => {
   const pl = tex[E.plate];
   if (pl) {
     use(P.bg); u4('uView', G.view); u2('uField', G.W, G.H); const va = G.view[2] / G.view[3], pa = pl.w / pl.h, z = E.zoom; let cw = 1, ch = 1; if (va < pa) cw = va / pa; else ch = pa / va; cw /= z; ch /= z; gl.uniform4f(cur.u.uCrop, (1 - cw) / 2, (1 - ch) * 0.62, cw, ch);
-    bindT(0, pl.t, 'uPlate'); u1('uDyeOn', G.fluid ? 1 : 0); bindT(1, G.fluid ? dye.a.t : pl.t, 'uDye'); bindT(2, G.fluid ? vel.a.t : pl.t, 'uVel'); u1('uT', E.time); u1('uLight', E.light); u1('uDark', E.dark); u1('uFly', E.fly); u3('uDeep', E.deep); u3('uGlow', E.glow); u3('uAcc', E.acc); u2('uPar', E.parX, E.parY); gl.uniform4fv(cur.u.uL, G.lights); gl.uniform4fv(cur.u.uLC, G.lightCol); tri();
+    bindT(0, pl.t, 'uPlate'); u1('uDyeOn', G.fluid ? 1 : 0); bindT(1, G.fluid ? dye.a.t : pl.t, 'uDye'); bindT(2, G.fluid ? vel.a.t : pl.t, 'uVel'); u1('uT', E.time); u1('uLight', E.light); u1('uDark', E.dark); u1('uFly', E.fly); u1('uHush', E.hush || 0); u3('uDeep', E.deep); u3('uGlow', E.glow); u3('uAcc', E.acc); u2('uPar', E.parX, E.parY); gl.uniform4fv(cur.u.uL, G.lights); gl.uniform4fv(cur.u.uLC, G.lightCol); tri();
   } else { gl.clearColor(0.004, 0.006, 0.014, 1); gl.clear(gl.COLOR_BUFFER_BIT); }
   if (E.warp > 0.001) { gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); use(P.warp); u1('uT', E.time); u1('uK', E.warp); u1('uAsp', G.view[2] / G.view[3]); u3('uA', E.acc); u3('uB', E.glow); tri(); }
   draw();
