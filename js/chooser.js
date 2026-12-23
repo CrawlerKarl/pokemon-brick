@@ -56,7 +56,8 @@ function pickSkin(id) {
   if (id === SKIN.id) { closeSkinChooser(); return; }
   SETTINGS.skin = id;
   saveSettings();
-  location.href = location.pathname; // drops any ?skin= so the saved choice rules
+  // named in the link, because the public site's plain address is LAST STAR
+  location.href = location.pathname + '?skin=' + id;
 }
 
 function skinChooserLayout() {
