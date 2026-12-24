@@ -3175,13 +3175,17 @@ window.requestAnimationFrame = function () { return 0; };
       // fitLabel's containment relies on)
       SETTINGS.textScale = 1;
       ctx.font = '900 13px Orbitron, sans-serif';
-      const wBase = ctx.measureText('SOVEREIGN OF THE DAWN').width;
       assert(/13px/.test(ctx.font), 'default text scale must be identity (got ' + ctx.font + ')');
+      ctx.font = '900 10px Orbitron, sans-serif';
+      const wBase = ctx.measureText('SOVEREIGN OF THE DAWN').width;
       SETTINGS.textScale = 1.3;
       ctx.font = '900 13px Orbitron, sans-serif';
       assert(/16\.9px/.test(ctx.font), 'text scale 1.3 must scale 13px → 16.9px (got ' + ctx.font + ')');
+      // measured at 10px, where both sizes use the label face: 13px → 16.9px
+      // also changes face, so that width depends on the machine's fonts
+      ctx.font = '900 10px Orbitron, sans-serif';
       const wScaled = ctx.measureText('SOVEREIGN OF THE DAWN').width;
-      assert(wScaled > wBase * 1.15, 'scaled font must measure wider (' + wScaled.toFixed(1) + ' vs ' + wBase.toFixed(1) + ')');
+      assert(wScaled > wBase * 1.2, 'scaled font must measure wider (' + wScaled.toFixed(1) + ' vs ' + wBase.toFixed(1) + ')');
       SETTINGS.textScale = 1;
       // TAP-TOGGLE CHARGE: a charge accumulates with NO held pointer and the
       // release toggle fires it — the exact state the input branch sets
