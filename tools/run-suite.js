@@ -121,7 +121,10 @@ async function launchChrome() {
     '--no-first-run', '--no-default-browser-check', '--mute-audio',
     '--window-size=1280,900', '--disable-background-timer-throttling',
     '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding',
-    '--disable-ipc-flooding-protection', 'about:blank',
+    '--disable-ipc-flooding-protection',
+    // LAST STAR and the creature skeletons need WebGL. A machine with no graphics
+    // card (GitHub's) only gets it in software, and Chrome now asks for that by name
+    '--enable-unsafe-swiftshader', 'about:blank',
   ], { stdio: ['ignore', 'ignore', 'pipe'] });
   const wsUrl = await new Promise((res, rej) => {
     let buf = '';
@@ -772,7 +775,7 @@ async function main() {
       }
       // the plain address is LAST STAR
       const front = await openPage(cdp, `http://127.0.0.1:${dport}/index.html`);
-      await waitFor(front.evaluate, `location.pathname === '/laststar/index.html' && typeof LS !== 'undefined' && LS.ready === true`, BOOT_TIMEOUT_MS, 'front page: LAST STAR').catch(e => bad.push(e.message));
+      await waitFor(front.evaluate, `location.pathname === '/laststar/index.html' && typeof LS !== 'undefined' && LS.ready === true`, BOOT_TIMEOUT_MS, 'front page: LAST STAR').catch(async e => bad.push(e.message + ' — ' + (await front.evaluate(`location.pathname + ' · ' + document.body.innerText.trim().slice(0, 160)`).catch(() => 'page unreadable'))));
       bad.push(...front.errors);
       await front.close();
       dsrv.close();
