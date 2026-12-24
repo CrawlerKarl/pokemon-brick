@@ -567,11 +567,14 @@ async function main() {
 
   if (!SUITE_ONLY && !SCENES_ONLY) {
     const c = runNpm('check');
-    step('syntax check (npm run check)', c.ok, c.ok ? '16 modules' : c.out.split('\n').slice(-4).join(' '), c.ms);
+    step('syntax check (npm run check)', c.ok, c.ok ? fs.readdirSync(path.join(ROOT, 'js')).filter(f => f.endsWith('.js')).length + ' modules' : c.out.split('\n').slice(-4).join(' '), c.ms);
     if (!c.ok) return finish(1);
     const v = runNpm('verify-assets');
     step('asset verification', v.ok, v.ok ? '' : v.out.split('\n').slice(-4).join(' '), v.ms);
     if (!v.ok) return finish(1);
+    const a = spawnSync('node', ['tools/check-agent-config.js'], { cwd: ROOT, encoding: 'utf8' });
+    step('AI instructions match the code', a.status === 0, (a.stdout || '').trim() + (a.stderr || '').trim());
+    if (a.status !== 0) return finish(1);
   }
 
   {

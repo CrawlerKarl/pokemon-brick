@@ -28,7 +28,8 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/site"
           rsync -a ./ "$RUNNER_TEMP/site/" \
-            --exclude .git --exclude .github --exclude docs --exclude tools \
+            --exclude .git --exclude .github --exclude .claude \
+            --exclude CLAUDE.md --exclude AGENTS.md --exclude docs --exclude tools \
             --exclude art/aetherfall-production/sprites/source \
             --exclude art/aetherfall-production/weapons/source \
             --exclude art/aetherfall-production/manifests \

@@ -6,6 +6,7 @@
     "serve": "node serve.js",
     "check": "for f in js/*.js; do node --check \"$f\" || exit 1; done",
     "verify-assets": "node tools/verify-assets.js",
+    "check-agent-config": "node tools/check-agent-config.js",
     "test": "node tools/run-suite.js",
     "baseline": "node tools/run-baseline.js",
     "art-overrides": "node tools/build-art-overrides.js",

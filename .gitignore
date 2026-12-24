@@ -1,5 +1,9 @@
-.claude/
-serve.js
+.claude/*
+!.claude/settings.json
+!.claude/launch.json
+!.claude/rules/
+!.claude/skills/
+!.claude/hooks/
 .DS_Store
 dist-aetherfall/
 .gate-report.json

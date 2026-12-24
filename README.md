@@ -100,11 +100,9 @@ node serve.js          # the repo's tiny no-cache server → localhost:8741
 Append `?touch` to force the mobile touch controls on desktop (invaluable
 for testing — the browser preview reports pointer:fine).
 
-**GitHub Pages** is already enabled (Settings → Pages → deploy from `main`,
-root). `git push` redeploys; a build usually lands in ~1 min. The auto-build
-sometimes doesn't fire — trigger manually with
-`gh api -X POST repos/CrawlerKarl/pokemon-brick/pages/builds` and poll
-`.../pages/builds/latest` for `status:built` + matching `.commit`.
+**Publishing:** pushing `main` runs `.github/workflows/pages.yml`, which uploads the
+playable files to GitHub Pages. Check it with
+`gh run list -w "Deploy game to Pages"`.
 
 ---
 
@@ -134,7 +132,7 @@ sometimes doesn't fire — trigger manually with
 | `dev.js` | **Dev tooling (local-only, inert in normal play):** deterministic URL/console launches (`?dev&level=&seed=&upg=…`, `window.DEV`), build grants, the balance report + F9 dashboard overlay (see Verifying) |
 | `main.js` | `requestAnimationFrame` loop (`update` then `render`; `G.freeze` = hit-stop; a bootstrap guard retries until the viewport + vignette exist) |
 
-`index.html` is the shell (canvas + the 16 script tags + local font). Also in
+`index.html` is the shell (canvas, the script tags and the local font). Also in
 the repo: `test.html` (headless invariant suite), `gallery.html` (dev
 projectile-readability gallery — every shot class/type/boss silhouette over
 bright AND dark backdrops with honest hitR overlays, drawn by the game's own
@@ -154,11 +152,11 @@ renderer), and `assets/fonts/` (vendored Orbitron).
 | `build-aetherfall-art-manifest.js` | Derives the art manifest (the id/slug contract for image generation) straight from `aetherfall.js` — no DOM, no game load |
 | `build-aetherfall-dist.js` | Generates the pokemon-free standalone into `dist-aetherfall/`; prints a franchise-term RESIDUE report (a release requires **none**) |
 | `build-aetherfall-reveals.py` | 512px boss-reveal portraits for the 43 boss-class ids (same chroma + framing rules as the previews) |
-| `run-suite.js` | **The release gate (`npm test`)**: syntax → assets → the 146-check suite headless → both-skin + dist boot smokes → the PWA contract + offline-boot check → vocabulary scan → 62 mobile scenes that each PROVE their named state (`expect` + metadata sidecars) under the AFT-021 overlap and single-actor-label contracts → wave and boss artifact-storm benchmarks. ~70s, zero deps (raw CDP over Node's WebSocket + system Chrome) |
+| `run-suite.js` | **The release gate (`npm test`)**: syntax → assets → the invariant suite headless → both-skin + dist boot smokes → the PWA contract + offline-boot check → vocabulary scan → mobile scenes for each edition that each PROVE their named state (`expect` + metadata sidecars) under the AFT-021 overlap and single-actor-label contracts → wave and boss artifact-storm benchmarks. ~70s, zero deps (raw CDP over Node's WebSocket + system Chrome) |
 | `shot.js` | **Headless screenshots of any game state** (AFT-027): `node tools/shot.js --q "skin=aetherfall&level=20&mode=junkie&seed=A" --play 12 --out a.png` — a review autopilot plays N sim seconds, then one frozen frame is captured (`--js`, `--vp`, `--multi a.png@4,b.png@9`). The way to judge art, clutter and layout; the preview pane auto-pauses and goes stale |
 | `build-icons.js` | Draws the app icon set into `assets/icons/` via headless Chrome (`npm run build-icons`) — original emblem, no franchise imagery |
 | `check-offline.js` | The dist OFFLINE-BOOT check the gate runs (`npm run check-offline`): load with `?sw`, wait for the art warm, kill the server, reload, assert the game boots |
-| `run-baseline.js` | **The campaign matrix (`npm run baseline`)**: 162 deterministic autopilot scenarios (~95-105s) — all 27 stages, all nine finales × three modes × three seeds, **three full campaign runs**, paths/fusions/**apexes (3 seeds each)**, **vessels (3 seeds each)**, difficulties (+ drift-policy variants), affinities, the AEGIS economy — with the duration/spread/recovery/**apex-identity/draft-cadence** BUDGETS enforced (red exit on violation). `--label` names each report's provenance (`aft021`, `redesigned-campaign`, …); `BASE_ONLY=<substring>` filters scenarios for tuning loops (always pair it with `--label` or you'll overwrite the committed old-campaign fixtures). Committed snapshots in `docs/baselines/` |
+| `run-baseline.js` | **The campaign matrix (`npm run baseline`)**: the deterministic autopilot scenarios — all 27 stages, all nine finales × three modes × three seeds, **three full campaign runs**, paths/fusions/**apexes (3 seeds each)**, **vessels (3 seeds each)**, difficulties (+ drift-policy variants), affinities, the AEGIS economy — with the duration/spread/recovery/**apex-identity/draft-cadence** BUDGETS enforced (red exit on violation). `--label` names each report's provenance (`aft021`, `redesigned-campaign`, …); `BASE_ONLY=<substring>` filters scenarios for tuning loops (always pair it with `--label` or you'll overwrite the committed old-campaign fixtures). Committed snapshots in `docs/baselines/` |
 
 **`art/aetherfall-production/`** — the production art. `sprites/final/` (128px
 runtime sprites) and `sprites/preview/` (320px portraits) and `weapons/final/`
@@ -166,13 +164,16 @@ runtime sprites) and `sprites/preview/` (320px portraits) and `weapons/final/`
 1254px editable masters (~1 GB, not shipped — **ask before pruning**).
 
 **`docs/`** — `AETHERFALL_IMPROVEMENT_BACKLOG.md` (**the current product
-backlog; supersedes unchecked roadmap items**), `NEXT_SESSION_HANDOFF.md` (the
-start-here brief for resuming work), `FULL_GAME_ROADMAP.md` +
+backlog; supersedes unchecked roadmap items**), `design/` (the current rules for
+each area of the game, indexed in `AGENTS.md`), `FULL_GAME_ROADMAP.md` +
 `IMPLEMENTATION_LOG.md` (campaign roadmap and per-round log), and `archive/`.
 
 ---
 
-## Game modes (`SETTINGS.mode`, picked on the title screen)
+> The tour below explains how systems were built, and parts of it are older than the
+> game. Where it disagrees with `docs/design/` or the code, those are right.
+
+## Game modes (`SETTINGS.mode`)
 The opening is STARFIGHTER-first, but the home screen presents only one selected
 game at a time. A large, animated gameplay diorama shows the literal loop — a
 Pokémon pilot dodging crossfire, a ball rallying through a Pokémon wall, or a
@@ -1046,67 +1047,12 @@ viewports` test — keep it green when adding menu items.
 
 ## Verifying changes
 
-**`npm test` is the release gate.** It runs syntax + asset checks, 127 headless
-invariants, both-edition boot smokes, the standalone build and vocabulary
-scan, 50 mobile reference scenes (25 scenes × 2 viewports, each proving its
-named state via an `expect` assertion, with metadata sidecars) under the
-fitted-label containment, surface-overlap, and single-actor-label contracts,
-and both wave and boss artifact-storm benchmarks. A full run is currently
-about 30–35s; `npm test -- --fast` is about 15s and
-`npm test -- --suite` is about 12–18s. Results and performance ledgers land in
-`.gate-report.json`; scene captures land in `.gate-shots/`.
-
-For interactive investigation, the preview browser still throttles
-`requestAnimationFrame` when backgrounded (and auto-pauses on visibility
-change). Drive the sim deterministically from the console with
-`update(1/60)`, set `mouseX`/`lastMouseY`, and use
-`paused=false; G.freeze=0`. `G.freeze=999; render()` freezes a screenshot.
-Append `?touch` for mobile controls. The standalone `test.html` page remains
-useful for debugging, but it no longer needs to stay foregrounded for the
-release gate.
-
-**Balance instrumentation (Milestone 0, js/dev.js + the stats layer in
-state.js).** Every run keeps one compact record per wave attempt on
-`G.runStats.levels` (time, kills, damage in BY PROJECTILE FAMILY, normal vs
-charge damage out, charge uses + wasted charges, overheats + weapons-locked
-seconds, absorbs/deflects, Mega uses, draft picks, boss phase durations,
-knockouts). All LOCAL-ONLY — nothing is transmitted. Surfaces:
-- `window.DEV.report()` / `DEV.download()` — the full JSON balance report
-  (also says why the run ended); `DEV.help()` lists everything.
-- **F9** (or `DEV.panel()`) — live dashboard overlay; `?dev` adds a corner
-  badge that toggles it on touch.
-- **Deterministic launches:** `?dev&level=14&mode=junkie&diff=normal&seed=S`
-  (or `region=5&stage=3&round=2`, `upg=arsenal:3,aegis:2`, `starter=fire`,
-  `real=1` for a non-trial run) — same seed, same wave, every time. Console:
-  `DEV.launch({...})`, `DEV.boss(region, round)`, `DEV.grant('arsenal:3')`.
-- **`gallery.html`** — the projectile readability audit: all shot classes ×
-  type kinds × 43 boss silhouettes × 17 player bolt shapes over bright/dark
-  halves, with dashed-red honest collision cores. Check it after ANY
-  projectile art change.
+See `AGENTS.md` for the commands and `docs/design/testing.md` for how the harness works.
 
 ---
 
-## Next session
+## Known small items
 
-`docs/NEXT_SESSION_HANDOFF.md` is the exact resume point and
-`docs/AETHERFALL_IMPROVEMENT_BACKLOG.md` is the scope authority.
-
-1. Confirm boss-level smoothness on the owner's real phone. Two performance
-   rounds are shipped; the cadence-driven fallback is the latest and still
-   needs hardware confirmation.
-2. The P1 track through AFT-011, AFT-025, AFT-010 stage 1 and AFT-026/026b
-   is shipped (see `docs/IMPLEMENTATION_LOG.md`). What remains: AFT-019's
-   real-device pass, then AFT-010 stage 2 (the DOM accessibility layer) and
-   AFT-012 visual integration.
-3. If boss lag persists, use `DEV.perf()` and the boss storm ledger before
-   adding deeper quality rungs. The handoff records the ordered fallback
-   levers.
-
-The no-build vanilla architecture remains intentional. Structural cleanup and
-native-module splitting belong at subsystem boundaries (AFT-016), not in the
-middle of a player-facing feature.
-
-**Known small items**
 - Upgrade-web zoom anchoring can drift at unusual very-tall viewports (the
   pan clamp fights the anchor point) — cosmetic, revisit with the
   Milestone 5 constellation work; the suite asserts the canonical size.
